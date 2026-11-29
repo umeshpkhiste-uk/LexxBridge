@@ -62,7 +62,8 @@
         "expo-image-picker",
         {
           "photosPermission": "LexxBridge needs access to your photos so you can attach images to posts, chats, receipts and client profiles.",
-          "cameraPermission": "LexxBridge needs camera access so you can take photos for posts, chats and payment receipts."
+          "cameraPermission": "LexxBridge needs camera access so you can take photos for posts, chats and payment receipts.",
+          "microphonePermission": false
         }
       ],
       "expo-video",

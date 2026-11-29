@@ -38,9 +38,12 @@ them in step with any change to how plans work here.
   3. Razorpay calls the `razorpay-webhook` Edge Function, which checks the signature and records the
      status in `public.subscriptions`. The page polls `my_plan()` until it shows `paid`.
   Users can only read their own `subscriptions` rows; only the webhook can write them.
-- **Phone app:** the Subscription page explains that subscribing happens on lexxbridge.app for now (it
-  unlocks the phone too — same account). Android will use Google Play Billing next; Play's rules don't
-  allow selling it through Razorpay inside the Android app.
+- **Phone app (Android / iOS):** shows the current plan only — no price, no Subscribe button, no link
+  or mention of the website, and the limit popups just explain the limit. Google Play and the App Store
+  don't allow selling a subscription, or pointing to where to buy one, outside their own billing. A plan
+  bought on lexxbridge.app still unlocks the app (same account), and Cancel works in the app. Selling
+  through Razorpay inside the Android app needs Google's alternative billing programme for India (apply
+  in Play Console, then add Google's choice screen and report each sale to Google) — not built yet.
 
 ## One-time setup
 

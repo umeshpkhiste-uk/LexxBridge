@@ -17,6 +17,11 @@ const formatDay = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { d
 
 const daysLeft = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 
+// Google Play and the App Store don't allow selling a subscription, or
+// pointing to where to buy one, outside their own billing. So the phone app
+// only shows the plan; buying happens on the web (it unlocks the app too).
+const CAN_BUY = Platform.OS === "web";
+
 const PAID_FEATURES = [
   "Unlimited clients",
   "Payment reminders with your UPI link",
@@ -50,6 +55,7 @@ export default function SubscriptionScreen() {
   useFocusEffect(
     useCallback(() => {
       load();
+      if (!CAN_BUY) return;
       getPlanPrice()
         .then((p) => setPrice(p.amount))
         .catch(() => setPrice(null));
@@ -151,21 +157,21 @@ export default function SubscriptionScreen() {
             <Badge label={`Free trial · ${daysLeft(plan.trialEndsAt)} days left`} tone="brand" />
             <Text style={[typography.body, { color: colors.textPrimary }]}>
               Everything is unlocked until {formatDay(plan.trialEndsAt)}. After that you move to the free plan — up to{" "}
-              {FREE_CLIENT_LIMIT} clients — unless you subscribe. No card needed for the trial.
+              {FREE_CLIENT_LIMIT} clients{CAN_BUY ? " — unless you subscribe" : ""}. No card needed for the trial.
             </Text>
           </>
         ) : (
           <>
             <Badge label="Free plan" tone="neutral" />
             <Text style={[typography.body, { color: colors.textPrimary }]}>
-              {clientCount ?? 0} of {FREE_CLIENT_LIMIT} clients used. Payment reminders and fee statements need the monthly plan. All
+              {clientCount ?? 0} of {FREE_CLIENT_LIMIT} clients used. Payment reminders and fee statements aren&apos;t included in the free plan. All
               your existing clients, cases and records stay available.
             </Text>
           </>
         )}
       </View>
 
-      {plan.plan !== "paid" ? (
+      {CAN_BUY && plan.plan !== "paid" ? (
         <View style={[card, { marginBottom: spacing.lg }]}>
           <Text style={[typography.subtitle, { color: colors.textPrimary }]}>
             Monthly plan{price != null ? ` · ${formatINR(price)} / month` : ""}
@@ -176,14 +182,7 @@ export default function SubscriptionScreen() {
             </Text>
           ))}
           <View style={{ marginTop: spacing.sm }}>
-            {Platform.OS === "web" ? (
-              <Button label={activating ? "Activating…" : "Subscribe monthly"} onPress={subscribe} loading={busy} />
-            ) : (
-              <Text style={[typography.body, { color: colors.textSecondary }]}>
-                Subscribing in the phone app is coming soon. For now, subscribe on lexxbridge.app with the same account — it
-                unlocks the phone app too.
-              </Text>
-            )}
+            <Button label={activating ? "Activating…" : "Subscribe monthly"} onPress={subscribe} loading={busy} />
           </View>
           <Text style={[typography.caption, { color: colors.textSecondary }]}>
             Renews every month by UPI Autopay or card. Cancel anytime from this page.{" "}

@@ -24,7 +24,7 @@ encryption, retention, access control), see
 |---|---|---|---|---|---|
 | Personal info | Name | Yes | With other users (if profile is Public/Connections) | Account management, App functionality | Required |
 | Personal info | Email address | Yes | No | Account management, Authentication | Required |
-| Personal info | Phone number | Yes | With other users (if profile visibility allows) | Account management, App functionality | Optional |
+| Personal info | Phone number | Yes | With other users (if profile visibility allows); with the SMS provider when a login code is sent | Account management, Authentication (optional SMS-code login), App functionality | Optional |
 | Personal info | Address | Yes | No | App functionality (profile, ledger statements) | Optional |
 | Personal info | Date of birth | Yes | No | App functionality (profile) | Optional |
 | Financial info | Payment/fee history | Yes | No (private to your account) | App functionality (fee ledger) | Optional |
@@ -32,8 +32,9 @@ encryption, retention, access control), see
 | Photos and videos | Photos | Yes | With other users only if attached to shared content (posts, chats you send) | App functionality | Optional |
 | Files and docs | Documents | Yes | No (private to your account, unless attached to a chat you send) | App functionality | Optional |
 | App activity | App interactions | No | — | — | — |
-| App info and performance | Crash logs, diagnostics | Yes | No | Analytics (bug fixing) | Automatically collected |
-| Device or other IDs | Device ID | No | — | — | — |
+| Financial info | Purchase history (subscription plan and status) | Yes | No | App functionality (unlocking the monthly plan) | Optional |
+| App info and performance | Crash logs, diagnostics | No | — | — | — |
+| Device or other IDs | Push notification token | Yes | No | App functionality (chat and hearing notifications) | Optional (only if notifications are allowed) |
 | Location | Any location data | **No** | — | — | — |
 
 ## Security practices to declare
@@ -52,5 +53,12 @@ encryption, retention, access control), see
 - Chat messages are end-to-end encrypted — mark messages as "collected" but
   note in the description that message content is encrypted and not
   accessible to the developer.
-- No advertising ID, no analytics SDKs beyond basic crash/error logging, no
-  location data.
+- No advertising ID, no analytics or crash-reporting SDK, no location data.
+  If a crash reporter (e.g. Sentry) is added later, change "Crash logs,
+  diagnostics" to Yes before the next release.
+- Subscriptions are bought on the website (Razorpay), never inside the
+  Android app, so no payment card or UPI details pass through the app. The
+  app only reads the plan and its status.
+- SMS-code login is switched off until an SMS provider is set up. When it is
+  switched on, name the provider in the Privacy Policy and keep the phone
+  number row above as is.

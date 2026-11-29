@@ -79,12 +79,22 @@ separate dev/test/prod environments. To split them before launch:
 1. Create a second Supabase project ("LexxBridge Production").
 2. Apply every file in `supabase/migrations/` to it, in order (same
    commands as `docs/BACKEND_SETUP.md`).
-3. Put its URL/anon key in EAS secrets as `EXPO_PUBLIC_SUPABASE_URL_PRODUCTION`
-   / `EXPO_PUBLIC_SUPABASE_ANON_KEY_PRODUCTION` — `eas.json`'s `production`
-   build profile already references these, so a production build will use
-   the prod project automatically once the secrets exist. The current dev
-   project stays wired to plain `EXPO_PUBLIC_SUPABASE_URL`/`_ANON_KEY` for
-   local development.
+3. Change the `production` environment's `EXPO_PUBLIC_SUPABASE_URL` /
+   `EXPO_PUBLIC_SUPABASE_ANON_KEY` in EAS to the new project's values (see
+   below). Nothing in `eas.json` needs to change.
+
+Until then, all three EAS environments use the current project. Each build
+profile in `eas.json` names its EAS environment (`development`, `preview`,
+`production`) and the build reads `EXPO_PUBLIC_SUPABASE_URL` /
+`EXPO_PUBLIC_SUPABASE_ANON_KEY` from it. `.env` is not uploaded to EAS, so
+set them once after `eas init`:
+
+```sh
+for e in development preview production; do
+  eas env:create --environment $e --name EXPO_PUBLIC_SUPABASE_URL --value "<url from .env>" --visibility plaintext
+  eas env:create --environment $e --name EXPO_PUBLIC_SUPABASE_ANON_KEY --value "<anon key from .env>" --visibility plaintext
+done
+```
 
 I didn't create this second project myself — provisioning it (and its
 billing plan) is your call, not something to do silently.

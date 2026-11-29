@@ -51,6 +51,7 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
           <Pressable
             onPress={() => setIsRevealed((v) => !v)}
             hitSlop={8}
+            accessibilityLabel={isRevealed ? "Hide password" : "Show password"}
             style={{ position: "absolute", right: spacing.md }}
           >
             <Ionicons name={isRevealed ? "eye-off-outline" : "eye-outline"} size={20} color={colors.textSecondary} />

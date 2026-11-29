@@ -18,6 +18,7 @@ import { LoadingView } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
 import { restoreThemePreference } from "@/shared/ui/themePreference";
 import { WebAlertHost } from "@/shared/ui/WebAlertHost";
+import { WebTooltipHost } from "@/shared/ui/WebTooltipHost";
 
 // A screen that crashes while rendering shows this instead of a blank page or
 // the raw error: in place for a screen (headers and tabs stay), or for the
@@ -280,6 +281,7 @@ export default function RootLayout() {
     <NavigationTheme>
       <AppFrame>
         <WebAlertHost />
+        <WebTooltipHost />
         <AuthProvider>
           <PresenceProvider>
             <RootNavigator />

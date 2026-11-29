@@ -261,7 +261,10 @@ export default function RootLayout() {
     // the OS itself refuses the capture). Case, client and financial data
     // shown here should never end up in a photo library or a recording.
     // Not available on web, which has no OS-level capture to block.
-    if (Platform.OS !== "web") {
+    // EXPO_PUBLIC_ALLOW_SCREEN_CAPTURE=1 is set only in the automated-testing
+    // build (lexxbridge-testers), whose agents work from screenshots — never
+    // in the EAS store builds.
+    if (Platform.OS !== "web" && process.env.EXPO_PUBLIC_ALLOW_SCREEN_CAPTURE !== "1") {
       preventScreenCaptureAsync().catch(() => {});
     }
 

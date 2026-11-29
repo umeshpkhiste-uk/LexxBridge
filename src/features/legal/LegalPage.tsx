@@ -5,13 +5,13 @@ import { useTheme } from "@/shared/ui/theme";
 import { LegalLanguagePicker } from "./LegalLanguagePicker";
 import { defaultLegalLanguage, LEGAL_LANGUAGES, LEGAL_UI, LegalDoc, LegalLanguage, legalSections } from "./legalI18n";
 
-export function LegalPage({ doc }: { doc: LegalDoc }) {
+export function LegalPage({ doc, initialLanguage }: { doc: LegalDoc; initialLanguage?: LegalLanguage }) {
   const { colors, spacing, radius, typography } = useTheme();
   // ?lang=hi / ?lang=mr opens a specific translation (the consent screen
   // links this way); otherwise follow the app's language.
   const { lang } = useLocalSearchParams<{ lang?: string }>();
-  const [language, setLanguage] = useState<LegalLanguage>(() =>
-    LEGAL_LANGUAGES.some((l) => l.code === lang) ? (lang as LegalLanguage) : defaultLegalLanguage(),
+  const [language, setLanguage] = useState<LegalLanguage>(
+    () => initialLanguage ?? (LEGAL_LANGUAGES.some((l) => l.code === lang) ? (lang as LegalLanguage) : defaultLegalLanguage()),
   );
   const ui = LEGAL_UI[language];
 

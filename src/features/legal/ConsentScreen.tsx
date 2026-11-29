@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import * as WebBrowser from "expo-web-browser";
 import { useEffect, useState } from "react";
-import { Platform, Pressable, Text, View } from "react-native";
+import { BackHandler, Pressable, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { signOut } from "@/features/auth/api";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { CURRENT_POLICY_VERSION, recordConsent } from "@/features/legal/consent";
@@ -9,9 +9,11 @@ import { supabase } from "@/shared/lib/supabase";
 import { Button } from "@/shared/ui/Button";
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 import { useTheme } from "@/shared/ui/theme";
 import { LegalLanguagePicker } from "./LegalLanguagePicker";
-import { defaultLegalLanguage, LegalLanguage } from "./legalI18n";
+import { LegalPage } from "./LegalPage";
+import { defaultLegalLanguage, LEGAL_UI, LegalDoc, LegalLanguage } from "./legalI18n";
 
 const COPY: Record<
   LegalLanguage,
@@ -98,8 +100,9 @@ const COPY: Record<
  *
  * Rendered by the root layout in place of the navigator (like the app-lock
  * screen), not as a route: as a protected route, Expo Router's fallback
- * kept bouncing to /legal/terms. So the documents open in a browser tab /
- * in-app browser sheet instead of being pushed onto a stack. */
+ * kept bouncing to /legal/terms. So the documents open inside this screen,
+ * in the language chosen here, with a back arrow — not as routes or tabs
+ * (a new tab would just show this screen again). */
 export function ConsentScreen() {
   const { colors, spacing, radius, typography } = useTheme();
   const { session, markConsented } = useAuth();
@@ -112,6 +115,18 @@ export function ConsentScreen() {
   // DPDP Act §6(3): the consent request in English or an Eighth Schedule language.
   const [language, setLanguage] = useState<LegalLanguage>(defaultLegalLanguage);
   const copy = COPY[language];
+  const [openDoc, setOpenDoc] = useState<LegalDoc | null>(null);
+  const insets = useSafeAreaInsets();
+
+  // Android's back button closes an open document instead of leaving the app.
+  useEffect(() => {
+    if (!openDoc) return;
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      setOpenDoc(null);
+      return true;
+    });
+    return () => sub.remove();
+  }, [openDoc]);
 
   const userId = session?.user.id;
   useEffect(() => {
@@ -144,20 +159,43 @@ export function ConsentScreen() {
     </Pressable>
   );
 
-  const link = (path: "/legal/terms" | "/legal/privacy", label: string) => (
-    <Text
-      style={{ color: colors.accent, fontWeight: "600" }}
-      accessibilityRole="link"
-      onPress={() => {
-        // Open the document in the language chosen here.
-        const target = `${path}?lang=${language}`;
-        if (Platform.OS === "web") window.open(target, "_blank", "noopener");
-        else WebBrowser.openBrowserAsync(`https://lexxbridge.app${target}`);
-      }}
-    >
+  const link = (doc: LegalDoc, label: string) => (
+    <Text style={{ color: colors.accent, fontWeight: "600" }} accessibilityRole="link" onPress={() => setOpenDoc(doc)}>
       {label}
     </Text>
   );
+
+  if (openDoc) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.background }}>
+        <View
+          style={{
+            flexDirection: "row",
+            alignItems: "center",
+            gap: spacing.sm,
+            paddingTop: insets.top + spacing.sm,
+            paddingBottom: spacing.sm,
+            paddingHorizontal: spacing.md,
+            backgroundColor: colors.surface,
+          }}
+        >
+          <Pressable
+            onPress={() => setOpenDoc(null)}
+            onLongPress={holdLabel("Go back")}
+            hitSlop={12}
+            accessibilityRole="button"
+            accessibilityLabel="Go back"
+          >
+            <Ionicons name="chevron-back" size={26} color={colors.textPrimary} />
+          </Pressable>
+          <Text style={[typography.subtitle, { color: colors.textPrimary, flex: 1 }]} numberOfLines={1}>
+            {LEGAL_UI[language].titles[openDoc]}
+          </Text>
+        </View>
+        <LegalPage doc={openDoc} initialLanguage={language} />
+      </View>
+    );
+  }
 
   return (
     <ScreenContainer scroll>
@@ -182,9 +220,9 @@ export function ConsentScreen() {
           () => setAgrees((v) => !v),
           <>
             {copy.agree[0]}
-            {link("/legal/terms", copy.terms)}
+            {link("terms", copy.terms)}
             {copy.agree[1]}
-            {link("/legal/privacy", copy.privacy)}
+            {link("privacy", copy.privacy)}
             {copy.agree[2]}
           </>,
         )}

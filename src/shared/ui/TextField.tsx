@@ -66,7 +66,7 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
 
 const styles = StyleSheet.create({
   input: {
-    height: 52,
+    height: 48,
     borderWidth: StyleSheet.hairlineWidth * 2,
   },
   multiline: {

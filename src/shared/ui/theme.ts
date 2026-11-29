@@ -1,29 +1,30 @@
-import { useColorScheme } from "react-native";
+import { Platform, useColorScheme } from "react-native";
 
+// Ink navy on warm paper neutrals — a document/chambers feel rather than
+// the cool blue-grey of a stock UI kit.
 const palette = {
-  navy900: "#0F172A",
-  navy800: "#1E293B",
-  navy600: "#334155",
-  navy400: "#64748B",
-  slate200: "#E2E8F0",
-  slate100: "#F1F5F9",
-  slate50: "#F8FAFC",
+  ink900: "#14181F",
+  ink800: "#171B22",
+  ink500: "#5C6370",
+  line: "#DEDBD3",
+  paper100: "#F0EEE8",
+  paper50: "#F7F6F2",
   white: "#FFFFFF",
-  brand: "#1E3A5F",
-  brandDark: "#16283F",
-  gold: "#B08D57",
-  success: "#1B7A43",
-  danger: "#B3261E",
-  warning: "#A16207",
+  brand: "#1C2E4A",
+  brandDark: "#122036",
+  gold: "#9C7A45",
+  success: "#1E6B45",
+  danger: "#A8322A",
+  warning: "#8A5A0B",
 };
 
 export const lightColors = {
-  background: palette.slate50,
+  background: palette.paper50,
   surface: palette.white,
-  surfaceAlt: palette.slate100,
-  border: palette.slate200,
-  textPrimary: palette.navy900,
-  textSecondary: palette.navy400,
+  surfaceAlt: palette.paper100,
+  border: palette.line,
+  textPrimary: palette.ink900,
+  textSecondary: palette.ink500,
   textInverse: palette.white,
   brand: palette.brand,
   brandPressed: palette.brandDark,
@@ -34,19 +35,19 @@ export const lightColors = {
 };
 
 export const darkColors = {
-  background: palette.navy900,
-  surface: palette.navy800,
-  surfaceAlt: "#233047",
-  border: "#2D3B52",
-  textPrimary: palette.slate50,
-  textSecondary: "#94A3B8",
+  background: "#0F1216",
+  surface: palette.ink800,
+  surfaceAlt: "#1F242C",
+  border: "#2B313B",
+  textPrimary: "#ECECEA",
+  textSecondary: "#9BA1AB",
   textInverse: palette.white,
-  brand: "#3B6EA5",
-  brandPressed: "#5588C2",
-  accent: palette.gold,
-  success: "#3CB371",
-  danger: "#E5675F",
-  warning: "#D9A441",
+  brand: "#3D6599",
+  brandPressed: "#4E78AE",
+  accent: "#B8955C",
+  success: "#4CA373",
+  danger: "#E0675E",
+  warning: "#D4A04A",
 };
 
 export const spacing = {
@@ -58,21 +59,25 @@ export const spacing = {
   xxl: 48,
 };
 
+// Tight corners read as a professional tool; large ones as a consumer app.
 export const radius = {
-  sm: 8,
-  md: 12,
-  lg: 16,
+  sm: 6,
+  md: 8,
+  lg: 10,
   pill: 999,
 };
 
+// System serifs (no font download): Georgia on iOS/web, Noto Serif on Android.
+const serif = Platform.select({ ios: "Georgia", android: "serif", default: "Georgia, 'Times New Roman', serif" });
+
 export const typography = {
-  display: { fontSize: 28, fontWeight: "700" as const, lineHeight: 34 },
-  title: { fontSize: 22, fontWeight: "700" as const, lineHeight: 28 },
+  display: { fontFamily: serif, fontSize: 28, fontWeight: "700" as const, lineHeight: 34 },
+  title: { fontFamily: serif, fontSize: 22, fontWeight: "700" as const, lineHeight: 28 },
   subtitle: { fontSize: 17, fontWeight: "600" as const, lineHeight: 22 },
   body: { fontSize: 15, fontWeight: "400" as const, lineHeight: 22 },
   bodyStrong: { fontSize: 15, fontWeight: "600" as const, lineHeight: 22 },
   caption: { fontSize: 13, fontWeight: "400" as const, lineHeight: 18 },
-  label: { fontSize: 13, fontWeight: "600" as const, lineHeight: 16 },
+  label: { fontSize: 13, fontWeight: "500" as const, lineHeight: 16, letterSpacing: 0.1 },
 };
 
 export type ThemeColors = typeof lightColors;

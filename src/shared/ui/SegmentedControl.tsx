@@ -18,11 +18,13 @@ type Props = {
 };
 
 /**
- * The app's one tab style: a recessed pill track with the active tab raised
- * as a brand-coloured pill inside it, with thin dividers between inactive ones.
+ * The app's one tab style: a recessed track with the active tab as a raised
+ * white tile, with thin dividers between inactive ones.
  */
 export function SegmentedControl({ segments, value, onChange, scrollable = false, disabled = false, style }: Props) {
-  const { colors, radius, spacing, typography } = useTheme();
+  const { colors, radius, spacing, typography, scheme } = useTheme();
+  // In dark mode the white-tile idea becomes a lighter tile on the track.
+  const activeBackground = scheme === "dark" ? colors.border : colors.surface;
   const scrollRef = useRef<ScrollViewInstance>(null);
   const offsets = useRef<Record<string, number>>({});
   const activeIndex = segments.findIndex((s) => s.key === value);
@@ -54,7 +56,7 @@ export function SegmentedControl({ segments, value, onChange, scrollable = false
         style={[
           styles.segment,
           scrollable ? { paddingHorizontal: spacing.lg } : styles.equal,
-          { borderRadius: radius.pill, backgroundColor: isActive ? colors.brand : "transparent" },
+          { borderRadius: radius.sm, backgroundColor: isActive ? activeBackground : "transparent" },
           isActive && styles.activeShadow,
           disabled && !isActive && styles.disabledSegment,
         ]}
@@ -66,9 +68,8 @@ export function SegmentedControl({ segments, value, onChange, scrollable = false
             typography.body,
             {
               fontSize,
-              letterSpacing: 0.2,
-              fontWeight: isActive ? "700" : "600",
-              color: isActive ? colors.textInverse : colors.textSecondary,
+              fontWeight: isActive ? "600" : "500",
+              color: isActive ? colors.textPrimary : colors.textSecondary,
               textAlign: "center",
               paddingHorizontal: scrollable ? 0 : spacing.xs,
             },
@@ -82,7 +83,7 @@ export function SegmentedControl({ segments, value, onChange, scrollable = false
 
   const containerStyle = [
     styles.container,
-    { backgroundColor: colors.surfaceAlt, borderColor: colors.border, borderRadius: radius.pill },
+    { backgroundColor: colors.surfaceAlt, borderColor: colors.border, borderRadius: radius.md },
   ];
 
   if (scrollable) {
@@ -106,18 +107,18 @@ export function SegmentedControl({ segments, value, onChange, scrollable = false
 const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
-    padding: 4,
+    padding: 3,
     borderWidth: StyleSheet.hairlineWidth,
   },
   activeShadow: {
-    shadowColor: "#0F172A",
-    shadowOpacity: 0.18,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 3,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 2,
+    shadowOffset: { width: 0, height: 1 },
+    elevation: 1,
   },
   scrollContent: { paddingVertical: 4 },
-  segment: { minHeight: 38, alignItems: "center", justifyContent: "center" },
+  segment: { minHeight: 36, alignItems: "center", justifyContent: "center" },
   disabledSegment: { opacity: 0.4 },
   equal: { flex: 1 },
   divider: { position: "absolute", left: 0, top: 10, bottom: 10, width: StyleSheet.hairlineWidth * 2 },

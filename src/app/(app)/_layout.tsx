@@ -6,7 +6,7 @@ import { HeaderBackButton } from "@/shared/ui/HeaderBackButton";
 import { useTheme } from "@/shared/ui/theme";
 
 export default function AppLayout() {
-  const { colors } = useTheme();
+  const { colors, typography } = useTheme();
 
   // First login after email verification: new profiles haven't completed
   // setup yet, so send them to the Basic information docket once. Saving or
@@ -30,6 +30,7 @@ export default function AppLayout() {
           headerLeft: () => <HeaderBackButton />,
           headerStyle: { backgroundColor: colors.surface },
           headerTintColor: colors.textPrimary,
+          headerTitleStyle: { fontFamily: typography.title.fontFamily, fontWeight: "700" },
           headerShadowVisible: false,
         }}
       >

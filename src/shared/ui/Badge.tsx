@@ -22,7 +22,7 @@ export function Badge({ label, tone = "neutral" }: { label: string; tone?: Tone 
       style={[
         styles.badge,
         {
-          borderRadius: radius.pill,
+          borderRadius: radius.sm,
           paddingHorizontal: spacing.sm,
           paddingVertical: 3,
           backgroundColor: colors.surfaceAlt,

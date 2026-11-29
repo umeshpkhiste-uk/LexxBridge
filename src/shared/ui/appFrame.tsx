@@ -21,7 +21,7 @@ export function AppFrame({ children }: PropsWithChildren) {
   if (Platform.OS !== "web") return <>{children}</>;
   const framed = width > WEB_MAX_WIDTH;
   return (
-    <View style={[styles.page, { backgroundColor: framed ? (scheme === "dark" ? "#070B14" : "#E6EBF2") : colors.background }]}>
+    <View style={[styles.page, { backgroundColor: framed ? (scheme === "dark" ? "#08090C" : "#E8E6E0") : colors.background }]}>
       <View
         style={[
           styles.column,

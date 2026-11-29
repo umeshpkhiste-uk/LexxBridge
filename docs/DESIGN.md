@@ -20,19 +20,19 @@ directly.
 
 | Semantic | Light | Dark | Use |
 |---|---|---|---|
-| `background` | `#F8FAFC` | `#0F172A` | Screen background |
-| `surface` | `#FFFFFF` | `#1E293B` | Cards, sheets, the app bar |
-| `surfaceAlt` | `#F1F5F9` | `#233047` | Secondary surface (e.g. input backgrounds) |
-| `border` | `#E2E8F0` | `#2D3B52` | Dividers, input/card borders |
-| `textPrimary` | `#0F172A` | `#F8FAFC` | Default text |
-| `textSecondary` | `#64748B` | `#94A3B8` | De-emphasized text (captions, metadata) |
+| `background` | `#F7F6F2` | `#0F1216` | Screen background |
+| `surface` | `#FFFFFF` | `#171B22` | Cards, sheets, the app bar |
+| `surfaceAlt` | `#F0EEE8` | `#1F242C` | Secondary surface (e.g. input backgrounds) |
+| `border` | `#DEDBD3` | `#2B313B` | Dividers, input/card borders |
+| `textPrimary` | `#14181F` | `#ECECEA` | Default text |
+| `textSecondary` | `#5C6370` | `#9BA1AB` | De-emphasized text (captions, metadata) |
 | `textInverse` | `#FFFFFF` | `#FFFFFF` | Text on a filled brand/accent background |
-| `brand` | `#1E3A5F` | `#3B6EA5` | Primary action color |
-| `brandPressed` | `#16283F` | `#5588C2` | Pressed/active state of `brand` |
-| `accent` | `#B08D57` (gold) | `#B08D57` | Secondary emphasis — used sparingly, never as a second CTA color |
-| `success` | `#1B7A43` | `#3CB371` | Positive status (paid, confirmed) |
-| `danger` | `#B3261E` | `#E5675F` | Destructive actions, errors |
-| `warning` | `#A16207` | `#D9A441` | Caution states (pending, overdue) |
+| `brand` | `#1C2E4A` | `#3D6599` | Primary action color |
+| `brandPressed` | `#122036` | `#4E78AE` | Pressed/active state of `brand` |
+| `accent` | `#9C7A45` (gold) | `#B8955C` | Secondary emphasis — used sparingly, never as a second CTA color |
+| `success` | `#1E6B45` | `#4CA373` | Positive status (paid, confirmed) |
+| `danger` | `#A8322A` | `#E0675E` | Destructive actions, errors |
+| `warning` | `#8A5A0B` | `#D4A04A` | Caution states (pending, overdue) |
 
 Deliberately **no illustrations, no bright gradients** — a professional/minimal visual language,
 distinct from the generic UI-kit references in `design/` that only inform layout structure.
@@ -44,22 +44,23 @@ distinct from the generic UI-kit references in `design/` that only inform layout
 
 ### Radius (`radius`)
 
-`sm` 8, `md` 12, `lg` 16, `pill` 999 (fully rounded — used for chips, badges, and `Button`'s
+`sm` 6, `md` 8, `lg` 10, `pill` 999 (fully rounded — used for chips, badges, and `Button`'s
 optional `pill` variant on auth-screen CTAs only).
 
 ### Typography (`typography`)
 
 | Style | Size / weight / line height | Use |
 |---|---|---|
-| `display` | 28 / 700 / 34 | Rare — splash/empty-state hero text |
-| `title` | 22 / 700 / 28 | Screen titles |
+| `display` | 28 / 700 / 34, serif | Rare — splash/empty-state hero text |
+| `title` | 22 / 700 / 28, serif | Screen titles |
 | `subtitle` | 17 / 600 / 22 | Section headers, card titles |
 | `body` | 15 / 400 / 22 | Default body text |
 | `bodyStrong` | 15 / 600 / 22 | Emphasized body text (names, amounts) |
 | `caption` | 13 / 400 / 18 | Metadata, timestamps, helper text |
-| `label` | 13 / 600 / 16 | Form field labels, small UI labels |
+| `label` | 13 / 500 / 16 | Form field labels, small UI labels |
 
-No custom font family — system default on every platform.
+No downloaded fonts. `display` and `title` (and screen header titles) use the system serif — Georgia
+on iOS and web, Noto Serif on Android — for a legal-document feel; everything else is the system sans.
 
 ## Light / dark / system
 

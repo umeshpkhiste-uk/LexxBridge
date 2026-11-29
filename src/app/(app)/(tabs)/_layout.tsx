@@ -4,8 +4,8 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { canAddClient } from "@/features/subscription/paywall";
 import { toDateParam } from "@/shared/lib/format";
-import { ActionSheet } from "@/shared/ui/ActionSheet";
 import { CenterFabTabBar } from "@/shared/ui/CenterFabTabBar";
+import { ContextMenu, type MenuAnchor } from "@/shared/ui/ContextMenu";
 import { useTheme } from "@/shared/ui/theme";
 
 // Calendar stays a tab route (so /calendar?date=… links and the Home screen's
@@ -15,7 +15,8 @@ const HIDDEN_TABS = ["calendar"];
 export default function TabsLayout() {
   const { colors } = useTheme();
   const { t } = useTranslation();
-  const [quickActionsOpen, setQuickActionsOpen] = useState(false);
+  // Where the + button is, so Quick actions opens from it; null = closed.
+  const [quickActionsAnchor, setQuickActionsAnchor] = useState<MenuAnchor | null>(null);
 
   return (
     <>
@@ -36,7 +37,7 @@ export default function TabsLayout() {
               },
             }}
             fabLabel="Quick actions"
-            onFabPress={() => setQuickActionsOpen(true)}
+            onFabPress={setQuickActionsAnchor}
           />
         )}
       >
@@ -87,10 +88,11 @@ export default function TabsLayout() {
         />
       </Tabs>
 
-      <ActionSheet
-        visible={quickActionsOpen}
+      <ContextMenu
+        visible={!!quickActionsAnchor}
+        anchor={quickActionsAnchor}
         title="Quick actions"
-        onClose={() => setQuickActionsOpen(false)}
+        onClose={() => setQuickActionsAnchor(null)}
         actions={[
           { label: "To-Do", icon: "checkbox-outline", onPress: () => router.push(`/(app)/todos/${toDateParam(new Date())}`) },
           { label: "Calendar", icon: "calendar-outline", onPress: () => router.push("/(app)/festivals") },

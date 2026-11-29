@@ -1,11 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { BottomTabBarProps } from "expo-router/tabs";
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
+import { useRef, useState } from "react";
+import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type ViewInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGuardedPress } from "@/shared/lib/useGuardedPress";
 import { useTheme } from "./theme";
 import { holdLabel } from "./HoldLabel";
+import { measureAnchor, type MenuAnchor } from "./menuAnchor";
 
 type ActionItem = {
   /** Render the action tab right after this route name. */
@@ -21,7 +22,8 @@ type Props = BottomTabBarProps & {
   /** Extra tab-styled button inserted inline among the real tabs (not a route). */
   actionItem?: ActionItem;
   fabLabel: string;
-  onFabPress: () => void;
+  /** Gets the FAB's on-screen bounds, so its menu can open from it. */
+  onFabPress: (anchor: MenuAnchor) => void;
 };
 
 /**
@@ -33,7 +35,8 @@ export function CenterFabTabBar({ state, descriptors, emitter, navigateToTab, hi
   const { colors, typography } = useTheme();
   const insets = useSafeAreaInsets();
   const [fabAnchor, setFabAnchor] = useState<{ x: number; width: number } | null>(null);
-  const guardedFabPress = useGuardedPress(onFabPress);
+  const fabRef = useRef<ViewInstance>(null);
+  const guardedFabPress = useGuardedPress(() => measureAnchor(fabRef, onFabPress));
   const guardedActionPress = useGuardedPress(actionItem?.onPress ?? (() => {}));
 
   const visible = state.routes
@@ -114,6 +117,7 @@ export function CenterFabTabBar({ state, descriptors, emitter, navigateToTab, hi
 
       {fabAnchor && isHomeTab ? (
         <Pressable
+          ref={fabRef}
           onLongPress={holdLabel(fabLabel)}
           onPress={guardedFabPress}
           accessibilityRole="button"

@@ -75,6 +75,7 @@ export default function AppLayout() {
         <Stack.Screen name="help-support" options={{ headerShown: true, title: "Help & support" }} />
         <Stack.Screen name="nominee" options={{ headerShown: true, title: "Nominee" }} />
         <Stack.Screen name="privacy-grievance" options={{ headerShown: true, title: "Privacy grievance" }} />
+        <Stack.Screen name="message-backup" options={{ headerShown: true, title: "Message backup" }} />
         {/* Draws its own header (client + case summary) with a back arrow. */}
         <Stack.Screen name="ledger" />
       </Stack>

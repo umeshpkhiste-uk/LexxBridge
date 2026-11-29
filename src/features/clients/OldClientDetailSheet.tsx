@@ -7,6 +7,7 @@ import { Badge } from "@/shared/ui/Badge";
 import { useTheme } from "@/shared/ui/theme";
 import { ClientListItem } from "./api";
 import { ClientAvatar } from "./ClientAvatar";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 type Props = { client: ClientListItem; onClose: () => void };
 
@@ -43,7 +44,7 @@ export function OldClientDetailSheet({ client, onClose }: Props) {
               </Text>
               <Text style={[typography.caption, { color: colors.textSecondary }]}>Old client</Text>
             </View>
-            <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Close">
+            <Pressable onLongPress={holdLabel("Close")} onPress={onClose} hitSlop={10} accessibilityLabel="Close">
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </Pressable>
           </View>
@@ -99,6 +100,7 @@ export function OldClientDetailSheet({ client, onClose }: Props) {
                         {c.title}
                       </Text>
                       <Pressable
+                        onLongPress={holdLabel(`Download case summary for ${c.title}`)}
                         onPress={() => downloadCaseHandoverPdf(c.id)}
                         hitSlop={8}
                         accessibilityLabel={`Download case summary for ${c.title}`}

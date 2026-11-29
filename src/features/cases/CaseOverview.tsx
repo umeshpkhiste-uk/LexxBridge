@@ -18,6 +18,7 @@ import { TextField } from "@/shared/ui/TextField";
 import { LoadState } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
 import { CaseDetail, CasePriority, clearCaseDiscontinued, deleteCase, updateCase } from "./api";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const PRIORITIES: CasePriority[] = ["low", "medium", "high"];
 const PRIORITY_ICONS: Record<CasePriority, "arrow-down-circle-outline" | "remove-circle-outline" | "arrow-up-circle-outline"> = {
@@ -261,7 +262,7 @@ export function CaseOverview({
                       .join(" · ")}
                   </Text>
                 </View>
-                <Pressable onPress={() => confirmDelete(doc)} hitSlop={10} accessibilityLabel={`Delete ${doc.file_name}`}>
+                <Pressable onLongPress={holdLabel(`Delete ${doc.file_name}`)} onPress={() => confirmDelete(doc)} hitSlop={10} accessibilityLabel={`Delete ${doc.file_name}`}>
                   <Ionicons name="trash-outline" size={18} color={colors.danger} />
                 </Pressable>
               </Pressable>

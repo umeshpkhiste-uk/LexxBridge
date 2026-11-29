@@ -6,6 +6,7 @@ import { OnlineDot } from "@/features/presence/OnlineDot";
 import { RemoteImage } from "@/shared/ui/RemoteImage";
 import { useTheme } from "@/shared/ui/theme";
 import type { AdvocateProfile } from "./api";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 export type DocketAudience = "private" | "public";
 
@@ -105,7 +106,7 @@ export function ProfileDocket({ profile, email, audience, caseCount, connections
                 {withAdvPrefix(profile.full_name)}
               </Text>
               {onEdit ? (
-                <Pressable onPress={onEdit} hitSlop={8} accessibilityLabel="Edit profile details">
+                <Pressable onLongPress={holdLabel("Edit profile details")} onPress={onEdit} hitSlop={8} accessibilityLabel="Edit profile details">
                   <Ionicons name="create-outline" size={20} color={colors.brand} />
                 </Pressable>
               ) : null}

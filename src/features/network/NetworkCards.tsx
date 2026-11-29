@@ -30,6 +30,7 @@ import { LoadState } from "@/shared/ui/LoadState";
 import { RemoteImage } from "@/shared/ui/RemoteImage";
 import { useTheme } from "@/shared/ui/theme";
 import type { PublicProfile } from "./api";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 /** Splits post/comment text on single-token @mentions ("@clivebixby") so
  * they can be rendered in the accent color, chat-app style. */
@@ -383,7 +384,7 @@ export function PostCard({
             </Text>
           </View>
         </Pressable>
-        <Pressable ref={menuButtonRef} onPress={() => measureAnchor(menuButtonRef, setMenuAnchor)} hitSlop={10} accessibilityLabel="Post options">
+        <Pressable onLongPress={holdLabel("Post options")} ref={menuButtonRef} onPress={() => measureAnchor(menuButtonRef, setMenuAnchor)} hitSlop={10} accessibilityLabel="Post options">
           <Ionicons name="ellipsis-horizontal" size={20} color={colors.textSecondary} />
         </Pressable>
       </View>
@@ -399,10 +400,11 @@ export function PostCard({
             style={[typography.body, { flex: 1, color: colors.textPrimary, lineHeight: 22, paddingVertical: 8 }]}
           />
           <View style={styles.editButtons}>
-            <Pressable onPress={() => setIsEditing(false)} hitSlop={8} accessibilityLabel="Cancel editing">
+            <Pressable onLongPress={holdLabel("Cancel editing")} onPress={() => setIsEditing(false)} hitSlop={8} accessibilityLabel="Cancel editing">
               <Ionicons name="close-circle-outline" size={26} color={colors.textSecondary} />
             </Pressable>
             <Pressable
+              onLongPress={holdLabel("Post changes")}
               onPress={saveEdit}
               disabled={!draft.trim() || isSaving}
               hitSlop={8}
@@ -636,7 +638,7 @@ function InlineComments({ postId, onAdded, onRemoved }: { postId: string; onAdde
           multiline
           onSubmitEditing={send}
         />
-        <Pressable onPress={send} disabled={!draft.trim() || isSending} hitSlop={8} accessibilityLabel="Post comment">
+        <Pressable onLongPress={holdLabel("Post comment")} onPress={send} disabled={!draft.trim() || isSending} hitSlop={8} accessibilityLabel="Post comment">
           {isSending ? (
             <ActivityIndicator color={colors.brand} />
           ) : (
@@ -741,7 +743,7 @@ function CommentRow({
             <Text style={[typography.label, { color: colors.brand, flex: 1 }]} numberOfLines={1}>
               {withAdvPrefix(commenter)}
             </Text>
-            <Pressable ref={menuButtonRef} onPress={() => measureAnchor(menuButtonRef, setMenuAnchor)} hitSlop={10} accessibilityLabel="Comment options">
+            <Pressable onLongPress={holdLabel("Comment options")} ref={menuButtonRef} onPress={() => measureAnchor(menuButtonRef, setMenuAnchor)} hitSlop={10} accessibilityLabel="Comment options">
               <Ionicons name="ellipsis-horizontal" size={16} color={colors.textSecondary} />
             </Pressable>
           </View>

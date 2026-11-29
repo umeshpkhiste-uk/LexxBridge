@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import { useTheme } from "./theme";
+import { holdLabel } from "./HoldLabel";
 
 type Props = {
   label: string;
@@ -34,7 +35,7 @@ export function TagInput({ label, values, onChange, placeholder, suggestions = [
           {values.map((v) => (
             <View key={v} style={[styles.chip, { backgroundColor: colors.surfaceAlt, borderRadius: radius.pill }]}>
               <Text style={[typography.label, { color: colors.textPrimary }]}>{v}</Text>
-              <Pressable onPress={() => onChange(values.filter((x) => x !== v))} hitSlop={8} accessibilityLabel={`Remove ${v}`}>
+              <Pressable onLongPress={holdLabel(`Remove ${v}`)} onPress={() => onChange(values.filter((x) => x !== v))} hitSlop={8} accessibilityLabel={`Remove ${v}`}>
                 <Ionicons name="close" size={14} color={colors.textSecondary} />
               </Pressable>
             </View>
@@ -52,7 +53,7 @@ export function TagInput({ label, values, onChange, placeholder, suggestions = [
           blurOnSubmit={false}
           style={[typography.body, { flex: 1, color: colors.textPrimary, paddingVertical: 10 }]}
         />
-        <Pressable onPress={() => add(draft)} disabled={!draft.trim()} hitSlop={8} accessibilityLabel={`Add ${label}`}>
+        <Pressable onLongPress={holdLabel(`Add ${label}`)} onPress={() => add(draft)} disabled={!draft.trim()} hitSlop={8} accessibilityLabel={`Add ${label}`}>
           <Ionicons name="add-circle" size={26} color={draft.trim() ? colors.brand : colors.border} />
         </Pressable>
       </View>

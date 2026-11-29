@@ -22,6 +22,7 @@ import { AppLogo } from "@/shared/ui/AppLogo";
 import { useAppWidth } from "@/shared/ui/appFrame";
 import { alertMessage } from "@/shared/lib/alert";
 import { useTheme } from "@/shared/ui/theme";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const SLIDES = [
   { title: "LexxBridge", body: "Create an account to start your practice journey" },
@@ -224,6 +225,7 @@ export default function WelcomeScreen() {
           <View style={[styles.socialRow, { gap: spacing.md, marginTop: spacing.md }]}>
             {SOCIAL.map(({ provider, icon, color }) => (
               <Pressable
+                onLongPress={holdLabel(`Continue with ${SOCIAL_LABEL[provider]}`)}
                 key={provider}
                 accessibilityLabel={`Continue with ${SOCIAL_LABEL[provider]}`}
                 disabled={!!busy}
@@ -241,6 +243,7 @@ export default function WelcomeScreen() {
               </Pressable>
             ))}
             <Pressable
+              onLongPress={holdLabel("Sign in with a code sent by SMS")}
               accessibilityRole="button"
               accessibilityLabel="Sign in with a code sent by SMS"
               disabled={!!busy}

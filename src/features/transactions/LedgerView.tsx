@@ -22,6 +22,7 @@ import { useTheme } from "@/shared/ui/theme";
 import { ClientTransaction, createTransaction, getReceiptUrl, listTransactionsForCase, listTransactionsForClient } from "./api";
 import { computeFeeTotals } from "./feeTotals";
 import { buildStatement, downloadStatementPdf, shareStatementViaWhatsApp, shareViaEmail, shareViaSms, shareViaSystem, StatementRange } from "./shareStatement";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 type SharePeriod = { label: string; range?: StatementRange };
 
@@ -352,10 +353,11 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
                 <Text style={[typography.label, { color: onHeroMuted, textTransform: "uppercase" }]}>Transactions</Text>
               )}
               <View style={styles.heroActions}>
-                <Pressable onPress={addTransaction} hitSlop={10} accessibilityLabel="Add transaction">
+                <Pressable onLongPress={holdLabel("Add transaction")} onPress={addTransaction} hitSlop={10} accessibilityLabel="Add transaction">
                   <Ionicons name="add-circle-outline" size={26} color={onHero} />
                 </Pressable>
                 <Pressable
+                  onLongPress={holdLabel("Share statement with client")}
                   ref={heroShareButtonRef}
                   onPress={async () => {
                     if (!(await canUseMoneyTools())) return;
@@ -495,6 +497,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
             {!isScreen ? (
               <View style={[styles.cardActions, { gap: spacing.sm }]}>
                 <Pressable
+                  onLongPress={holdLabel("Add transaction")}
                   onPress={addTransaction}
                   accessibilityLabel="Add transaction"
                   style={({ pressed }) => [styles.cardAction, { backgroundColor: colors.brand, opacity: pressed ? 0.85 : 1 }]}
@@ -502,6 +505,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
                   <Ionicons name="add" size={24} color={colors.textInverse} />
                 </Pressable>
                 <Pressable
+                  onLongPress={holdLabel("Share statement with client")}
                   ref={cardShareButtonRef}
                   onPress={async () => {
                     if (!(await canUseMoneyTools())) return;
@@ -547,6 +551,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
             />
           </View>
           <Pressable
+            onLongPress={holdLabel("Filter by month")}
             ref={monthFilterButtonRef}
             onPress={() =>
               measureAnchor(monthFilterButtonRef, (anchor) => {
@@ -861,13 +866,13 @@ function TransactionRow({ item, showCase }: { item: ClientTransaction; showCase:
         <Text style={[typography.caption, { color: tone, fontSize: 11 }]}>{status}</Text>
         {item.receipt_path ? (
           <Pressable
+            onLongPress={holdLabel("View receipt")}
             onPress={() => openReceipt(item.receipt_path!)}
             hitSlop={8}
             accessibilityLabel="View receipt"
-            style={{ flexDirection: "row", alignItems: "center", gap: 3, marginTop: 2 }}
+            style={{ marginTop: 2 }}
           >
-            <Ionicons name="receipt-outline" size={13} color={colors.brand} />
-            <Text style={[typography.caption, { color: colors.brand, fontSize: 11, fontWeight: "600" }]}>Receipt</Text>
+            <Ionicons name="receipt-outline" size={16} color={colors.brand} />
           </Pressable>
         ) : null}
       </View>

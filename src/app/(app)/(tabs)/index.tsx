@@ -34,6 +34,7 @@ import { useAppWidth } from "@/shared/ui/appFrame";
 import { ErrorView, LoadingView } from "@/shared/ui/LoadState";
 import { RemoteImage } from "@/shared/ui/RemoteImage";
 import { useTheme } from "@/shared/ui/theme";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const UPCOMING_DAYS_AHEAD = 60;
 const UPCOMING_DAY_LIMIT = 7;
@@ -737,7 +738,7 @@ function CaseCard({
         ) : (
           <View style={{ flex: 1 }} />
         )}
-        <Pressable ref={menuButtonRef} onPress={() => measureAnchor(menuButtonRef, onMenu)} hitSlop={10} accessibilityLabel="Case options">
+        <Pressable onLongPress={holdLabel("Case options")} ref={menuButtonRef} onPress={() => measureAnchor(menuButtonRef, onMenu)} hitSlop={10} accessibilityLabel="Case options">
           <Ionicons name="ellipsis-vertical" size={16} color={faint} />
         </Pressable>
       </View>

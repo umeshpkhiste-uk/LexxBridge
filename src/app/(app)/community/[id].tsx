@@ -25,6 +25,7 @@ import { anchorFromEvent, ContextMenu, MenuAnchor } from "@/shared/ui/ContextMen
 import { ErrorNotice } from "@/shared/ui/ErrorNotice";
 import { LoadState } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 function timeLabel(iso: string) {
   return new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
@@ -209,7 +210,7 @@ export default function CommunityChatScreen() {
           title: community?.name ?? "Community",
           headerRight: isCreator
             ? () => (
-                <Pressable onPress={() => router.push(`/(app)/community/${id}/members`)} hitSlop={10} accessibilityLabel="Manage members">
+                <Pressable onLongPress={holdLabel("Manage members")} onPress={() => router.push(`/(app)/community/${id}/members`)} hitSlop={10} accessibilityLabel="Manage members">
                   <Ionicons name="people-outline" size={22} color={colors.brand} />
                 </Pressable>
               )
@@ -300,7 +301,7 @@ export default function CommunityChatScreen() {
               {preview(editing ?? replyTo!)}
             </Text>
           </View>
-          <Pressable onPress={cancelContext} hitSlop={10} accessibilityLabel="Cancel">
+          <Pressable onLongPress={holdLabel("Cancel")} onPress={cancelContext} hitSlop={10} accessibilityLabel="Cancel">
             <Ionicons name="close" size={20} color={colors.textSecondary} />
           </Pressable>
         </View>
@@ -320,6 +321,7 @@ export default function CommunityChatScreen() {
           />
         </View>
         <Pressable
+          onLongPress={holdLabel(editing ? "Save edit" : "Send")}
           onPress={send}
           disabled={isSending || !canSend}
           accessibilityLabel={editing ? "Save edit" : "Send"}

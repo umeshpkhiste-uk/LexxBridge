@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "./theme";
+import { holdLabel } from "./HoldLabel";
 
 export { fromDateOnly, toDateOnly } from "@/shared/lib/dateInput";
 
@@ -99,7 +100,7 @@ export function DateField({ label, value, onChange, mode = "date", minimumDate, 
           }}
         />
         {optional && value ? (
-          <Pressable onPress={() => onChange(null)} hitSlop={10} accessibilityLabel={`Clear ${label}`}>
+          <Pressable onLongPress={holdLabel(`Clear ${label}`)} onPress={() => onChange(null)} hitSlop={10} accessibilityLabel={`Clear ${label}`}>
             <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
           </Pressable>
         ) : null}

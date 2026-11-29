@@ -15,6 +15,7 @@ import { TextField } from "@/shared/ui/TextField";
 import { alertMessage } from "@/shared/lib/alert";
 import { useTheme } from "@/shared/ui/theme";
 import { IMAGE_MAX_SIDE, shrinkImage } from "@/shared/lib/shrinkImage";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 export default function NewPostScreen() {
   const { colors, spacing, radius, typography } = useTheme();
@@ -136,13 +137,11 @@ export default function NewPostScreen() {
             <Text style={[typography.caption, { color: colors.textSecondary, alignSelf: "center" }]}>
               {video.size ? `${(video.size / 1024 / 1024).toFixed(1)} MB` : "Video"}
             </Text>
-            <Pressable onPress={pickVideo} style={styles.previewAction} accessibilityLabel="Choose another video">
+            <Pressable onLongPress={holdLabel("Choose another video")} onPress={pickVideo} style={styles.previewAction} accessibilityLabel="Choose another video">
               <Ionicons name="videocam-outline" size={18} color={colors.brand} />
-              <Text style={[typography.label, { color: colors.brand }]}>Replace</Text>
             </Pressable>
-            <Pressable onPress={() => setVideo(null)} style={styles.previewAction} accessibilityLabel="Remove video">
+            <Pressable onLongPress={holdLabel("Remove video")} onPress={() => setVideo(null)} style={styles.previewAction} accessibilityLabel="Remove video">
               <Ionicons name="trash-outline" size={18} color={colors.danger} />
-              <Text style={[typography.label, { color: colors.danger }]}>Remove</Text>
             </Pressable>
           </View>
         </View>
@@ -150,17 +149,14 @@ export default function NewPostScreen() {
         <View style={[styles.preview, { borderColor: colors.border, borderRadius: radius.lg, marginBottom: spacing.md }]}>
           <Image source={{ uri: image.uri }} style={{ width: "100%", height: 200 }} resizeMode="cover" />
           <View style={[styles.previewActions, { padding: spacing.sm, backgroundColor: colors.surface }]}>
-            <Pressable onPress={() => pickImage("camera")} style={styles.previewAction} accessibilityLabel="Retake photo">
+            <Pressable onLongPress={holdLabel("Retake photo")} onPress={() => pickImage("camera")} style={styles.previewAction} accessibilityLabel="Retake photo">
               <Ionicons name="camera-outline" size={18} color={colors.brand} />
-              <Text style={[typography.label, { color: colors.brand }]}>Retake</Text>
             </Pressable>
-            <Pressable onPress={() => pickImage("library")} style={styles.previewAction} accessibilityLabel="Choose another image">
+            <Pressable onLongPress={holdLabel("Choose another image")} onPress={() => pickImage("library")} style={styles.previewAction} accessibilityLabel="Choose another image">
               <Ionicons name="images-outline" size={18} color={colors.brand} />
-              <Text style={[typography.label, { color: colors.brand }]}>Replace</Text>
             </Pressable>
-            <Pressable onPress={() => setImage(null)} style={styles.previewAction} accessibilityLabel="Remove image">
+            <Pressable onLongPress={holdLabel("Remove image")} onPress={() => setImage(null)} style={styles.previewAction} accessibilityLabel="Remove image">
               <Ionicons name="trash-outline" size={18} color={colors.danger} />
-              <Text style={[typography.label, { color: colors.danger }]}>Remove</Text>
             </Pressable>
           </View>
         </View>
@@ -218,7 +214,7 @@ export default function NewPostScreen() {
               <Text style={[typography.label, { color: colors.textPrimary, flex: 1 }]} numberOfLines={1}>
                 {f.name}
               </Text>
-              <Pressable onPress={() => removeFile(f.uri)} hitSlop={8} accessibilityLabel={`Remove ${f.name}`}>
+              <Pressable onLongPress={holdLabel(`Remove ${f.name}`)} onPress={() => removeFile(f.uri)} hitSlop={8} accessibilityLabel={`Remove ${f.name}`}>
                 <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
               </Pressable>
             </View>
@@ -245,7 +241,7 @@ const styles = StyleSheet.create({
   pickButton: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 16, paddingHorizontal: 4, borderWidth: 1, borderStyle: "dashed" },
   preview: { overflow: "hidden", borderWidth: StyleSheet.hairlineWidth * 2 },
   previewActions: { flexDirection: "row", justifyContent: "space-around" },
-  previewAction: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 4 },
+  previewAction: { padding: 8 },
   attachRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1, borderStyle: "dashed" },
   fileRow: { flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 8, paddingHorizontal: 10, borderWidth: StyleSheet.hairlineWidth },
 });

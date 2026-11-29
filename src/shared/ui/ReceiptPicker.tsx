@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { alertMessage } from "@/shared/lib/alert";
 import { useTheme } from "@/shared/ui/theme";
 import { IMAGE_MAX_SIDE, shrinkImage } from "../lib/shrinkImage";
+import { holdLabel } from "./HoldLabel";
 
 export type PickedReceipt = { uri: string; mimeType: string };
 
@@ -71,17 +72,14 @@ export function ReceiptPicker({
         <View style={[styles.preview, { borderColor: colors.border, borderRadius: radius.lg }]}>
           <Image source={{ uri: value.uri }} style={{ width: "100%", height: 200 }} contentFit="cover" />
           <View style={[styles.previewActions, { padding: spacing.sm, backgroundColor: colors.surface }]}>
-            <Pressable onPress={() => pick("camera")} style={styles.previewAction} accessibilityLabel="Retake photo">
+            <Pressable onLongPress={holdLabel("Retake photo")} onPress={() => pick("camera")} style={styles.previewAction} accessibilityLabel="Retake photo">
               <Ionicons name="camera-outline" size={18} color={colors.brand} />
-              <Text style={[typography.label, { color: colors.brand }]}>Retake</Text>
             </Pressable>
-            <Pressable onPress={() => pick("library")} style={styles.previewAction} accessibilityLabel="Choose another image">
+            <Pressable onLongPress={holdLabel("Choose another image")} onPress={() => pick("library")} style={styles.previewAction} accessibilityLabel="Choose another image">
               <Ionicons name="images-outline" size={18} color={colors.brand} />
-              <Text style={[typography.label, { color: colors.brand }]}>Replace</Text>
             </Pressable>
-            <Pressable onPress={() => onChange(null)} style={styles.previewAction} accessibilityLabel="Remove receipt">
+            <Pressable onLongPress={holdLabel("Remove receipt")} onPress={() => onChange(null)} style={styles.previewAction} accessibilityLabel="Remove receipt">
               <Ionicons name="trash-outline" size={18} color={colors.danger} />
-              <Text style={[typography.label, { color: colors.danger }]}>Remove</Text>
             </Pressable>
           </View>
         </View>
@@ -116,5 +114,5 @@ const styles = StyleSheet.create({
   pickButton: { flex: 1, alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 18, borderWidth: 1, borderStyle: "dashed" },
   preview: { overflow: "hidden", borderWidth: StyleSheet.hairlineWidth * 2 },
   previewActions: { flexDirection: "row", justifyContent: "space-around" },
-  previewAction: { flexDirection: "row", alignItems: "center", gap: 4, paddingVertical: 4 },
+  previewAction: { padding: 8 },
 });

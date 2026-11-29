@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, View } from "react-native";
 import { CaseDetail, getCase } from "@/features/cases/api";
 import { downloadCaseHandoverPdf } from "@/features/cases/caseHandover";
 import { CaseOverview } from "@/features/cases/CaseOverview";
@@ -14,6 +14,7 @@ import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { alertMessage } from "@/shared/lib/alert";
 import { LoadState } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const TABS = [
   { key: "overview", label: "Overview" },
@@ -24,7 +25,7 @@ const TAB_KEYS = TABS.map((t) => t.key);
 
 export default function CaseDetailScreen() {
   const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
-  const { colors, spacing, typography } = useTheme();
+  const { colors, spacing } = useTheme();
   const [caseDetail, setCaseDetail] = useState<CaseDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -98,14 +99,14 @@ export default function CaseDetailScreen() {
             ? undefined
             : () => (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingRight: spacing.sm }}>
-                  <Pressable onPress={downloadStatement} disabled={isDownloading} hitSlop={10} accessibilityLabel="Download statement">
+                  <Pressable onLongPress={holdLabel("Download statement")} onPress={downloadStatement} disabled={isDownloading} hitSlop={10} accessibilityLabel="Download statement">
                     {isDownloading ? (
                       <ActivityIndicator size="small" color={colors.brand} />
                     ) : (
                       <Ionicons name="download-outline" size={20} color={colors.brand} />
                     )}
                   </Pressable>
-                  <Pressable onPress={downloadSummary} disabled={isDownloadingSummary} hitSlop={10} accessibilityLabel="Download case summary">
+                  <Pressable onLongPress={holdLabel("Download case summary")} onPress={downloadSummary} disabled={isDownloadingSummary} hitSlop={10} accessibilityLabel="Download case summary">
                     {isDownloadingSummary ? (
                       <ActivityIndicator size="small" color={colors.brand} />
                     ) : (
@@ -113,16 +114,15 @@ export default function CaseDetailScreen() {
                     )}
                   </Pressable>
                   <Pressable
+                    onLongPress={holdLabel("Edit case")}
                     onPress={() => {
                       setTab("overview");
                       setIsEditing(true);
                     }}
                     hitSlop={10}
                     accessibilityLabel="Edit case"
-                    style={{ flexDirection: "row", alignItems: "center", gap: 4 }}
                   >
                     <Ionicons name="create-outline" size={20} color={colors.brand} />
-                    <Text style={[typography.bodyStrong, { color: colors.brand }]}>Edit</Text>
                   </Pressable>
                 </View>
               ),

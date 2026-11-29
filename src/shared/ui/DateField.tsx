@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "./theme";
+import { holdLabel } from "./HoldLabel";
 
 export { fromDateOnly, toDateOnly } from "@/shared/lib/dateInput";
 
@@ -104,7 +105,7 @@ export function DateField({ label, value, onChange, mode = "date", placeholder, 
           {value ? format(value, mode) : (placeholder ?? (mode === "time" ? "Select time" : "Select date"))}
         </Text>
         {optional && value ? (
-          <Pressable onPress={() => onChange(null)} hitSlop={10} accessibilityLabel={`Clear ${label}`}>
+          <Pressable onLongPress={holdLabel(`Clear ${label}`)} onPress={() => onChange(null)} hitSlop={10} accessibilityLabel={`Clear ${label}`}>
             <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
           </Pressable>
         ) : (

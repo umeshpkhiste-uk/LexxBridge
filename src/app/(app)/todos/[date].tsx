@@ -10,6 +10,7 @@ import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { LoadState } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 /** A single day's to-do list — the planner-style card from the mockup:
  * a labelled card of checkable, inline-editable lines the advocate can add
@@ -156,6 +157,7 @@ export default function TodoDayScreen() {
                 ]}
               >
                 <Pressable
+                  onLongPress={holdLabel(`Mark "${task.title}" ${done ? "not done" : "done"}`)}
                   onPress={() => toggle(task)}
                   hitSlop={10}
                   accessibilityRole="checkbox"
@@ -187,6 +189,7 @@ export default function TodoDayScreen() {
                 />
 
                 <Pressable
+                  onLongPress={holdLabel(`Delete "${task.title}"`)}
                   onPress={() => confirmRemove(task)}
                   hitSlop={10}
                   accessibilityLabel={`Delete "${task.title}"`}

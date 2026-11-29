@@ -14,6 +14,7 @@ import { TextField } from "@/shared/ui/TextField";
 import { formatINR } from "@/shared/lib/format";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { useTheme } from "@/shared/ui/theme";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const PAYMENT_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   Cash: "cash-outline",
@@ -191,7 +192,7 @@ export default function NewTransactionScreen() {
                 style={[typography.body, { flex: 1, color: colors.textPrimary, height: 52 }]}
               />
               {isEditingFee ? (
-                <Pressable onPress={() => setIsEditingFee(false)} hitSlop={10} accessibilityLabel="Cancel editing total fees">
+                <Pressable onLongPress={holdLabel("Cancel editing total fees")} onPress={() => setIsEditingFee(false)} hitSlop={10} accessibilityLabel="Cancel editing total fees">
                   <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
                 </Pressable>
               ) : null}
@@ -209,9 +210,8 @@ export default function NewTransactionScreen() {
             >
               <Ionicons name="lock-closed-outline" size={18} color={colors.textSecondary} />
               <Text style={[typography.bodyStrong, { flex: 1, color: colors.textSecondary }]}>{formatINR(currentFee)}</Text>
-              <Pressable onPress={startEditingFee} hitSlop={10} style={styles.feeEdit} accessibilityLabel="Edit total fees">
-                <Ionicons name="create-outline" size={18} color={colors.brand} />
-                <Text style={[typography.label, { color: colors.brand }]}>Edit</Text>
+              <Pressable onLongPress={holdLabel("Edit total fees")} onPress={startEditingFee} hitSlop={10} style={styles.feeEdit} accessibilityLabel="Edit total fees">
+                <Ionicons name="create-outline" size={20} color={colors.brand} />
               </Pressable>
             </View>
           ) : null}
@@ -220,7 +220,7 @@ export default function NewTransactionScreen() {
               ? "The full fee for this case. Pending = total fees − amount received."
               : isEditingFee
                 ? "Changing this updates the case's total fees."
-                : "Locked. Tap Edit to change it, for example if the fee goes up."}
+                : "Locked. Tap the pencil to change it, for example if the fee goes up."}
           </Text>
         </View>
       ) : null}
@@ -257,5 +257,5 @@ export default function NewTransactionScreen() {
 
 const styles = StyleSheet.create({
   feeRow: { flexDirection: "row", alignItems: "center", gap: 10, minHeight: 52, borderWidth: StyleSheet.hairlineWidth * 2 },
-  feeEdit: { flexDirection: "row", alignItems: "center", gap: 4 },
+  feeEdit: { padding: 4 },
 });

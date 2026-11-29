@@ -46,6 +46,7 @@ import { HomeButton } from "@/shared/ui/HomeButton";
 import { ErrorView, LoadingView } from "@/shared/ui/LoadState";
 import { RemoteImage } from "@/shared/ui/RemoteImage";
 import { useTheme } from "@/shared/ui/theme";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 // Community is switched off until users ask for it — its screens
 // (src/app/(app)/community, src/features/community) and tables are kept,
@@ -669,12 +670,12 @@ export default function NetworkScreen() {
 
       {segment === "feed" ? (
         <Pressable
+          onLongPress={holdLabel("New post")}
           onPress={() => router.push("/(app)/posts/new")}
           style={({ pressed }) => [styles.publish, { backgroundColor: colors.brand, opacity: pressed ? 0.9 : 1 }]}
           accessibilityLabel="New post"
         >
-          <Ionicons name="create-outline" size={20} color={colors.accent} />
-          <Text style={[typography.bodyStrong, { color: colors.textInverse }]}>New Post</Text>
+          <Ionicons name="create-outline" size={24} color={colors.accent} />
         </Pressable>
       ) : null}
     </SafeAreaView>
@@ -808,11 +809,10 @@ const styles = StyleSheet.create({
     position: "absolute",
     right: 16,
     bottom: 16,
-    flexDirection: "row",
+    width: 56,
+    height: 56,
     alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 18,
-    paddingVertical: 13,
+    justifyContent: "center",
     borderRadius: 999,
     shadowColor: "#0F172A",
     shadowOpacity: 0.25,

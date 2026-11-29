@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/shared/ui/theme";
 import { AgendaItem } from "./api";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -74,10 +75,10 @@ export function MonthCalendar({ visibleMonth, selectedDate, items, onSelectDate,
           </Text>
         </Pressable>
         <View style={{ flexDirection: "row", gap: spacing.md }}>
-          <Pressable onPress={() => onChangeMonth(-1)} hitSlop={8} accessibilityLabel="Previous month">
+          <Pressable onLongPress={holdLabel("Previous month")} onPress={() => onChangeMonth(-1)} hitSlop={8} accessibilityLabel="Previous month">
             <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
           </Pressable>
-          <Pressable onPress={() => onChangeMonth(1)} hitSlop={8} accessibilityLabel="Next month">
+          <Pressable onLongPress={holdLabel("Next month")} onPress={() => onChangeMonth(1)} hitSlop={8} accessibilityLabel="Next month">
             <Ionicons name="chevron-forward" size={22} color={colors.textPrimary} />
           </Pressable>
         </View>

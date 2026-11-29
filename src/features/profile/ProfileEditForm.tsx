@@ -27,6 +27,7 @@ import { RemoteImage } from "@/shared/ui/RemoteImage";
 import { useTheme } from "@/shared/ui/theme";
 import { AdvocateProfile, EducationEntry, Gender, updateMyProfile, uploadProfilePhoto } from "./api";
 import { IMAGE_MAX_SIDE, shrinkImage } from "@/shared/lib/shrinkImage";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const PRACTICE_AREA_IDEAS = [
   "Civil Litigation",
@@ -390,6 +391,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
                 style={[typography.bodyStrong, { flex: 1, color: colors.textPrimary, paddingVertical: 6 }]}
               />
               <Pressable
+                onLongPress={holdLabel("Remove qualification")}
                 onPress={() => setEducation((list) => list.filter((_, idx) => idx !== i))}
                 hitSlop={8}
                 accessibilityLabel="Remove qualification"

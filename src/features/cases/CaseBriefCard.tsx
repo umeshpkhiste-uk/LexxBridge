@@ -5,6 +5,7 @@ import { NextHearingSheet } from "@/features/hearings/NextHearingSheet";
 import { formatHearingDate } from "@/shared/lib/format";
 import { useTheme } from "@/shared/ui/theme";
 import { CaseSummary } from "./api";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 type Props = {
   caseItem: CaseSummary;
@@ -41,7 +42,7 @@ export function CaseBriefCard({ caseItem, onPress, onEdit, onHearingChanged }: P
           ) : (
             <View style={{ flex: 1 }} />
           )}
-          <Pressable onPress={onEdit} hitSlop={10} style={styles.editButton} accessibilityLabel={`Edit ${caseItem.title}`}>
+          <Pressable onLongPress={holdLabel(`Edit ${caseItem.title}`)} onPress={onEdit} hitSlop={10} style={styles.editButton} accessibilityLabel={`Edit ${caseItem.title}`}>
             <Ionicons name="pencil" size={14} color="#FFFFFF" />
           </Pressable>
         </View>

@@ -28,6 +28,7 @@ import { alertMessage } from "@/shared/lib/alert";
 import { LoadState } from "@/shared/ui/LoadState";
 import { RemoteImage } from "@/shared/ui/RemoteImage";
 import { useTheme } from "@/shared/ui/theme";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 function formatDay(dateStr: string) {
   const [y, m, d] = dateStr.split("-").map(Number);
@@ -185,10 +186,10 @@ export default function TransactionDetailsScreen() {
               </Pressable>
             ) : (
               <View style={[styles.headerActions, { paddingRight: spacing.sm }]}>
-                <Pressable onPress={startEditing} hitSlop={10} accessibilityLabel="Edit entry" disabled={isDeleting}>
+                <Pressable onLongPress={holdLabel("Edit entry")} onPress={startEditing} hitSlop={10} accessibilityLabel="Edit entry" disabled={isDeleting}>
                   <Ionicons name="create-outline" size={22} color={colors.brand} />
                 </Pressable>
-                <Pressable onPress={confirmDelete} hitSlop={10} accessibilityLabel="Delete entry" disabled={isDeleting}>
+                <Pressable onLongPress={holdLabel("Delete entry")} onPress={confirmDelete} hitSlop={10} accessibilityLabel="Delete entry" disabled={isDeleting}>
                   {isDeleting ? <ActivityIndicator size="small" color={colors.danger} /> : <Ionicons name="trash-outline" size={22} color={colors.danger} />}
                 </Pressable>
               </View>

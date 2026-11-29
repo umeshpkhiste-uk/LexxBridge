@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/shared/ui/theme";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
@@ -48,7 +49,7 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
   return (
     <View>
       <View style={styles.header}>
-        <Pressable onPress={() => onChangeMonth(-1)} hitSlop={8} accessibilityLabel="Previous month">
+        <Pressable onLongPress={holdLabel("Previous month")} onPress={() => onChangeMonth(-1)} hitSlop={8} accessibilityLabel="Previous month">
           <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
         </Pressable>
         <Pressable onPress={onToday} accessibilityLabel="Go to today">
@@ -56,7 +57,7 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
             {visibleMonth.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
           </Text>
         </Pressable>
-        <Pressable onPress={() => onChangeMonth(1)} hitSlop={8} accessibilityLabel="Next month">
+        <Pressable onLongPress={holdLabel("Next month")} onPress={() => onChangeMonth(1)} hitSlop={8} accessibilityLabel="Next month">
           <Ionicons name="chevron-forward" size={22} color={colors.textPrimary} />
         </Pressable>
       </View>

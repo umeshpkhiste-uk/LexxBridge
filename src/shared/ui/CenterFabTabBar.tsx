@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from "react
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useGuardedPress } from "@/shared/lib/useGuardedPress";
 import { useTheme } from "./theme";
+import { holdLabel } from "./HoldLabel";
 
 type ActionItem = {
   /** Render the action tab right after this route name. */
@@ -113,6 +114,7 @@ export function CenterFabTabBar({ state, descriptors, emitter, navigateToTab, hi
 
       {fabAnchor && isHomeTab ? (
         <Pressable
+          onLongPress={holdLabel(fabLabel)}
           onPress={guardedFabPress}
           accessibilityRole="button"
           accessibilityLabel={fabLabel}

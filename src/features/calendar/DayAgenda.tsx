@@ -6,6 +6,7 @@ import { LoadState } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
 import { AgendaItem } from "./api";
 import { isSameDay } from "./MonthCalendar";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const TYPE_META: Record<AgendaItem["type"], { label: string; icon: keyof typeof Ionicons.glyphMap }> = {
   hearing: { label: "Hearing", icon: "briefcase-outline" },
@@ -57,6 +58,7 @@ export function DayAgenda({
           <Ionicons name={isOpen ? "chevron-down" : "chevron-forward"} size={20} color={colors.textPrimary} />
         </Pressable>
         <Pressable
+          onLongPress={holdLabel("Add meeting")}
           onPress={onAdd}
           accessibilityLabel="Add meeting"
           style={({ pressed }) => [styles.addButton, { backgroundColor: ACCENT, borderRadius: radius.md, opacity: pressed ? 0.85 : 1 }]}
@@ -97,6 +99,7 @@ export function DayAgenda({
                     </Text>
                   </View>
                   <Pressable
+                    onLongPress={holdLabel(`Edit ${meta.label.toLowerCase()}`)}
                     onPress={() => router.push(EDIT_ROUTE[item.type](item.id))}
                     hitSlop={10}
                     accessibilityLabel={`Edit ${meta.label.toLowerCase()}`}

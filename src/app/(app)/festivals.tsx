@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Festival, FESTIVALS, FESTIVALS_MAX_YEAR, FESTIVALS_MIN_YEAR } from "@/features/festivals/data";
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { useTheme } from "@/shared/ui/theme";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MIN_MONTH = new Date(FESTIVALS_MIN_YEAR, 0, 1);
@@ -59,13 +60,13 @@ export default function FestivalsScreen() {
       </Text>
 
       <View style={styles.header}>
-        <Pressable onPress={() => canGoBack && changeMonth(-1)} hitSlop={8} disabled={!canGoBack} accessibilityLabel="Previous month">
+        <Pressable onLongPress={holdLabel("Previous month")} onPress={() => canGoBack && changeMonth(-1)} hitSlop={8} disabled={!canGoBack} accessibilityLabel="Previous month">
           <Ionicons name="chevron-back" size={22} color={canGoBack ? colors.textPrimary : colors.border} />
         </Pressable>
         <Text style={[typography.title, { color: colors.textPrimary }]}>
           {month.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
         </Text>
-        <Pressable onPress={() => canGoForward && changeMonth(1)} hitSlop={8} disabled={!canGoForward} accessibilityLabel="Next month">
+        <Pressable onLongPress={holdLabel("Next month")} onPress={() => canGoForward && changeMonth(1)} hitSlop={8} disabled={!canGoForward} accessibilityLabel="Next month">
           <Ionicons name="chevron-forward" size={22} color={canGoForward ? colors.textPrimary : colors.border} />
         </Pressable>
       </View>

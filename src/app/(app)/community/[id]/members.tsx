@@ -19,6 +19,7 @@ import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { LoadState } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
 import { supabase } from "@/shared/lib/supabase";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 /** Manage a community's roster — creator only can add or remove; other
  * members see a read-only list. */
@@ -127,7 +128,7 @@ export default function CommunityMembersScreen() {
             {m.isCreator ? " · Creator" : ""}
           </Text>
           {isCreator && !m.isCreator ? (
-            <Pressable onPress={() => removeMember(m)} disabled={busyId === m.id} hitSlop={10} accessibilityLabel={`Remove ${m.full_name}`}>
+            <Pressable onLongPress={holdLabel(`Remove ${m.full_name}`)} onPress={() => removeMember(m)} disabled={busyId === m.id} hitSlop={10} accessibilityLabel={`Remove ${m.full_name}`}>
               {busyId === m.id ? <ActivityIndicator size="small" color={colors.danger} /> : <Ionicons name="close-circle-outline" size={22} color={colors.danger} />}
             </Pressable>
           ) : null}
@@ -146,6 +147,7 @@ export default function CommunityMembersScreen() {
                 {c.otherParty.full_name}
               </Text>
               <Pressable
+                onLongPress={holdLabel(`Add ${c.otherParty.full_name}`)}
                 onPress={() => addMember(c.otherParty.id)}
                 disabled={busyId === c.otherParty.id}
                 hitSlop={10}

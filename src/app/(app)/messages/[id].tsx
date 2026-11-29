@@ -50,6 +50,7 @@ import { LoadState } from "@/shared/ui/LoadState";
 import { RemoteImage } from "@/shared/ui/RemoteImage";
 import { useTheme } from "@/shared/ui/theme";
 import { IMAGE_MAX_SIDE, shrinkImage } from "@/shared/lib/shrinkImage";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const EDIT_WINDOW_MS = 15 * 60 * 1000;
 const DELETE_FOR_EVERYONE_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -440,6 +441,7 @@ export default function ChatScreen() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
             {partner?.phone ? (
               <Pressable
+                onLongPress={holdLabel(`Call ${withAdvPrefix(partner.full_name)}`)}
                 onPress={() => Linking.openURL(`tel:${partner.phone}`)}
                 hitSlop={10}
                 accessibilityLabel={`Call ${withAdvPrefix(partner.full_name)}`}
@@ -449,6 +451,7 @@ export default function ChatScreen() {
               </Pressable>
             ) : null}
             <Pressable
+              onLongPress={holdLabel("Chat options")}
               ref={chatMenuButtonRef}
               onPress={() => measureAnchor(chatMenuButtonRef, setChatMenu)}
               hitSlop={10}
@@ -533,6 +536,7 @@ export default function ChatScreen() {
 
       {showJump ? (
         <Pressable
+          onLongPress={holdLabel("Scroll to latest")}
           onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
           style={[styles.jump, { backgroundColor: colors.surface, borderColor: colors.border }]}
           accessibilityLabel="Scroll to latest"
@@ -562,6 +566,7 @@ export default function ChatScreen() {
             </Text>
           </View>
           <Pressable
+            onLongPress={holdLabel("Cancel")}
             onPress={() => {
               if (editing) {
                 setEditing(null);
@@ -582,6 +587,7 @@ export default function ChatScreen() {
         <View style={[styles.inputPill, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {!editing ? (
             <Pressable
+              onLongPress={holdLabel("Attach")}
               ref={attachButtonRef}
               onPress={() => measureAnchor(attachButtonRef, setAttachMenu)}
               hitSlop={8}
@@ -603,12 +609,13 @@ export default function ChatScreen() {
             style={[typography.body, styles.input, { color: colors.textPrimary }]}
           />
           {!editing && !draft ? (
-            <Pressable onPress={() => pickImage("camera")} hitSlop={8} accessibilityLabel="Take photo" style={styles.inputIcon}>
+            <Pressable onLongPress={holdLabel("Take photo")} onPress={() => pickImage("camera")} hitSlop={8} accessibilityLabel="Take photo" style={styles.inputIcon}>
               <Ionicons name="camera-outline" size={22} color={colors.textSecondary} />
             </Pressable>
           ) : null}
         </View>
         <Pressable
+          onLongPress={holdLabel(editing ? "Save edit" : "Send")}
           onPress={handleSend}
           disabled={!canSend}
           accessibilityLabel={editing ? "Save edit" : "Send"}

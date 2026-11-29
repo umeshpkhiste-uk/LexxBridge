@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/shared/ui/theme";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 // Fixed (not width-derived off aspectRatio) so the keypad's total height is
 // bounded and never pushes the display off-screen on a wide viewport.
@@ -157,6 +158,7 @@ export default function CalculatorScreen() {
             {expression}
           </Text>
           <Pressable
+            onLongPress={holdLabel("Delete last digit")}
             onPress={backspace}
             disabled={overwrite}
             hitSlop={10}

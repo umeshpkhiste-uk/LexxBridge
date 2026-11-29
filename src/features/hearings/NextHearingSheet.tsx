@@ -10,6 +10,7 @@ import { alertMessage } from "@/shared/lib/alert";
 import { useTheme } from "@/shared/ui/theme";
 import { setNextHearing } from "./api";
 import { offerPaymentReminder } from "./paymentReminder";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 type Props = {
   caseId: string;
@@ -97,7 +98,7 @@ export function NextHearingSheet({ caseId, caseTitle, current, onClose, onSaved 
                 </Text>
               ) : null}
             </View>
-            <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Close">
+            <Pressable onLongPress={holdLabel("Close")} onPress={onClose} hitSlop={10} accessibilityLabel="Close">
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </Pressable>
           </View>

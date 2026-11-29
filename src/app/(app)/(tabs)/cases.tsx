@@ -23,6 +23,7 @@ import { alertMessage } from "@/shared/lib/alert";
 import { ErrorView, LoadingView } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
 import { IMAGE_MAX_SIDE, shrinkImage } from "@/shared/lib/shrinkImage";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 type ClientSection = { title: string; kind: "present" | "old"; data: ClientListItem[] };
 
@@ -119,6 +120,7 @@ export default function CasesScreen() {
           <Text style={[typography.title, { color: colors.textPrimary }]}>Cases</Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
             <Pressable
+              onLongPress={holdLabel(segment === "cases" ? "New case" : "New client")}
               onPress={async () => {
                 if (segment === "cases") router.push("/(app)/cases/new");
                 else if (await canAddClient()) router.push("/(app)/clients/new");
@@ -262,6 +264,7 @@ export default function CasesScreen() {
                 </View>
                 <View style={{ gap: spacing.xs }}>
                   <Pressable
+                    onLongPress={holdLabel(`Edit ${item.full_name}`)}
                     onPress={() => router.push(`/(app)/clients/new?id=${item.id}`)}
                     hitSlop={8}
                     accessibilityLabel={`Edit ${item.full_name}`}
@@ -278,6 +281,7 @@ export default function CasesScreen() {
                   </Pressable>
                   {item.phone ? (
                     <Pressable
+                      onLongPress={holdLabel(`Call ${item.full_name}`)}
                       onPress={() => Linking.openURL(`tel:${item.phone}`)}
                       hitSlop={8}
                       accessibilityLabel={`Call ${item.full_name}`}

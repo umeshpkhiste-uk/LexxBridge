@@ -5,6 +5,7 @@ import { PinIcon } from "@/shared/ui/PinIcon";
 import { useTheme } from "@/shared/ui/theme";
 import { ConversationSummary } from "./api";
 import { listTime, messagePreview } from "./chatFormat";
+import { holdLabel } from "@/shared/ui/HoldLabel";
 
 /** WhatsApp-style chat-list row: avatar with online dot, name, last message,
  * time, and a green unread badge. Press and hold for half a second to
@@ -133,6 +134,7 @@ function RowIconButton({
   const { colors, radius } = useTheme();
   return (
     <Pressable
+      onLongPress={holdLabel(accessibilityLabel)}
       onPress={onPress}
       accessibilityLabel={accessibilityLabel}
       hitSlop={6}

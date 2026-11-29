@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { forwardRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View, type TextInputInstance } from "react-native";
 import { useTheme } from "./theme";
+import { holdLabel } from "./HoldLabel";
 
 type Props = TextInputProps & {
   label: string;
@@ -49,6 +50,7 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
         />
         {canToggleVisibility ? (
           <Pressable
+            onLongPress={holdLabel(isRevealed ? "Hide password" : "Show password")}
             onPress={() => setIsRevealed((v) => !v)}
             hitSlop={8}
             accessibilityLabel={isRevealed ? "Hide password" : "Show password"}

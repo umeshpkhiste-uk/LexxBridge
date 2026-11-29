@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { Pressable } from "react-native";
 import { useGuardedPress } from "@/shared/lib/useGuardedPress";
 import { useTheme } from "./theme";
+import { holdLabel } from "./HoldLabel";
 
 /**
  * Back arrow for stack headers. Modal screens get no native back button on
@@ -14,6 +15,7 @@ export function HeaderBackButton() {
   const onPress = useGuardedPress(() => (router.canGoBack() ? router.back() : router.replace("/")));
   return (
     <Pressable
+      onLongPress={holdLabel("Go back")}
       onPress={onPress}
       hitSlop={12}
       accessibilityRole="button"

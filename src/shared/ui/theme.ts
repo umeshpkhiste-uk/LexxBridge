@@ -1,4 +1,5 @@
 import { Platform, useColorScheme } from "react-native";
+import { useThemePreference } from "./themePreference";
 
 // Ink navy on warm paper neutrals — a document/chambers feel rather than
 // the cool blue-grey of a stock UI kit.
@@ -83,7 +84,9 @@ export const typography = {
 export type ThemeColors = typeof lightColors;
 
 export function useTheme() {
-  const scheme = useColorScheme();
+  const system = useColorScheme();
+  const preference = useThemePreference();
+  const scheme = preference === "system" ? system : preference;
   const colors = scheme === "dark" ? darkColors : lightColors;
   return { colors, spacing, radius, typography, scheme: scheme ?? "light" };
 }

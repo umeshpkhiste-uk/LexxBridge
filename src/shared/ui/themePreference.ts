@@ -1,4 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useSyncExternalStore } from "react";
 import { Appearance, Platform } from "react-native";
 
 export type ThemePreference = "system" | "light" | "dark";
@@ -11,13 +12,30 @@ export const themePreferenceLabel: Record<ThemePreference, string> = {
   dark: "Dark",
 };
 
-/** Overrides the OS colour scheme app-wide, so every `useColorScheme()`
- * (and therefore `useTheme()`) follows the advocate's choice. */
+let current: ThemePreference = "system";
+const listeners = new Set<() => void>();
+
+/** The advocate's choice, live — useTheme() reads it, so every screen
+ * re-renders when it changes, on the web as well as on phones. */
+export function useThemePreference(): ThemePreference {
+  return useSyncExternalStore(
+    (onChange) => {
+      listeners.add(onChange);
+      return () => listeners.delete(onChange);
+    },
+    () => current,
+    () => current,
+  );
+}
+
 function apply(preference: ThemePreference) {
-  // Not available on web; manual light/dark override has no effect there,
-  // useTheme() just follows the browser's prefers-color-scheme.
-  if (Platform.OS === "web") return;
-  Appearance.setColorScheme(preference === "system" ? "unspecified" : preference);
+  current = preference;
+  listeners.forEach((l) => l());
+  // Phones: also tell the OS, so native pickers and alerts match. (Not
+  // available on the web, where the store above is all that's needed.)
+  if (Platform.OS !== "web") Appearance.setColorScheme(preference === "system" ? "unspecified" : preference);
+  // Web: browser scrollbars and form controls follow the choice too.
+  else if (typeof document !== "undefined") document.documentElement.style.colorScheme = preference === "system" ? "" : preference;
 }
 
 export async function getThemePreference(): Promise<ThemePreference> {

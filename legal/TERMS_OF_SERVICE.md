@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Last updated: 24 November 2026**
+**Last updated: 30 November 2026**
 
 These Terms of Service ("Terms") govern your use of the LexxBridge app and
 website (the "Service"), operated by **LexxBridge** ("LexxBridge", "we",
@@ -53,8 +53,9 @@ is true and accurate.
   keep the data secure, tell you without undue delay if a personal data
   breach affects it, and erase it when you delete it or close your account.
 - Chat messages sent to other advocates are end-to-end encrypted; we cannot
-  read their content and cannot recover them if you lose access to the
-  device holding your encryption key.
+  read their content. If you lose access to the device holding your
+  encryption key, past messages can be recovered only with the passphrase of
+  a message backup you set up — we cannot recover them for you.
 
 ## 4. Acceptable use
 

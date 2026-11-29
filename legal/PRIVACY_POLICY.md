@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: 24 November 2026**
+**Last updated: 30 November 2026**
 
 This Privacy Policy explains how LexxBridge ("LexxBridge", "we", "us") collects,
 uses and protects information when you use the LexxBridge app and website
@@ -29,8 +29,12 @@ LexxBridge is developed and operated by **LexxBridge**. Contact us at
   practice. This data belongs to you and is private to your account by
   default.
 - **Messages**: chat messages you send to other advocates on the platform.
-  Messages are end-to-end encrypted — the key pair is generated and stored on
-  your device, and we cannot read message content.
+  Messages are end-to-end encrypted — the key pair is generated on your
+  device, and we cannot read message content. If you turn on **Message
+  backup**, we store only an encrypted copy of your key, locked with a
+  passphrase that never leaves your device — so messages stay end-to-end
+  encrypted and nobody with database access, including an admin, can read
+  them.
 - **Files & photos**: documents, receipts and images you attach to cases,
   chats, posts or your profile, uploaded via your camera or photo library.
 - **Support requests**: anything you send us directly by email.
@@ -119,8 +123,9 @@ similar technologies to track you across other websites or apps.
 ## 6. Data security
 
 - Passwords are hashed and never stored in plain text.
-- Chat messages are end-to-end encrypted; the decryption key never leaves
-  your device.
+- Chat messages are end-to-end encrypted. The optional message backup holds
+  only your encrypted key, which nobody with database access, including an
+  admin, can unlock or use to read your messages.
 - Data in transit is encrypted (HTTPS/TLS). Data at rest is encrypted by our
   backend provider.
 - Row-level access controls ensure your clients, cases, hearings, tasks and

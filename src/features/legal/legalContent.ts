@@ -7,7 +7,7 @@
  * Any change here must be made there too — translations.test.ts fails if
  * their structure drifts from this file, but it can't check the wording. */
 
-export const LEGAL_UPDATED = "24 November 2026";
+export const LEGAL_UPDATED = "30 November 2026";
 export const SUPPORT_EMAIL = "deepomeshcreation@gmail.com";
 export const COMPANY_NAME = "LexxBridge";
 
@@ -27,7 +27,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "• Account details — name, email, phone number, password (stored hashed, never in plain text).",
       "• Professional profile — headline, bio, practice areas, courts, city, photo, and optionally date of birth and address.",
       "• Client & case data — client names, contacts, case numbers, hearings, tasks, meeting notes and fee/payment records you enter to manage your practice. Private to your account by default.",
-      "• Messages — chats with other advocates. Messages are end-to-end encrypted; the key never leaves your device, and we cannot read message content.",
+      "• Messages — chats with other advocates. Messages are end-to-end encrypted: the key is generated on your device, and we cannot read message content. If you turn on Message backup, we store only an encrypted copy of your key, locked with a passphrase that never leaves your device — so messages stay end-to-end encrypted and nobody with database access, including an admin, can read them.",
       "• Files & photos — documents, receipts and images you attach to cases, chats, posts or your profile.",
       "• Support requests — anything you send us directly.",
       "Information collected automatically:",
@@ -67,7 +67,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "6. Data security",
     paragraphs: [
-      "Passwords are hashed. Chat messages are end-to-end encrypted. Data in transit is encrypted (HTTPS/TLS) and data at rest is encrypted by our backend provider. Row-level access controls keep your clients, cases, hearings, tasks and payments visible only to your account.",
+      "Passwords are hashed. Chat messages are end-to-end encrypted; the optional message backup holds only your encrypted key, which nobody with database access, including an admin, can unlock or use to read your messages. Data in transit is encrypted (HTTPS/TLS) and data at rest is encrypted by our backend provider. Row-level access controls keep your clients, cases, hearings, tasks and payments visible only to your account.",
       "No system is 100% secure, and we cannot guarantee absolute security. By using the Service, you acknowledge and accept the inherent risk of unauthorized access, hacking, data breaches or data loss that can occur despite these safeguards — including risks arising from your own device, credentials or network being compromised. To the maximum extent permitted by applicable law, we are not liable for loss or unauthorized disclosure of information resulting from circumstances beyond our reasonable control, except where caused by our own gross negligence or willful misconduct, or where such liability cannot be excluded by law.",
       "This does not affect our legal obligations as a data fiduciary under India's Digital Personal Data Protection Act, 2023 — including notifying you and the relevant authority in the event of a personal data breach, as required by law.",
     ],
@@ -144,7 +144,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
       "You retain ownership of the client, case, hearing, task, payment and document data you enter (\"Your Content\"). You're solely responsible for its accuracy, legality, and any confidentiality obligations you owe your clients under applicable professional-conduct rules.",
       "You grant us a limited license to host, store, back up and process Your Content solely to provide and improve the Service, and confirm you have the rights and consents needed to enter any client or third-party information.",
       "Data protection roles: for personal data of your clients and other third parties that you enter into the Service, you are the Data Fiduciary and LexxBridge is your Data Processor under the Digital Personal Data Protection Act, 2023. We process that data only on your instructions — to store it and show it to you — and for no other purpose. You are responsible for having a lawful basis to process it (such as your client's consent or a legitimate use permitted by the Act, including processing necessary to enforce a legal right or claim), for giving your clients any notice the law requires, and for responding to their requests about their data. We will help you meet those obligations where we reasonably can, keep the data secure, tell you without undue delay if a personal data breach affects it, and erase it when you delete it or close your account.",
-      "Chat messages are end-to-end encrypted; we cannot read them and cannot recover them if you lose access to the device holding your encryption key.",
+      "Chat messages are end-to-end encrypted; we cannot read them. If you lose access to the device holding your encryption key, past messages can be recovered only with the passphrase of a message backup you set up — we cannot recover them for you.",
     ],
   },
   {

@@ -52,6 +52,8 @@ export default function FestivalsScreen() {
   const canGoForward = month.getTime() < MAX_MONTH.getTime();
   const changeMonth = (delta: number) => setMonth((m) => new Date(m.getFullYear(), m.getMonth() + delta, 1));
 
+  const todayKey = dateKey(new Date());
+
   return (
     <ScreenContainer scroll>
       <Text style={[typography.caption, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
@@ -82,10 +84,20 @@ export default function FestivalsScreen() {
         {cells.map((date, i) => {
           if (!date) return <View key={`empty-${i}`} style={styles.dayCell} />;
           const hasFestival = festivalsByDay.has(dateKey(date));
+          const isToday = dateKey(date) === todayKey;
           return (
-            <View key={dateKey(date)} style={styles.dayCell}>
-              <View style={[styles.dayCircle, hasFestival && { backgroundColor: colors.surfaceAlt }]}>
-                <Text style={[typography.subtitle, { fontWeight: "500", color: hasFestival ? colors.brand : colors.textPrimary }]}>
+            <View key={dateKey(date)} style={styles.dayCell} accessibilityLabel={isToday ? `${date.getDate()}, today` : undefined}>
+              {/* Today: a gold ring. */}
+              <View
+                style={[
+                  styles.dayCircle,
+                  hasFestival && { backgroundColor: colors.surfaceAlt },
+                  isToday && { borderWidth: 2, borderColor: colors.accent },
+                ]}
+              >
+                <Text
+                  style={[typography.subtitle, { fontWeight: isToday ? "700" : "500", color: hasFestival ? colors.brand : colors.textPrimary }]}
+                >
                   {date.getDate()}
                 </Text>
               </View>

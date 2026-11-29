@@ -65,6 +65,8 @@ export function MonthCalendar({ visibleMonth, selectedDate, items, onSelectDate,
   const year = String(selectedDate.getFullYear()).slice(-2);
   const weekday = selectedDate.toLocaleDateString("en-IN", { weekday: "long" });
 
+  const today = new Date();
+
   return (
     <View>
       <View style={styles.header}>
@@ -92,9 +94,11 @@ export function MonthCalendar({ visibleMonth, selectedDate, items, onSelectDate,
         ))}
       </View>
       <View style={[styles.grid, { marginTop: spacing.sm }]}>
+        {/* Today: a gold ring (unless it's the selected day, which is filled). */}
         {cells.map((date, i) => {
           if (!date) return <View key={`empty-${i}`} style={styles.dayCell} />;
           const selected = isSameDay(date, selectedDate);
+          const isToday = isSameDay(date, today);
           const types = typesByDay.get(dayKey(date));
           return (
             <Pressable
@@ -102,10 +106,17 @@ export function MonthCalendar({ visibleMonth, selectedDate, items, onSelectDate,
               onPress={() => onSelectDate(date)}
               style={styles.dayCell}
               accessibilityRole="button"
-              accessibilityLabel={date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+              accessibilityLabel={`${date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}${isToday ? ", today" : ""}`}
             >
-              <View style={[styles.dayCircle, selected && { backgroundColor: colors.textPrimary }]}>
-                <Text style={[typography.subtitle, { fontWeight: "500", color: selected ? colors.surface : colors.textPrimary }]}>
+              <View
+                style={[
+                  styles.dayCircle,
+                  selected ? { backgroundColor: colors.textPrimary } : isToday && { borderWidth: 2, borderColor: colors.accent },
+                ]}
+              >
+                <Text
+                  style={[typography.subtitle, { fontWeight: isToday ? "700" : "500", color: selected ? colors.surface : colors.textPrimary }]}
+                >
                   {date.getDate()}
                 </Text>
               </View>

@@ -46,6 +46,8 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
   const cells = useMemo(() => monthCells(visibleMonth), [visibleMonth]);
   const markedKeys = useMemo(() => new Set(markedDates.map(dayKey)), [markedDates]);
 
+  const today = new Date();
+
   return (
     <View>
       <View style={styles.header}>
@@ -73,6 +75,7 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
         {cells.map((date, i) => {
           if (!date) return <View key={`empty-${i}`} style={styles.dayCell} />;
           const selected = isSameDay(date, selectedDate);
+          const isToday = isSameDay(date, today);
           const hasTasks = markedKeys.has(dayKey(date));
           return (
             <Pressable
@@ -80,18 +83,20 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
               onPress={() => onSelectDate(date)}
               style={styles.dayCell}
               accessibilityRole="button"
-              accessibilityLabel={date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}
+              accessibilityLabel={`${date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}${isToday ? ", today" : ""}`}
             >
               <View
                 style={[
                   styles.dayCircle,
                   { backgroundColor: selected ? colors.brand : hasTasks ? colors.surfaceAlt : "transparent" },
+                  // Today: a gold ring (unless it's the selected day, which is filled).
+                  !selected && isToday && { borderWidth: 2, borderColor: colors.accent },
                 ]}
               >
                 <Text
                   style={[
                     typography.subtitle,
-                    { fontWeight: "500", color: selected ? colors.textInverse : hasTasks ? colors.brand : colors.textPrimary },
+                    { fontWeight: isToday ? "700" : "500", color: selected ? colors.textInverse : hasTasks ? colors.brand : colors.textPrimary },
                   ]}
                 >
                   {date.getDate()}

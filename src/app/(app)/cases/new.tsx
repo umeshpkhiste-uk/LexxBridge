@@ -225,7 +225,7 @@ export default function NewCaseScreen() {
         onChange={setPriority}
       />
 
-      <Text style={[typography.subtitle, { color: colors.brand, marginTop: spacing.md, marginBottom: spacing.sm }]}>Court</Text>
+      <Text style={[typography.subtitle, { color: colors.brand, marginTop: spacing.md, marginBottom: spacing.sm }]}>Court & bench</Text>
       <SelectField
         label="Court"
         icon="business-outline"

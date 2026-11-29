@@ -4,18 +4,20 @@ export type LanguageCode = "en" | "hi" | "mr" | "gu" | "ta" | "te" | "kn" | "bn"
  * suggestion list an advocate picks from when listing the languages they
  * speak on their profile (features/profile/ProfileEditForm.tsx) — the
  * in-app Language setting only ever offers languages from that list that
- * also appear on the signed-in advocate's own profile. */
-export const SUPPORTED_LANGUAGES: { code: LanguageCode; name: string }[] = [
-  { code: "en", name: "English" },
-  { code: "hi", name: "Hindi" },
-  { code: "mr", name: "Marathi" },
-  { code: "gu", name: "Gujarati" },
-  { code: "ta", name: "Tamil" },
-  { code: "te", name: "Telugu" },
-  { code: "kn", name: "Kannada" },
-  { code: "bn", name: "Bengali" },
-  { code: "ml", name: "Malayalam" },
-  { code: "pa", name: "Punjabi" },
+ * also appear on the signed-in advocate's own profile.
+ * `native` is the name in its own script, shown in the Language setting so
+ * someone who can't read English can still find theirs. */
+export const SUPPORTED_LANGUAGES: { code: LanguageCode; name: string; native: string }[] = [
+  { code: "en", name: "English", native: "English" },
+  { code: "hi", name: "Hindi", native: "हिन्दी" },
+  { code: "mr", name: "Marathi", native: "मराठी" },
+  { code: "gu", name: "Gujarati", native: "ગુજરાતી" },
+  { code: "ta", name: "Tamil", native: "தமிழ்" },
+  { code: "te", name: "Telugu", native: "తెలుగు" },
+  { code: "kn", name: "Kannada", native: "ಕನ್ನಡ" },
+  { code: "bn", name: "Bengali", native: "বাংলা" },
+  { code: "ml", name: "Malayalam", native: "മലയാളം" },
+  { code: "pa", name: "Punjabi", native: "ਪੰਜਾਬੀ" },
 ];
 
 export function codeForLanguageName(name: string): LanguageCode | null {

@@ -1,6 +1,6 @@
 import { HeaderShownContext } from "expo-router/react-navigation";
 import { PropsWithChildren, useContext } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, ViewStyle } from "react-native";
+import { KeyboardAvoidingView, ScrollView, StyleSheet, View, ViewStyle } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "./theme";
 
@@ -17,7 +17,9 @@ export function ScreenContainer({ children, scroll = false, style }: Props) {
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]} edges={hasHeader ? ["bottom"] : ["top", "bottom"]}>
-      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      {/* "padding" on Android too: with edge-to-edge the window no longer
+          resizes for the keyboard, so forms ended up under it. */}
+      <KeyboardAvoidingView style={styles.flex} behavior="padding">
         {scroll ? (
           <ScrollView
             contentContainerStyle={[styles.content, { padding: spacing.lg }, style]}

@@ -1,8 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "expo-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Text, View } from "react-native";
+import { Text, View, type TextInputInstance } from "react-native";
 import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
 import { useTheme } from "@/shared/ui/theme";
@@ -39,6 +39,8 @@ export function SignInForm() {
     if (error) setSubmitError(error);
   };
 
+  const passwordRef = useRef<TextInputInstance>(null);
+
   return (
     <View>
       <Controller
@@ -51,6 +53,8 @@ export function SignInForm() {
             autoCapitalize="none"
             keyboardType="email-address"
             autoComplete="email"
+            returnKeyType="next"
+            onSubmitEditing={() => passwordRef.current?.focus()}
             value={field.value}
             onChangeText={field.onChange}
             error={errors.email?.message}
@@ -62,10 +66,14 @@ export function SignInForm() {
         name="password"
         render={({ field }) => (
           <TextField
+            ref={passwordRef}
             label="Password"
             placeholder="Your password"
             secureTextEntry
             autoComplete="password"
+            // The keyboard's action key signs in, so the button it may cover isn't needed.
+            returnKeyType="go"
+            onSubmitEditing={() => handleSubmit(onSubmit)()}
             value={field.value}
             onChangeText={field.onChange}
             error={errors.password?.message}

@@ -216,6 +216,9 @@ export default function TodoDayScreen() {
               addItem();
             }}
             multiline
+            // Enter saves (through onBlur) instead of adding a line break.
+            submitBehavior="blurAndSubmit"
+            returnKeyType="done"
             placeholder="Add a to-do…"
             placeholderTextColor={colors.textSecondary}
             style={[typography.body, styles.rowInput, { color: colors.textPrimary, marginLeft: spacing.md }]}

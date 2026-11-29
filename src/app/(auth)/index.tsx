@@ -25,7 +25,7 @@ import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const SLIDES = [
-  { title: "LexxBridge", body: "Create an account to start your practice journey" },
+  { title: "LexxBridge", body: "Your practice and your professional network, in one place" },
   { title: "Grow your network", body: "Connect with advocates, chambers and firms across the bar" },
   { title: "Run your practice", body: "Track matters, hearings and clients in one place" },
   { title: "Stay on schedule", body: "Never miss a date with your hearing calendar" },

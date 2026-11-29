@@ -95,7 +95,7 @@ export default function TabsLayout() {
         onClose={() => setQuickActionsAnchor(null)}
         actions={[
           { label: "To-Do", icon: "checkbox-outline", onPress: () => router.push(`/(app)/todos/${toDateParam(new Date())}`) },
-          { label: "Calendar", icon: "calendar-outline", onPress: () => router.push("/(app)/festivals") },
+          { label: "Festival calendar", icon: "calendar-outline", onPress: () => router.push("/(app)/festivals") },
           { label: "Calculator", icon: "calculator-outline", onPress: () => router.push("/(app)/calculator") },
         ]}
       />

@@ -19,7 +19,7 @@ import { useTheme } from "@/shared/ui/theme";
 export default function LanguageScreen() {
   const { t } = useTranslation();
   const { colors, spacing, radius, typography } = useTheme();
-  const [available, setAvailable] = useState<{ code: LanguageCode; name: string }[] | null>(null);
+  const [available, setAvailable] = useState<typeof SUPPORTED_LANGUAGES | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [selected, setSelected] = useState<LanguageCode>(currentLanguageCode());
@@ -76,7 +76,10 @@ export default function LanguageScreen() {
               accessibilityRole="radio"
               accessibilityState={{ selected: selected === lang.code }}
             >
-              <Text style={[typography.body, { color: colors.textPrimary }]}>{lang.name}</Text>
+              <Text style={[typography.body, { color: colors.textPrimary }]}>
+                {lang.native}
+                {lang.native !== lang.name ? <Text style={{ color: colors.textSecondary }}>{`  ·  ${lang.name}`}</Text> : null}
+              </Text>
               {selected === lang.code ? <Ionicons name="checkmark-circle" size={22} color={colors.brand} /> : null}
             </Pressable>
           ))}

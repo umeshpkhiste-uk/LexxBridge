@@ -80,6 +80,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "owner": "umeshkhiste",
+    "extra": {
+      "eas": {
+        "projectId": "0f0b2240-8c02-4548-b484-9db69eb40de0"
+      }
     }
   }
 }

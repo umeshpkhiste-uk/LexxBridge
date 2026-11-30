@@ -28,6 +28,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - Home's "View all" cases opening the Clients list when it was last left there.
 - Fee amounts breaking onto two lines in a case's Financials summary on phones.
 - Clients list cutting names short and pushing the court tag out of the card.
+- Long case titles running under the header icons on narrow phones (web).
 
 ## 1.0.0
 

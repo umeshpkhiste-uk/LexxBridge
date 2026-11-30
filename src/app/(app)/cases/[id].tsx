@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Pressable, View } from "react-native";
+import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
+import { useSafeAreaFrame } from "react-native-safe-area-context";
 import { CaseDetail, getCase } from "@/features/cases/api";
 import { downloadCaseHandoverPdf } from "@/features/cases/caseHandover";
 import { CaseOverview } from "@/features/cases/CaseOverview";
@@ -26,7 +27,8 @@ const TAB_KEYS = TABS.map((t) => t.key);
 
 export default function CaseDetailScreen() {
   const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
-  const { colors, spacing } = useTheme();
+  const { colors, spacing, typography } = useTheme();
+  const frame = useSafeAreaFrame();
   const { t } = useTranslation();
   const [caseDetail, setCaseDetail] = useState<CaseDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -97,6 +99,22 @@ export default function CaseDetailScreen() {
       <Stack.Screen
         options={{
           title: caseDetail.title,
+          // Web's header caps the title assuming one 52px right button, so a
+          // long title ran under the three icons below. Leave room for: back
+          // button 56 + icons 3×20 + gaps 2×16 + padding 8 + breathing room 16.
+          // Native headers truncate on their own.
+          ...(Platform.OS === "web"
+            ? {
+                headerTitle: ({ children }: { children: string }) => (
+                  <Text
+                    numberOfLines={1}
+                    style={{ maxWidth: frame.width - 172, fontSize: 18, fontFamily: typography.title.fontFamily, fontWeight: "700", color: colors.textPrimary }}
+                  >
+                    {children}
+                  </Text>
+                ),
+              }
+            : null),
           headerRight: isEditing
             ? undefined
             : () => (

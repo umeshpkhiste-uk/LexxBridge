@@ -3,6 +3,7 @@ import { Link } from "expo-router";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Text, View, type TextInputInstance } from "react-native";
+import { GENERIC_ERROR_MESSAGE } from "@/shared/lib/errors";
 import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
 import { useTheme } from "@/shared/ui/theme";
@@ -32,11 +33,18 @@ export function SignInForm() {
   const onSubmit = async (values: SignInValues) => {
     setSubmitError(null);
     setIsSubmitting(true);
-    const { error } = await signInWithEmail(values);
-    setIsSubmitting(false);
-    // On success, AuthProvider's onAuthStateChange updates the session and
-    // the root navigator's Stack.Protected guard switches to the (app) group.
-    if (error) setSubmitError(error);
+    try {
+      const { error } = await signInWithEmail(values);
+      // On success, AuthProvider's onAuthStateChange updates the session and
+      // the root navigator's Stack.Protected guard switches to the (app) group.
+      if (error) setSubmitError(error);
+    } catch {
+      // Thrown, not returned: e.g. the keychain refused to save the session.
+      // Without this the button spun forever.
+      setSubmitError(GENERIC_ERROR_MESSAGE);
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const passwordRef = useRef<TextInputInstance>(null);

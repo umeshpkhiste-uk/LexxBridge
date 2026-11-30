@@ -1,6 +1,6 @@
 import { HeaderShownContext } from "expo-router/react-navigation";
-import { PropsWithChildren, useContext } from "react";
-import { KeyboardAvoidingView, ScrollView, StyleSheet, View, ViewStyle } from "react-native";
+import { PropsWithChildren, useContext, useEffect, useRef } from "react";
+import { Keyboard, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View, ViewStyle, type ScrollViewInstance } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "./theme";
 
@@ -14,6 +14,24 @@ export function ScreenContainer({ children, scroll = false, style }: Props) {
   // A navigation header already clears the status bar; adding the top inset
   // again would leave a blank band under it.
   const hasHeader = useContext(HeaderShownContext);
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const offsetY = useRef(0);
+
+  // The padding below shrinks the scroll area for the keyboard, but nothing
+  // scrolls the field being typed in back into view: do that here.
+  useEffect(() => {
+    if (!scroll || Platform.OS === "web") return;
+    const sub = Keyboard.addListener("keyboardDidShow", (e) => {
+      // Wait a frame or two for the padding to apply, so the scroll range exists.
+      setTimeout(() => {
+        TextInput.State.currentlyFocusedInput()?.measureInWindow((_x, y, _w, h) => {
+          const hidden = y + h + spacing.md - e.endCoordinates.screenY;
+          if (hidden > 0) scrollRef.current?.scrollTo({ y: offsetY.current + hidden });
+        });
+      }, 100);
+    });
+    return () => sub.remove();
+  }, [scroll, spacing.md]);
 
   return (
     <SafeAreaView style={[styles.flex, { backgroundColor: colors.background }]} edges={hasHeader ? ["bottom"] : ["top", "bottom"]}>
@@ -22,6 +40,9 @@ export function ScreenContainer({ children, scroll = false, style }: Props) {
       <KeyboardAvoidingView style={styles.flex} behavior="padding">
         {scroll ? (
           <ScrollView
+            ref={scrollRef}
+            onScroll={(e) => (offsetY.current = e.nativeEvent.contentOffset.y)}
+            scrollEventThrottle={64}
             contentContainerStyle={[styles.content, { padding: spacing.lg }, style]}
             keyboardShouldPersistTaps="handled"
           >

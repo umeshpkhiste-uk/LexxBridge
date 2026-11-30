@@ -1,6 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { dateLocale } from "@/shared/i18n/instance";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
 import { createTask, deleteTask, listPendingTasks, listTasksForDate, renameTask, Task, updateTaskStatus } from "@/features/tasks/api";
 import { TaskMonthCalendar } from "@/features/tasks/TaskMonthCalendar";
@@ -19,6 +21,7 @@ export default function TodoDayScreen() {
   const { date: dateParam } = useLocalSearchParams<{ date: string }>();
   const date = fromDateParam(dateParam) ?? new Date();
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
 
   const [items, setItems] = useState<Task[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -74,7 +77,7 @@ export default function TodoDayScreen() {
     try {
       await updateTaskStatus(task.id, nextStatus);
     } catch (err) {
-      alertMessage("Couldn't update to-do", friendlyErrorMessage(err));
+      alertMessage(t("todos.updateFailed"), friendlyErrorMessage(err));
       load();
     }
   };
@@ -87,7 +90,7 @@ export default function TodoDayScreen() {
     try {
       await renameTask(task.id, task.title);
     } catch (err) {
-      alertMessage("Couldn't save to-do", friendlyErrorMessage(err));
+      alertMessage(t("todos.saveFailed"), friendlyErrorMessage(err));
       load();
     }
   };
@@ -95,15 +98,15 @@ export default function TodoDayScreen() {
   const remove = (id: string) => {
     setItems((prev) => prev.filter((t) => t.id !== id));
     deleteTask(id).catch((err) => {
-      alertMessage("Couldn't delete to-do", friendlyErrorMessage(err));
+      alertMessage(t("todos.deleteFailed"), friendlyErrorMessage(err));
       load();
     });
   };
 
   const confirmRemove = (task: Task) => {
-    confirmAlert("Delete this to-do?", task.title, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Delete", style: "destructive", onPress: () => remove(task.id) },
+    confirmAlert(t("todos.deleteTitle"), task.title, [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("common.delete"), style: "destructive", onPress: () => remove(task.id) },
     ]);
   };
 
@@ -117,7 +120,7 @@ export default function TodoDayScreen() {
       setNewTitle("");
       newInputRef.current?.focus();
     } catch (err) {
-      alertMessage("Couldn't add to-do", friendlyErrorMessage(err));
+      alertMessage(t("todos.addFailed"), friendlyErrorMessage(err));
     } finally {
       setIsAdding(false);
     }
@@ -126,7 +129,7 @@ export default function TodoDayScreen() {
   return (
     <ScreenContainer scroll>
       <Stack.Screen
-        options={{ title: date.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" }) }}
+        options={{ title: date.toLocaleDateString(dateLocale(), { weekday: "short", day: "numeric", month: "short" }) }}
       />
 
       <TaskMonthCalendar
@@ -139,7 +142,7 @@ export default function TodoDayScreen() {
       />
 
       <View style={[styles.labelPill, { backgroundColor: colors.surfaceAlt, borderRadius: radius.pill, marginTop: spacing.xl, marginBottom: spacing.sm }]}>
-        <Text style={[typography.label, { color: colors.textPrimary, letterSpacing: 1 }]}>TO-DO LIST</Text>
+        <Text style={[typography.label, { color: colors.textPrimary, letterSpacing: 1 }]}>{t("todos.listTitle")}</Text>
       </View>
 
       <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.lg, padding: spacing.lg }]}>
@@ -157,12 +160,12 @@ export default function TodoDayScreen() {
                 ]}
               >
                 <Pressable
-                  onLongPress={holdLabel(`Mark "${task.title}" ${done ? "not done" : "done"}`)}
+                  onLongPress={holdLabel(t(done ? "todos.markNotDone" : "todos.markDone", { title: task.title }))}
                   onPress={() => toggle(task)}
                   hitSlop={10}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: done }}
-                  accessibilityLabel={`Mark "${task.title}" ${done ? "not done" : "done"}`}
+                  accessibilityLabel={t(done ? "todos.markNotDone" : "todos.markDone", { title: task.title })}
                   style={styles.rowIcon}
                 >
                   <Ionicons name={done ? "checkbox" : "square-outline"} size={22} color={done ? colors.brand : colors.textSecondary} />
@@ -189,10 +192,10 @@ export default function TodoDayScreen() {
                 />
 
                 <Pressable
-                  onLongPress={holdLabel(`Delete "${task.title}"`)}
+                  onLongPress={holdLabel(t("todos.deleteItem", { title: task.title }))}
                   onPress={() => confirmRemove(task)}
                   hitSlop={10}
-                  accessibilityLabel={`Delete "${task.title}"`}
+                  accessibilityLabel={t("todos.deleteItem", { title: task.title })}
                   style={styles.rowIcon}
                 >
                   <Ionicons name="trash-outline" size={18} color={colors.textSecondary} />
@@ -219,7 +222,7 @@ export default function TodoDayScreen() {
             // Enter saves (through onBlur) instead of adding a line break.
             submitBehavior="blurAndSubmit"
             returnKeyType="done"
-            placeholder="Add a to-do…"
+            placeholder={t("todos.addPlaceholder")}
             placeholderTextColor={colors.textSecondary}
             style={[typography.body, styles.rowInput, { color: colors.textPrimary, marginLeft: spacing.md }]}
           />

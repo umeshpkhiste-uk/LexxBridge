@@ -16,6 +16,7 @@ import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { TextField } from "@/shared/ui/TextField";
 import { alertMessage } from "@/shared/lib/alert";
 import { LoadState } from "@/shared/ui/LoadState";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/shared/ui/theme";
 import { IMAGE_MAX_SIDE, shrinkImage } from "@/shared/lib/shrinkImage";
 
@@ -24,6 +25,7 @@ export default function NewClientScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const isEdit = !!id;
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [existing, setExisting] = useState<Client | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [photo, setPhoto] = useState<{ uri: string; mimeType: string } | null>(null);
@@ -41,7 +43,7 @@ export default function NewClientScreen() {
   const [touched, setTouched] = useState<{ fullName?: boolean; phone?: boolean }>({});
 
   const isOrganization = clientType === "organization";
-  const fullNameError = touched.fullName && !fullName.trim() ? "Client name is required" : null;
+  const fullNameError = touched.fullName && !fullName.trim() ? t("clientForm.nameRequired") : null;
   const phoneErr = touched.phone ? mobileError(phone) : null;
 
   useEffect(() => {
@@ -69,11 +71,11 @@ export default function NewClientScreen() {
   const handleSave = async () => {
     setTouched({ fullName: true, phone: true });
     if (!fullName.trim()) {
-      setError("Client name is required");
+      setError(t("clientForm.nameRequired"));
       return;
     }
     if (mobileError(phone)) {
-      setError("Enter a valid mobile number, or leave it blank");
+      setError(t("clientForm.mobileInvalid"));
       return;
     }
     setError(null);
@@ -93,7 +95,7 @@ export default function NewClientScreen() {
         });
         if (photo) {
           await uploadClientPhoto(existing, photo.uri, photo.mimeType).catch(() =>
-            alertMessage("Photo not saved", "The details were saved, but the photo couldn't be uploaded. Please try again."),
+            alertMessage(t("clientForm.photoNotSaved"), t("clientForm.photoNotSavedEdit")),
           );
         }
         router.back();
@@ -113,8 +115,8 @@ export default function NewClientScreen() {
         // The client is saved either way; a failed photo can be added later.
         await uploadClientPhoto(client, photo.uri, photo.mimeType).catch(() =>
           alertMessage(
-            "Photo not saved",
-            "The client was added, but the photo couldn't be uploaded. You can add it from the client's page.",
+            t("clientForm.photoNotSaved"),
+            t("clientForm.photoNotSavedNew"),
           ),
         );
       }
@@ -129,7 +131,7 @@ export default function NewClientScreen() {
 
   const pickPhoto = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) return alertMessage("Permission needed", "Allow photo access in Settings to add a client photo.");
+    if (!permission.granted) return alertMessage(t("common.permissionNeeded"), t("common.photoPermission"));
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
     const asset = result.canceled ? null : result.assets[0];
     if (asset) setPhoto(await shrinkImage(asset, IMAGE_MAX_SIDE.avatar));
@@ -138,7 +140,7 @@ export default function NewClientScreen() {
   if (isEdit && !existing) {
     return (
       <ScreenContainer style={{ alignItems: "center", justifyContent: "center" }}>
-        <Stack.Screen options={{ title: "Edit client" }} />
+        <Stack.Screen options={{ title: t("cases.editClient") }} />
         <LoadState error={loadError} onRetry={retryLoad} />
       </ScreenContainer>
     );
@@ -146,8 +148,8 @@ export default function NewClientScreen() {
 
   return (
     <ScreenContainer scroll>
-      <Stack.Screen options={{ title: isEdit ? "Edit client" : "New client" }} />
-      <Pressable onPress={pickPhoto} style={{ alignItems: "center", marginBottom: spacing.md }} accessibilityLabel="Add client photo">
+      <Stack.Screen options={{ title: isEdit ? t("cases.editClient") : t("cases.newClient") }} />
+      <Pressable onPress={pickPhoto} style={{ alignItems: "center", marginBottom: spacing.md }} accessibilityLabel={t("clientForm.addPhotoA11y")}>
         <View>
           <ClientAvatar
             name={fullName || "?"}
@@ -173,13 +175,13 @@ export default function NewClientScreen() {
           </View>
         </View>
         <Text style={[typography.caption, { color: colors.brand, marginTop: spacing.xs }]}>
-          {photo || existing?.photo_path ? "Change photo" : "Add photo (optional)"}
+          {photo || existing?.photo_path ? t("cases.changePhoto") : t("clientForm.addPhotoOptional")}
         </Text>
       </Pressable>
       <SegmentedControl
         segments={[
-          { key: "individual", label: "Individual" },
-          { key: "organization", label: "Organization" },
+          { key: "individual", label: t("clientForm.individual") },
+          { key: "organization", label: t("clientForm.organization") },
         ]}
         value={clientType}
         onChange={(key) => setClientType(key as ClientType)}
@@ -191,8 +193,8 @@ export default function NewClientScreen() {
         </Text>
       ) : null}
       <TextField
-        label={isOrganization ? "Organization name" : "Full name"}
-        placeholder={isOrganization ? "e.g. Sharma Traders Pvt. Ltd." : "e.g. Ramesh Kumar"}
+        label={isOrganization ? t("clientForm.orgName") : t("clientForm.fullName")}
+        placeholder={isOrganization ? t("clientForm.orgPlaceholder") : t("clientForm.namePlaceholder")}
         value={fullName}
         onChangeText={setFullName}
         onBlur={() => setTouched((t) => ({ ...t, fullName: true }))}
@@ -201,15 +203,15 @@ export default function NewClientScreen() {
       />
       {isOrganization ? (
         <TextField
-          label="Contact person name"
-          placeholder="e.g. Priya Mehta"
+          label={t("clientForm.contactPerson")}
+          placeholder={t("clientForm.contactPlaceholder")}
           value={contactPersonName}
           onChangeText={setContactPersonName}
           autoCapitalize="words"
         />
       ) : null}
       <TextField
-        label="Phone"
+        label={t("clientForm.phone")}
         placeholder="e.g. 98765 43210"
         value={phone}
         onChangeText={setPhone}
@@ -223,7 +225,7 @@ export default function NewClientScreen() {
         error={phoneErr ?? undefined}
       />
       <TextField
-        label="Email"
+        label={t("signIn.email")}
         placeholder="e.g. ramesh@example.com"
         value={email}
         onChangeText={setEmail}
@@ -231,24 +233,24 @@ export default function NewClientScreen() {
         keyboardType="email-address"
       />
       <TextField
-        label="Address"
-        placeholder="e.g. 12, MG Road, Pune, Maharashtra"
+        label={t("clientForm.address")}
+        placeholder={t("clientForm.addressPlaceholder")}
         value={address}
         onChangeText={setAddress}
         multiline
         numberOfLines={2}
       />
       <TextField
-        label="Notes"
-        placeholder="e.g. Prefers WhatsApp updates after 6 PM"
+        label={t("clientForm.notes")}
+        placeholder={t("clientForm.notesPlaceholder")}
         value={notes}
         onChangeText={setNotes}
         multiline
         numberOfLines={3}
       />
       <TextField
-        label="Private notes (only visible to you)"
-        placeholder="e.g. Changed advocates before, payment disputes"
+        label={t("clientForm.privateNotes")}
+        placeholder={t("clientForm.privatePlaceholder")}
         value={privateNotes}
         onChangeText={setPrivateNotes}
         multiline
@@ -257,7 +259,7 @@ export default function NewClientScreen() {
 
       {error ? <ErrorNotice message={error} style={{ marginBottom: spacing.md }} /> : null}
 
-      <Button label={isEdit ? "Save changes" : "Save client"} onPress={handleSave} loading={isSubmitting} />
+      <Button label={isEdit ? t("caseForm.saveChanges") : t("clientForm.save")} onPress={handleSave} loading={isSubmitting} />
     </ScreenContainer>
   );
 }

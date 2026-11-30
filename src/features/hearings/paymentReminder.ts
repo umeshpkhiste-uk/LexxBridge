@@ -5,6 +5,7 @@ import { getMyProfile } from "@/features/profile/api";
 import { canUseMoneyTools } from "@/features/subscription/paywall";
 import { getExpensePendingByCase, getPendingByCase } from "@/features/transactions/api";
 import { buildUpiPayLink, shareViaWhatsApp, upiIdFallbackLine } from "@/features/transactions/shareStatement";
+import { t } from "@/shared/i18n/instance";
 import { confirmAlert } from "@/shared/lib/alert";
 import { formatINR } from "@/shared/lib/format";
 import { listUpcomingHearings } from "./api";
@@ -87,11 +88,11 @@ export async function offerPaymentReminder(params: { caseId: string; hearingAt?:
     });
 
     confirmAlert(
-      "Send payment reminder?",
-      `${client.full_name} has ${formatINR(feePending + expensePending)} pending for ${caseDetail.title}. Send a WhatsApp reminder now?`,
+      t("reminder.sendTitle"),
+      t("reminder.body", { client: client.full_name, amount: formatINR(feePending + expensePending), case: caseDetail.title }),
       [
-        { text: "Not now", style: "cancel" },
-        { text: "Send", onPress: () => shareViaWhatsApp(message, client.phone) },
+        { text: t("reminder.notNow"), style: "cancel" },
+        { text: t("reminder.send"), onPress: () => shareViaWhatsApp(message, client.phone) },
       ],
     );
   } catch {
@@ -173,8 +174,8 @@ export async function syncPaymentReminders(enabled: boolean): Promise<void> {
       const pending = (pendingByCase[hearing.case_id] ?? 0) + (expensePendingByCase[hearing.case_id] ?? 0);
       const hearingAt = new Date(hearing.hearing_at);
       const occurrences = [
-        { suffix: "evening" as const, at: eveningBeforeTrigger(hearingAt), title: "Payment reminder — hearing tomorrow" },
-        { suffix: "day" as const, at: dayOfTrigger(hearingAt), title: "Payment reminder — hearing today" },
+        { suffix: "evening" as const, at: eveningBeforeTrigger(hearingAt), title: t("reminder.notifTomorrow") },
+        { suffix: "day" as const, at: dayOfTrigger(hearingAt), title: t("reminder.notifToday") },
       ];
 
       for (const occ of occurrences) {
@@ -191,7 +192,7 @@ export async function syncPaymentReminders(enabled: boolean): Promise<void> {
           identifier,
           content: {
             title: occ.title,
-            body: `${hearing.cases.title}: ${formatINR(pending)} pending.`,
+            body: t("reminder.notifBody", { case: hearing.cases.title, amount: formatINR(pending) }),
             data: { kind: "payment", caseId: hearing.case_id, occurrence: occ.suffix },
             sound: "default",
           },
@@ -248,11 +249,11 @@ export async function handlePaymentReminderReceived(data: Record<string, unknown
         });
 
     confirmAlert(
-      isDayOf ? "Today is the hearing day" : "Hearing tomorrow",
-      `${client.full_name} has ${formatINR(feePending + expensePending)} pending for ${caseDetail.title}. Send a WhatsApp reminder now?`,
+      isDayOf ? t("reminder.hearingToday") : t("reminder.hearingTomorrow"),
+      t("reminder.body", { client: client.full_name, amount: formatINR(feePending + expensePending), case: caseDetail.title }),
       [
-        { text: "Not now", style: "cancel" },
-        { text: "Send", onPress: () => shareViaWhatsApp(message, client.phone) },
+        { text: t("reminder.notNow"), style: "cancel" },
+        { text: t("reminder.send"), onPress: () => shareViaWhatsApp(message, client.phone) },
       ],
     );
   } catch {

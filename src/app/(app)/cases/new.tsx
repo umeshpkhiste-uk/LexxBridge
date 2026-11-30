@@ -13,6 +13,7 @@ import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { SelectField } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
 import { LoadState } from "@/shared/ui/LoadState";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/shared/ui/theme";
 
 const PRIORITIES: CasePriority[] = ["low", "medium", "high"];
@@ -25,6 +26,7 @@ const PRIORITY_ICONS: Record<CasePriority, "arrow-down-circle-outline" | "remove
 export default function NewCaseScreen() {
   const { clientId: preselectedClientId } = useLocalSearchParams<{ clientId?: string }>();
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
 
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [clientOptions, setClientOptions] = useState<Client[] | null>(null);
@@ -43,11 +45,11 @@ export default function NewCaseScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [touched, setTouched] = useState<{ title?: boolean; caseNumber?: boolean; agreedFee?: boolean }>({});
 
-  const titleErr = touched.title && !title.trim() ? "Case title is required" : null;
+  const titleErr = touched.title && !title.trim() ? t("caseForm.titleRequired") : null;
   const caseNumberErr = touched.caseNumber ? caseNumberError(caseNumber) : null;
   const agreedFeeErr =
     touched.agreedFee && agreedFee.trim() && (Number.isNaN(Number(agreedFee)) || Number(agreedFee) < 0)
-      ? "Enter a valid amount"
+      ? t("caseForm.validAmount")
       : null;
 
   useEffect(() => {
@@ -66,21 +68,21 @@ export default function NewCaseScreen() {
   const handleSave = async () => {
     setTouched({ title: true, caseNumber: true, agreedFee: true });
     if (!selectedClient) {
-      setError("Select a client for this case");
+      setError(t("caseForm.selectClientError"));
       return;
     }
     if (!title.trim()) {
-      setError("Case title is required");
+      setError(t("caseForm.titleRequired"));
       return;
     }
     const caseNumberSubmitErr = caseNumberError(caseNumber);
     if (caseNumberSubmitErr) {
-      setError(`Case number: ${caseNumberSubmitErr}`);
+      setError(t("caseForm.numberError", { error: caseNumberSubmitErr }));
       return;
     }
     const fee = agreedFee.trim() ? Number(agreedFee) : null;
     if (fee !== null && (Number.isNaN(fee) || fee < 0)) {
-      setError("Total fees agreed: enter a valid amount");
+      setError(t("caseForm.feeInvalid"));
       return;
     }
     setError(null);
@@ -119,18 +121,18 @@ export default function NewCaseScreen() {
     return (
       <ScreenContainer scroll>
         <Text style={[typography.title, { color: colors.textPrimary, marginBottom: spacing.xs }]}>
-          Select a client
+          {t("caseForm.selectClient")}
         </Text>
         <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-          Every case belongs to a client.
+          {t("caseForm.everyCaseClient")}
         </Text>
 
         {clientOptions && clientOptions.length === 0 ? (
           <View>
             <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.md }]}>
-              You don&apos;t have any clients yet.
+              {t("caseForm.noClients")}
             </Text>
-            <Button label="Add a client first" onPress={() => router.replace("/(app)/clients/new")} />
+            <Button label={t("caseForm.addClientFirst")} onPress={() => router.replace("/(app)/clients/new")} />
           </View>
         ) : (
           clientOptions?.map((client) => (
@@ -156,7 +158,7 @@ export default function NewCaseScreen() {
 
   return (
     <ScreenContainer scroll>
-      <Text style={[typography.label, { color: colors.textSecondary, marginBottom: spacing.xs }]}>Client</Text>
+      <Text style={[typography.label, { color: colors.textSecondary, marginBottom: spacing.xs }]}>{t("caseForm.client")}</Text>
       <View
         style={{
           flexDirection: "row",
@@ -176,9 +178,9 @@ export default function NewCaseScreen() {
         ) : null}
       </View>
 
-      <Text style={[typography.subtitle, { color: colors.brand, marginBottom: spacing.sm }]}>Case</Text>
+      <Text style={[typography.subtitle, { color: colors.brand, marginBottom: spacing.sm }]}>{t("caseForm.case")}</Text>
       <TextField
-        label="Case title *"
+        label={t("caseForm.title")}
         placeholder="e.g. Sharma vs. Verma"
         value={title}
         onChangeText={setTitle}
@@ -186,7 +188,7 @@ export default function NewCaseScreen() {
         error={titleErr ?? undefined}
       />
       <TextField
-        label="Case number"
+        label={t("caseForm.number")}
         placeholder="e.g. CS/123/2024 or CNR"
         value={caseNumber}
         onChangeText={setCaseNumber}
@@ -199,17 +201,17 @@ export default function NewCaseScreen() {
         error={caseNumberErr ?? undefined}
       />
       <SelectField
-        label="Case type"
+        label={t("caseForm.type")}
         icon="folder-outline"
         value={caseType || null}
         options={CASE_TYPE_OPTIONS.map((c) => ({ value: c, label: c }))}
         onChange={setCaseType}
         allowCustom
         searchable
-        placeholder="Select case type"
+        placeholder={t("caseForm.selectType")}
       />
       <TextField
-        label="Total fees agreed (₹)"
+        label={t("caseForm.fee")}
         placeholder="e.g. 25000"
         value={agreedFee}
         onChangeText={setAgreedFee}
@@ -218,37 +220,37 @@ export default function NewCaseScreen() {
         error={agreedFeeErr ?? undefined}
       />
       <SelectField<CasePriority>
-        label="Priority"
+        label={t("caseForm.priority")}
         icon="flag-outline"
         value={priority}
-        options={PRIORITIES.map((p) => ({ value: p, label: p.charAt(0).toUpperCase() + p.slice(1), icon: PRIORITY_ICONS[p] }))}
+        options={PRIORITIES.map((p) => ({ value: p, label: t(`priority.${p}`), icon: PRIORITY_ICONS[p] }))}
         onChange={setPriority}
       />
 
-      <Text style={[typography.subtitle, { color: colors.brand, marginTop: spacing.md, marginBottom: spacing.sm }]}>Court & bench</Text>
+      <Text style={[typography.subtitle, { color: colors.brand, marginTop: spacing.md, marginBottom: spacing.sm }]}>{t("caseForm.courtBench")}</Text>
       <SelectField
-        label="Court"
+        label={t("caseForm.court")}
         icon="business-outline"
         value={court || null}
         options={COURT_OPTIONS.map((c) => ({ value: c, label: c }))}
         onChange={setCourt}
         allowCustom
-        placeholder="Select court"
+        placeholder={t("caseForm.selectCourt")}
       />
-      <TextField label="Bench" placeholder="e.g. Division Bench II" value={bench} onChangeText={setBench} />
+      <TextField label={t("caseForm.bench")} placeholder={t("caseForm.benchPlaceholder")} value={bench} onChangeText={setBench} />
 
-      <Text style={[typography.subtitle, { color: colors.brand, marginTop: spacing.md, marginBottom: spacing.sm }]}>Summary & Notes</Text>
+      <Text style={[typography.subtitle, { color: colors.brand, marginTop: spacing.md, marginBottom: spacing.sm }]}>{t("caseForm.summaryNotes")}</Text>
       <TextField
-        label="Summary"
-        placeholder="e.g. Brief facts of the case"
+        label={t("caseForm.summary")}
+        placeholder={t("caseForm.summaryPlaceholder")}
         value={description}
         onChangeText={setDescription}
         multiline
         numberOfLines={3}
       />
       <TextField
-        label="Internal notes (private)"
-        placeholder="e.g. Client prefers WhatsApp updates"
+        label={t("caseForm.notes")}
+        placeholder={t("caseForm.notesPlaceholder")}
         value={notes}
         onChangeText={setNotes}
         multiline
@@ -257,7 +259,7 @@ export default function NewCaseScreen() {
 
       {error ? <ErrorNotice message={error} style={{ marginBottom: spacing.md }} /> : null}
 
-      <Button label="Create case" onPress={handleSave} loading={isSubmitting} />
+      <Button label={t("caseForm.create")} onPress={handleSave} loading={isSubmitting} />
     </ScreenContainer>
   );
 }

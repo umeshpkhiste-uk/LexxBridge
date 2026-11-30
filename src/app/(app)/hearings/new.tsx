@@ -1,5 +1,6 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { createHearing, getHearing, updateHearing } from "@/features/hearings/api";
 import { offerPaymentReminder } from "@/features/hearings/paymentReminder";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
@@ -17,6 +18,7 @@ export default function NewHearingScreen() {
   const isEdit = !!id;
   const [loaded, setLoaded] = useState(!isEdit);
   const { spacing } = useTheme();
+  const { t } = useTranslation();
   const now = new Date();
 
   const [resolvedCaseId, setResolvedCaseId] = useState(caseId);
@@ -31,7 +33,7 @@ export default function NewHearingScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [touched, setTouched] = useState<{ hearingType?: boolean }>({});
 
-  const hearingTypeError = touched.hearingType && !hearingType.trim() ? "Hearing title is required" : null;
+  const hearingTypeError = touched.hearingType && !hearingType.trim() ? t("hearingForm.titleRequired") : null;
 
   useEffect(() => {
     if (!id) return;
@@ -56,11 +58,11 @@ export default function NewHearingScreen() {
   const handleSave = async () => {
     setTouched({ hearingType: true });
     if (!hearingType.trim()) {
-      setError("Hearing title is required");
+      setError(t("hearingForm.titleRequired"));
       return;
     }
     if (!hearingAt) {
-      setError("Choose the hearing date and time");
+      setError(t("hearingForm.chooseDate"));
       return;
     }
     setError(null);
@@ -80,7 +82,7 @@ export default function NewHearingScreen() {
   if (!loaded) {
     return (
       <ScreenContainer style={{ alignItems: "center", justifyContent: "center" }}>
-        <Stack.Screen options={{ title: "Edit hearing" }} />
+        <Stack.Screen options={{ title: t("calendar.editHearing") }} />
         <LoadState error={loadError} onRetry={retryLoad} />
       </ScreenContainer>
     );
@@ -88,31 +90,31 @@ export default function NewHearingScreen() {
 
   return (
     <ScreenContainer scroll>
-      <Stack.Screen options={{ title: isEdit ? "Edit hearing" : "Schedule hearing" }} />
+      <Stack.Screen options={{ title: isEdit ? t("calendar.editHearing") : t("common.scheduleHearing") }} />
       {/* Same layout as the task form: title, description, date, then details. */}
       <TextField
-        label="Hearing title *"
-        placeholder="e.g. Argument, Evidence"
+        label={t("hearingForm.title")}
+        placeholder={t("hearingForm.titlePlaceholder")}
         value={hearingType}
         onChangeText={setHearingType}
         onBlur={() => setTouched((t) => ({ ...t, hearingType: true }))}
         error={hearingTypeError ?? undefined}
       />
       <TextField
-        label="Description"
-        placeholder="e.g. Cross-examination of the plaintiff's witness"
+        label={t("hearingForm.description")}
+        placeholder={t("hearingForm.descPlaceholder")}
         value={purpose}
         onChangeText={setPurpose}
         multiline
         numberOfLines={3}
       />
-      <DateField label="Date & time" value={hearingAt} onChange={setHearingAt} mode="datetime" />
-      <TextField label="Court" placeholder="e.g. Bombay High Court" value={court} onChangeText={setCourt} />
-      <TextField label="Courtroom" placeholder="e.g. Court Room 4" value={courtroom} onChangeText={setCourtroom} />
+      <DateField label={t("hearingForm.dateTime")} value={hearingAt} onChange={setHearingAt} mode="datetime" />
+      <TextField label={t("caseForm.court")} placeholder={t("hearingForm.courtPlaceholder")} value={court} onChangeText={setCourt} />
+      <TextField label={t("hearingForm.courtroom")} placeholder={t("hearingForm.courtroomPlaceholder")} value={courtroom} onChangeText={setCourtroom} />
 
       {error ? <ErrorNotice message={error} style={{ marginBottom: spacing.md }} /> : null}
 
-      <Button label={isEdit ? "Save changes" : "Schedule hearing"} onPress={handleSave} loading={isSubmitting} />
+      <Button label={isEdit ? t("caseForm.saveChanges") : t("common.scheduleHearing")} onPress={handleSave} loading={isSubmitting} />
     </ScreenContainer>
   );
 }

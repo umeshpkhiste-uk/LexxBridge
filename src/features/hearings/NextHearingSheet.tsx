@@ -1,6 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { dateLocale } from "@/shared/i18n/instance";
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
@@ -41,6 +43,7 @@ function defaultDate(current: string | null) {
  */
 export function NextHearingSheet({ caseId, caseTitle, current, onClose, onSaved }: Props) {
   const { colors, spacing, radius, typography, scheme } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [draft, setDraft] = useState(() => defaultDate(current));
   const [isSaving, setIsSaving] = useState(false);
@@ -54,7 +57,7 @@ export function NextHearingSheet({ caseId, caseTitle, current, onClose, onSaved 
       onClose();
       offerPaymentReminder({ caseId, hearingAt: draft }).catch(() => {});
     } catch (err) {
-      alertMessage("Couldn't save hearing date", friendlyErrorMessage(err));
+      alertMessage(t("hearingSheet.saveFailed"), friendlyErrorMessage(err));
     } finally {
       setIsSaving(false);
     }
@@ -73,8 +76,8 @@ export function NextHearingSheet({ caseId, caseTitle, current, onClose, onSaved 
       },
     });
 
-  const dateLabel = draft.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
-  const timeLabel = draft.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  const dateLabel = draft.toLocaleDateString(dateLocale(), { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  const timeLabel = draft.toLocaleTimeString(dateLocale(), { hour: "numeric", minute: "2-digit" });
 
   return (
     <AppModal visible transparent animationType="slide" onRequestClose={onClose}>
@@ -91,14 +94,14 @@ export function NextHearingSheet({ caseId, caseTitle, current, onClose, onSaved 
         >
           <View style={styles.header}>
             <View style={{ flex: 1 }}>
-              <Text style={[typography.subtitle, { color: colors.textPrimary }]}>{current ? "Change next hearing" : "Schedule next hearing"}</Text>
+              <Text style={[typography.subtitle, { color: colors.textPrimary }]}>{current ? t("hearingSheet.change") : t("hearingSheet.schedule")}</Text>
               {caseTitle ? (
                 <Text style={[typography.caption, { color: colors.textSecondary }]} numberOfLines={1}>
                   {caseTitle}
                 </Text>
               ) : null}
             </View>
-            <Pressable onLongPress={holdLabel("Close")} onPress={onClose} hitSlop={10} accessibilityLabel="Close">
+            <Pressable onLongPress={holdLabel(t("common.close"))} onPress={onClose} hitSlop={10} accessibilityLabel={t("common.close")}>
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </Pressable>
           </View>
@@ -116,7 +119,7 @@ export function NextHearingSheet({ caseId, caseTitle, current, onClose, onSaved 
                   type="date"
                   value={toDateInputValue(draft)}
                   min={toDateInputValue(today)}
-                  aria-label="Hearing date"
+                  aria-label={t("hearingSheet.date")}
                   onChange={(e: { target: { value: string } }) => {
                     if (!e.target.value) return;
                     const [y, m, d] = e.target.value.split("-").map(Number);
@@ -142,7 +145,7 @@ export function NextHearingSheet({ caseId, caseTitle, current, onClose, onSaved 
                 <input
                   type="time"
                   value={toTimeInputValue(draft)}
-                  aria-label="Hearing time"
+                  aria-label={t("hearingSheet.time")}
                   onChange={(e: { target: { value: string } }) => {
                     if (!e.target.value) return;
                     const [h, m] = e.target.value.split(":").map(Number);
@@ -181,7 +184,7 @@ export function NextHearingSheet({ caseId, caseTitle, current, onClose, onSaved 
                 style={{ alignSelf: "center" }}
               />
               <View style={[styles.timeRow, { borderTopColor: colors.border, paddingVertical: spacing.sm }]}>
-                <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>Time</Text>
+                <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{t("hearingSheet.timeLabel")}</Text>
                 <DateTimePicker
                   value={draft}
                   mode="time"
@@ -216,8 +219,8 @@ export function NextHearingSheet({ caseId, caseTitle, current, onClose, onSaved 
             {dateLabel} · {timeLabel}
           </Text>
           <View style={{ gap: spacing.xs }}>
-            <Button label="Save" onPress={save} loading={isSaving} pill />
-            <Button label="Cancel" variant="ghost" onPress={onClose} />
+            <Button label={t("common.save")} onPress={save} loading={isSaving} pill />
+            <Button label={t("common.cancel")} variant="ghost" onPress={onClose} />
           </View>
         </Pressable>
       </Pressable>

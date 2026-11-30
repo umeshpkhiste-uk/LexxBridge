@@ -498,42 +498,42 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
                 </View>
               </>
             ) : null}
-            {!isScreen ? (
-              <View style={[styles.cardActions, { gap: spacing.sm }]}>
-                <Pressable
-                  onLongPress={holdLabel(t("ledger.addTransaction"))}
-                  onPress={addTransaction}
-                  accessibilityLabel={t("ledger.addTransaction")}
-                  style={({ pressed }) => [styles.cardAction, { backgroundColor: colors.brand, opacity: pressed ? 0.85 : 1 }]}
-                >
-                  <Ionicons name="add" size={24} color={colors.textInverse} />
-                </Pressable>
-                <Pressable
-                  onLongPress={holdLabel(t("ledger.shareStatement"))}
-                  ref={cardShareButtonRef}
-                  onPress={async () => {
-                    if (!(await canUseMoneyTools())) return;
-                    measureAnchor(cardShareButtonRef, (anchor) => {
-                      setSheetAnchor(anchor);
-                      setSheet("sharePeriod");
-                    });
-                  }}
-                  accessibilityLabel={t("ledger.shareStatement")}
-                  style={({ pressed }) => [
-                    styles.cardAction,
-                    {
-                      backgroundColor: colors.surfaceAlt,
-                      borderColor: colors.border,
-                      borderWidth: StyleSheet.hairlineWidth,
-                      opacity: pressed ? 0.85 : 1,
-                    },
-                  ]}
-                >
-                  <Ionicons name="share-social-outline" size={20} color={colors.brand} />
-                </Pressable>
-              </View>
-            ) : null}
           </View>
+          {!isScreen ? (
+            <View style={[styles.cardActions, { gap: spacing.sm, marginTop: spacing.sm }]}>
+              <Pressable
+                onLongPress={holdLabel(t("ledger.addTransaction"))}
+                onPress={addTransaction}
+                accessibilityLabel={t("ledger.addTransaction")}
+                style={({ pressed }) => [styles.cardAction, { backgroundColor: colors.brand, opacity: pressed ? 0.85 : 1 }]}
+              >
+                <Ionicons name="add" size={24} color={colors.textInverse} />
+              </Pressable>
+              <Pressable
+                onLongPress={holdLabel(t("ledger.shareStatement"))}
+                ref={cardShareButtonRef}
+                onPress={async () => {
+                  if (!(await canUseMoneyTools())) return;
+                  measureAnchor(cardShareButtonRef, (anchor) => {
+                    setSheetAnchor(anchor);
+                    setSheet("sharePeriod");
+                  });
+                }}
+                accessibilityLabel={t("ledger.shareStatement")}
+                style={({ pressed }) => [
+                  styles.cardAction,
+                  {
+                    backgroundColor: colors.surfaceAlt,
+                    borderColor: colors.border,
+                    borderWidth: StyleSheet.hairlineWidth,
+                    opacity: pressed ? 0.85 : 1,
+                  },
+                ]}
+              >
+                <Ionicons name="share-social-outline" size={20} color={colors.brand} />
+              </Pressable>
+            </View>
+          ) : null}
         </View>
 
         {/* Search + month filter */}

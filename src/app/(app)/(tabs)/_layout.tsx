@@ -36,7 +36,7 @@ export default function TabsLayout() {
                 if (await canAddClient()) router.push("/(app)/clients/new");
               },
             }}
-            fabLabel="Quick actions"
+            fabLabel={t("quick.title")}
             onFabPress={setQuickActionsAnchor}
           />
         )}
@@ -91,12 +91,12 @@ export default function TabsLayout() {
       <ContextMenu
         visible={!!quickActionsAnchor}
         anchor={quickActionsAnchor}
-        title="Quick actions"
+        title={t("quick.title")}
         onClose={() => setQuickActionsAnchor(null)}
         actions={[
-          { label: "To-Do", icon: "checkbox-outline", onPress: () => router.push(`/(app)/todos/${toDateParam(new Date())}`) },
-          { label: "Festival calendar", icon: "calendar-outline", onPress: () => router.push("/(app)/festivals") },
-          { label: "Calculator", icon: "calculator-outline", onPress: () => router.push("/(app)/calculator") },
+          { label: t("quick.todo"), icon: "checkbox-outline", onPress: () => router.push(`/(app)/todos/${toDateParam(new Date())}`) },
+          { label: t("quick.festivals"), icon: "calendar-outline", onPress: () => router.push("/(app)/festivals") },
+          { label: t("quick.calculator"), icon: "calculator-outline", onPress: () => router.push("/(app)/calculator") },
         ]}
       />
     </>

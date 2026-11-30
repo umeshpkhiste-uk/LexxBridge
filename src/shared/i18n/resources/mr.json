@@ -94,7 +94,13 @@
     "pending": "थकबाकी",
     "noDues": "थकबाकी नाही",
     "nextHearing": "पुढील सुनावणी",
-    "scheduleHearing": "सुनावणी ठरवा"
+    "scheduleHearing": "सुनावणी ठरवा",
+    "permissionNeeded": "परवानगी आवश्यक",
+    "photoPermission": "क्लायंटचा फोटो जोडण्यासाठी सेटिंग्जमध्ये फोटोंना परवानगी द्या.",
+    "photoSaveFailed": "फोटो सेव्ह करता आला नाही",
+    "moreCount": "+{{count}} आणखी",
+    "noCasesYet": "अजून केस नाही",
+    "editItem": "{{name}} संपादित करा"
   },
   "load": {
     "offlineTitle": "तुम्ही ऑफलाइन आहात",
@@ -159,5 +165,45 @@
     "deleteTitle": "हा केस कायमचा हटवायचा?",
     "deleteBody": "यामुळे \"{{title}}\" आणि त्यातील सर्व काही — सुनावण्या, दस्तऐवज आणि सर्व संबंधित व्यवहार — कायमचे हटवले जाईल. हे पूर्ववत करता येणार नाही.",
     "deletedBody": "\"{{title}}\" हटवला आहे."
+  },
+  "quick": {
+    "title": "झटपट कृती",
+    "todo": "करायची कामे",
+    "festivals": "सण कॅलेंडर",
+    "calculator": "कॅल्क्युलेटर"
+  },
+  "calendar": {
+    "todaysSchedule": "आजचे वेळापत्रक",
+    "scheduleFor": "{{date}} चे वेळापत्रक",
+    "addMeeting": "मीटिंग जोडा",
+    "nothingScheduled": "या दिवसासाठी काहीही ठरलेले नाही.",
+    "meeting": "मीटिंग",
+    "editHearing": "सुनावणी संपादित करा",
+    "editMeeting": "मीटिंग संपादित करा",
+    "goToToday": "आजच्या दिवसावर जा",
+    "previousMonth": "मागील महिना",
+    "nextMonth": "पुढील महिना",
+    "todaySuffix": ", आज"
+  },
+  "caseDetail": {
+    "overview": "सारांश",
+    "financials": "आर्थिक तपशील",
+    "notFound": "केस सापडला नाही",
+    "edit": "केस संपादित करा"
+  },
+  "cases": {
+    "newCase": "नवीन केस",
+    "newClient": "नवीन क्लायंट",
+    "clients": "क्लायंट",
+    "searchCases": "केस शोधा",
+    "searchClients": "क्लायंट शोधा",
+    "emptyCases": "अजून कोणताही केस नाही. जोडण्यासाठी वर + दाबा.",
+    "emptyClients": "अजून कोणताही क्लायंट नाही. जोडण्यासाठी वर + दाबा.",
+    "presentClients": "सध्याचे क्लायंट",
+    "oldClients": "जुने क्लायंट",
+    "editClient": "क्लायंट संपादित करा",
+    "changePhoto": "फोटो बदला",
+    "addPhoto": "फोटो जोडा",
+    "nextHearingChange": "पुढील सुनावणी {{date}}, बदला"
   }
 }

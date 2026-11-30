@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { NextHearingSheet } from "@/features/hearings/NextHearingSheet";
 import { formatHearingDate } from "@/shared/lib/format";
 import { useTheme } from "@/shared/ui/theme";
@@ -20,6 +21,7 @@ type Props = {
  * list-style row underneath. */
 export function CaseBriefCard({ caseItem, onPress, onEdit, onHearingChanged }: Props) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [hearingSheetOpen, setHearingSheetOpen] = useState(false);
   const hasUpcoming = !!caseItem.next_hearing_at && new Date(caseItem.next_hearing_at) >= new Date(new Date().setHours(0, 0, 0, 0));
   const priorityColor = caseItem.priority === "high" ? colors.danger : caseItem.priority === "medium" ? colors.warning : colors.success;
@@ -42,7 +44,7 @@ export function CaseBriefCard({ caseItem, onPress, onEdit, onHearingChanged }: P
           ) : (
             <View style={{ flex: 1 }} />
           )}
-          <Pressable onLongPress={holdLabel(`Edit ${caseItem.title}`)} onPress={onEdit} hitSlop={10} style={styles.editButton} accessibilityLabel={`Edit ${caseItem.title}`}>
+          <Pressable onLongPress={holdLabel(t("common.editItem", { name: caseItem.title }))} onPress={onEdit} hitSlop={10} style={styles.editButton} accessibilityLabel={t("common.editItem", { name: caseItem.title })}>
             <Ionicons name="pencil" size={14} color="#FFFFFF" />
           </Pressable>
         </View>
@@ -64,20 +66,20 @@ export function CaseBriefCard({ caseItem, onPress, onEdit, onHearingChanged }: P
           onPress={() => setHearingSheetOpen(true)}
           hitSlop={6}
           style={styles.hearingRow}
-          accessibilityLabel={hasUpcoming ? `Next hearing ${formatHearingDate(caseItem.next_hearing_at!)}, change` : "Schedule hearing"}
+          accessibilityLabel={hasUpcoming ? t("cases.nextHearingChange", { date: formatHearingDate(caseItem.next_hearing_at!) }) : t("common.scheduleHearing")}
         >
           <View style={[styles.hearingIcon, { borderRadius: radius.sm }, hasUpcoming ? styles.hearingIconFilled : styles.hearingIconOutline]}>
             <Ionicons name={hasUpcoming ? "calendar-outline" : "add"} size={16} color={hasUpcoming ? "#FFFFFF" : "rgba(255,255,255,0.75)"} />
           </View>
           {hasUpcoming ? (
             <View style={{ flex: 1 }}>
-              <Text style={[typography.caption, { color: "rgba(255,255,255,0.6)" }]}>Next hearing</Text>
+              <Text style={[typography.caption, { color: "rgba(255,255,255,0.6)" }]}>{t("common.nextHearing")}</Text>
               <Text style={[typography.bodyStrong, { color: "#FFFFFF" }]} numberOfLines={1}>
                 {formatHearingDate(caseItem.next_hearing_at!)}
               </Text>
             </View>
           ) : (
-            <Text style={[typography.bodyStrong, { color: "rgba(255,255,255,0.85)", flex: 1 }]}>Schedule hearing</Text>
+            <Text style={[typography.bodyStrong, { color: "rgba(255,255,255,0.85)", flex: 1 }]}>{t("common.scheduleHearing")}</Text>
           )}
           {hasUpcoming ? <Ionicons name="chevron-forward" size={16} color="rgba(255,255,255,0.5)" /> : null}
         </Pressable>

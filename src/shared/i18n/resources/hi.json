@@ -94,7 +94,13 @@
     "pending": "बकाया",
     "noDues": "कोई बकाया नहीं",
     "nextHearing": "अगली सुनवाई",
-    "scheduleHearing": "सुनवाई तय करें"
+    "scheduleHearing": "सुनवाई तय करें",
+    "permissionNeeded": "अनुमति चाहिए",
+    "photoPermission": "क्लाइंट की फ़ोटो जोड़ने के लिए सेटिंग्स में फ़ोटो की अनुमति दें।",
+    "photoSaveFailed": "फ़ोटो सेव नहीं हो सकी",
+    "moreCount": "+{{count}} और",
+    "noCasesYet": "अभी कोई केस नहीं",
+    "editItem": "{{name}} संपादित करें"
   },
   "load": {
     "offlineTitle": "आप ऑफ़लाइन हैं",
@@ -159,5 +165,45 @@
     "deleteTitle": "क्या यह केस हमेशा के लिए हटाएँ?",
     "deleteBody": "इससे \"{{title}}\" और उसमें मौजूद सब कुछ — सुनवाई, दस्तावेज़ और सभी संबंधित लेन-देन — हमेशा के लिए हट जाएगा। इसे वापस नहीं किया जा सकता।",
     "deletedBody": "\"{{title}}\" हटा दिया गया है।"
+  },
+  "quick": {
+    "title": "त्वरित कार्य",
+    "todo": "करने योग्य काम",
+    "festivals": "त्योहार कैलेंडर",
+    "calculator": "कैलकुलेटर"
+  },
+  "calendar": {
+    "todaysSchedule": "आज का कार्यक्रम",
+    "scheduleFor": "{{date}} का कार्यक्रम",
+    "addMeeting": "मीटिंग जोड़ें",
+    "nothingScheduled": "इस दिन के लिए कुछ भी तय नहीं है।",
+    "meeting": "मीटिंग",
+    "editHearing": "सुनवाई संपादित करें",
+    "editMeeting": "मीटिंग संपादित करें",
+    "goToToday": "आज पर जाएँ",
+    "previousMonth": "पिछला महीना",
+    "nextMonth": "अगला महीना",
+    "todaySuffix": ", आज"
+  },
+  "caseDetail": {
+    "overview": "सारांश",
+    "financials": "वित्तीय विवरण",
+    "notFound": "केस नहीं मिला",
+    "edit": "केस संपादित करें"
+  },
+  "cases": {
+    "newCase": "नया केस",
+    "newClient": "नया क्लाइंट",
+    "clients": "क्लाइंट",
+    "searchCases": "केस खोजें",
+    "searchClients": "क्लाइंट खोजें",
+    "emptyCases": "अभी कोई केस नहीं है। जोड़ने के लिए ऊपर + दबाएँ।",
+    "emptyClients": "अभी कोई क्लाइंट नहीं है। जोड़ने के लिए ऊपर + दबाएँ।",
+    "presentClients": "मौजूदा क्लाइंट",
+    "oldClients": "पुराने क्लाइंट",
+    "editClient": "क्लाइंट संपादित करें",
+    "changePhoto": "फ़ोटो बदलें",
+    "addPhoto": "फ़ोटो जोड़ें",
+    "nextHearingChange": "अगली सुनवाई {{date}}, बदलें"
   }
 }

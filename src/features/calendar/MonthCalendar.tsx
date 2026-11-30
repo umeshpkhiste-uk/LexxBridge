@@ -1,11 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { dateLocale } from "@/shared/i18n/instance";
 import { useTheme } from "@/shared/ui/theme";
 import { AgendaItem } from "./api";
 import { holdLabel } from "@/shared/ui/HoldLabel";
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+// 29 Nov 2026 is a Sunday: the week from it gives the weekday names in order.
+const weekdayNames = (locale: string) =>
+  Array.from({ length: 7 }, (_, i) => new Date(2026, 10, 29 + i).toLocaleDateString(locale, { weekday: "short" }));
 
 export const AGENDA_DOT_COLORS: Record<AgendaItem["type"], string> = {
   hearing: "#7C5CF5",
@@ -48,6 +52,10 @@ type Props = {
  * coloured dots for hearings, meetings and tasks on each day. */
 export function MonthCalendar({ visibleMonth, selectedDate, items, onSelectDate, onChangeMonth, onToday }: Props) {
   const { colors, spacing, typography } = useTheme();
+  // useTranslation also re-renders this on a language change, for the dates.
+  const { t } = useTranslation();
+  const locale = dateLocale();
+  const weekdays = useMemo(() => weekdayNames(locale), [locale]);
   const cells = useMemo(() => monthCells(visibleMonth), [visibleMonth]);
 
   const typesByDay = useMemo(() => {
@@ -60,34 +68,33 @@ export function MonthCalendar({ visibleMonth, selectedDate, items, onSelectDate,
     return map;
   }, [items]);
 
-  const day = selectedDate.getDate();
-  const month = selectedDate.toLocaleDateString("en-IN", { month: "short" });
-  const year = String(selectedDate.getFullYear()).slice(-2);
-  const weekday = selectedDate.toLocaleDateString("en-IN", { weekday: "long" });
+  // Full year: "30 Nov, 26" read like the 26th.
+  const dateLabel = selectedDate.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+  const weekday = selectedDate.toLocaleDateString(locale, { weekday: "long" });
 
   const today = new Date();
 
   return (
     <View>
       <View style={styles.header}>
-        <Pressable onPress={onToday} accessibilityLabel="Go to today">
+        <Pressable onPress={onToday} accessibilityLabel={t("calendar.goToToday")}>
           <Text style={[typography.subtitle, { color: colors.textPrimary }]}>
-            {`${day} ${month}, ${year} `}
+            {`${dateLabel} `}
             <Text style={[typography.body, { color: colors.textSecondary, fontSize: 17 }]}>{weekday}</Text>
           </Text>
         </Pressable>
         <View style={{ flexDirection: "row", gap: spacing.md }}>
-          <Pressable onLongPress={holdLabel("Previous month")} onPress={() => onChangeMonth(-1)} hitSlop={8} accessibilityLabel="Previous month">
+          <Pressable onLongPress={holdLabel(t("calendar.previousMonth"))} onPress={() => onChangeMonth(-1)} hitSlop={8} accessibilityLabel={t("calendar.previousMonth")}>
             <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
           </Pressable>
-          <Pressable onLongPress={holdLabel("Next month")} onPress={() => onChangeMonth(1)} hitSlop={8} accessibilityLabel="Next month">
+          <Pressable onLongPress={holdLabel(t("calendar.nextMonth"))} onPress={() => onChangeMonth(1)} hitSlop={8} accessibilityLabel={t("calendar.nextMonth")}>
             <Ionicons name="chevron-forward" size={22} color={colors.textPrimary} />
           </Pressable>
         </View>
       </View>
 
       <View style={[styles.row, { marginTop: spacing.lg }]}>
-        {WEEKDAYS.map((w) => (
+        {weekdays.map((w) => (
           <Text key={w} style={[typography.body, styles.cell, { color: colors.textSecondary }]}>
             {w}
           </Text>
@@ -106,7 +113,7 @@ export function MonthCalendar({ visibleMonth, selectedDate, items, onSelectDate,
               onPress={() => onSelectDate(date)}
               style={styles.dayCell}
               accessibilityRole="button"
-              accessibilityLabel={`${date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}${isToday ? ", today" : ""}`}
+              accessibilityLabel={`${date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}${isToday ? t("calendar.todaySuffix") : ""}`}
             >
               <View
                 style={[

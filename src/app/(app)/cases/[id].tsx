@@ -13,12 +13,13 @@ import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { alertMessage } from "@/shared/lib/alert";
 import { LoadState } from "@/shared/ui/LoadState";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
 
 const TABS = [
-  { key: "overview", label: "Overview" },
-  { key: "financials", label: "Financials" },
+  { key: "overview", label: "caseDetail.overview" },
+  { key: "financials", label: "caseDetail.financials" },
 ] as const;
 type TabKey = (typeof TABS)[number]["key"];
 const TAB_KEYS = TABS.map((t) => t.key);
@@ -26,6 +27,7 @@ const TAB_KEYS = TABS.map((t) => t.key);
 export default function CaseDetailScreen() {
   const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
   const { colors, spacing } = useTheme();
+  const { t } = useTranslation();
   const [caseDetail, setCaseDetail] = useState<CaseDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +57,7 @@ export default function CaseDetailScreen() {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>
         <LoadState
-          error={isLoading ? null : (error ?? "Case not found")}
+          error={isLoading ? null : (error ?? t("caseDetail.notFound"))}
           onRetry={() => {
             setIsLoading(true);
             load();
@@ -72,7 +74,7 @@ export default function CaseDetailScreen() {
     try {
       await downloadCaseStatementPdf(caseDetail.id);
     } catch (err) {
-      alertMessage("Couldn't download statement", friendlyErrorMessage(err));
+      alertMessage(t("caseMenu.statementFailed"), friendlyErrorMessage(err));
     } finally {
       setIsDownloading(false);
     }
@@ -84,7 +86,7 @@ export default function CaseDetailScreen() {
     try {
       await downloadCaseHandoverPdf(caseDetail.id);
     } catch (err) {
-      alertMessage("Couldn't download case summary", friendlyErrorMessage(err));
+      alertMessage(t("caseMenu.summaryFailed"), friendlyErrorMessage(err));
     } finally {
       setIsDownloadingSummary(false);
     }
@@ -99,14 +101,14 @@ export default function CaseDetailScreen() {
             ? undefined
             : () => (
                 <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingRight: spacing.sm }}>
-                  <Pressable onLongPress={holdLabel("Download statement")} onPress={downloadStatement} disabled={isDownloading} hitSlop={10} accessibilityLabel="Download statement">
+                  <Pressable onLongPress={holdLabel(t("caseMenu.downloadStatement"))} onPress={downloadStatement} disabled={isDownloading} hitSlop={10} accessibilityLabel={t("caseMenu.downloadStatement")}>
                     {isDownloading ? (
                       <ActivityIndicator size="small" color={colors.brand} />
                     ) : (
                       <Ionicons name="download-outline" size={20} color={colors.brand} />
                     )}
                   </Pressable>
-                  <Pressable onLongPress={holdLabel("Download case summary")} onPress={downloadSummary} disabled={isDownloadingSummary} hitSlop={10} accessibilityLabel="Download case summary">
+                  <Pressable onLongPress={holdLabel(t("caseMenu.downloadSummary"))} onPress={downloadSummary} disabled={isDownloadingSummary} hitSlop={10} accessibilityLabel={t("caseMenu.downloadSummary")}>
                     {isDownloadingSummary ? (
                       <ActivityIndicator size="small" color={colors.brand} />
                     ) : (
@@ -114,13 +116,13 @@ export default function CaseDetailScreen() {
                     )}
                   </Pressable>
                   <Pressable
-                    onLongPress={holdLabel("Edit case")}
+                    onLongPress={holdLabel(t("caseDetail.edit"))}
                     onPress={() => {
                       setTab("overview");
                       setIsEditing(true);
                     }}
                     hitSlop={10}
-                    accessibilityLabel="Edit case"
+                    accessibilityLabel={t("caseDetail.edit")}
                   >
                     <Ionicons name="create-outline" size={20} color={colors.brand} />
                   </Pressable>
@@ -130,7 +132,7 @@ export default function CaseDetailScreen() {
       />
       <View style={{ paddingHorizontal: spacing.md, paddingTop: spacing.md, flexShrink: 0 }}>
         <SegmentedControl
-          segments={[...TABS]}
+          segments={TABS.map((tab) => ({ key: tab.key, label: t(tab.label) }))}
           value={tab}
           onChange={(key) => setTab(key as TabKey)}
           style={{ marginBottom: 0 }}

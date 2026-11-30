@@ -1,3 +1,5 @@
+// Reads the source tree, so it needs Node's types (tsconfig lists only the app's).
+/// <reference types="node" />
 import { readdirSync, readFileSync, statSync } from "fs";
 import { join } from "path";
 import en from "./resources/en.json";
@@ -37,7 +39,7 @@ describe.each([
 });
 
 function sourceFiles(dir: string): string[] {
-  return readdirSync(dir).flatMap((name) => {
+  return readdirSync(dir).flatMap((name: string) => {
     const path = join(dir, name);
     if (statSync(path).isDirectory()) return sourceFiles(path);
     return /\.tsx?$/.test(name) && !/\.test\./.test(name) ? [path] : [];

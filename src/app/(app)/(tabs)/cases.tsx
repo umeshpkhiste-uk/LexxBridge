@@ -21,6 +21,7 @@ import { canAddClient } from "@/features/subscription/paywall";
 import { HomeButton } from "@/shared/ui/HomeButton";
 import { alertMessage } from "@/shared/lib/alert";
 import { ErrorView, LoadingView } from "@/shared/ui/LoadState";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/shared/ui/theme";
 import { IMAGE_MAX_SIDE, shrinkImage } from "@/shared/lib/shrinkImage";
 import { holdLabel } from "@/shared/ui/HoldLabel";
@@ -31,6 +32,7 @@ const CASES_SEGMENTS = ["cases", "clients"] as const;
 
 export default function CasesScreen() {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   // Mirrored into the URL (?segment=) below — on the web, going back to
   // this screen from a case/client detail screen can remount it instead of
   // leaving it mounted underneath the way native does, which would reset
@@ -100,7 +102,7 @@ export default function CasesScreen() {
 
   const changePhoto = async (client: ClientListItem) => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) return alertMessage("Permission needed", "Allow photo access in Settings to add a client photo.");
+    if (!permission.granted) return alertMessage(t("common.permissionNeeded"), t("common.photoPermission"));
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
     const asset = result.canceled ? null : result.assets[0];
     if (!asset) return;
@@ -109,7 +111,7 @@ export default function CasesScreen() {
       await uploadClientPhoto(client, photo.uri, photo.mimeType);
       load();
     } catch (err) {
-      alertMessage("Couldn't save photo", friendlyErrorMessage(err));
+      alertMessage(t("common.photoSaveFailed"), friendlyErrorMessage(err));
     }
   };
 
@@ -117,17 +119,17 @@ export default function CasesScreen() {
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top", "bottom"]}>
       <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.lg }}>
         <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: spacing.md }}>
-          <Text style={[typography.title, { color: colors.textPrimary }]}>Cases</Text>
+          <Text style={[typography.title, { color: colors.textPrimary }]}>{t("tabs.cases")}</Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
             <Pressable
-              onLongPress={holdLabel(segment === "cases" ? "New case" : "New client")}
+              onLongPress={holdLabel(segment === "cases" ? t("cases.newCase") : t("cases.newClient"))}
               onPress={async () => {
                 if (segment === "cases") router.push("/(app)/cases/new");
                 else if (await canAddClient()) router.push("/(app)/clients/new");
               }}
               hitSlop={10}
               accessibilityRole="button"
-              accessibilityLabel={segment === "cases" ? "New case" : "New client"}
+              accessibilityLabel={segment === "cases" ? t("cases.newCase") : t("cases.newClient")}
             >
               <Ionicons name="add-circle-outline" size={26} color={colors.textPrimary} />
             </Pressable>
@@ -136,15 +138,15 @@ export default function CasesScreen() {
         </View>
         <SegmentedControl
           segments={[
-            { key: "cases", label: "Cases" },
-            { key: "clients", label: "Clients" },
+            { key: "cases", label: t("tabs.cases") },
+            { key: "clients", label: t("cases.clients") },
           ]}
           value={segment}
           onChange={(key) => setSegment(key as "cases" | "clients")}
         />
         <TextField
           label=""
-          placeholder={segment === "cases" ? "Search cases" : "Search clients"}
+          placeholder={segment === "cases" ? t("cases.searchCases") : t("cases.searchClients")}
           value={search}
           onChangeText={setSearch}
           style={{ marginBottom: 0 }}
@@ -165,7 +167,7 @@ export default function CasesScreen() {
           contentContainerStyle={{ padding: spacing.lg, paddingBottom: 96 }}
           ListEmptyComponent={
             <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginTop: spacing.xl }]}>
-              No cases yet. Tap + above to add one.
+              {t("cases.emptyCases")}
             </Text>
           }
           ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
@@ -184,8 +186,8 @@ export default function CasesScreen() {
             const present = (clients ?? []).filter((c) => !isOldClient(c.cases));
             const old = (clients ?? []).filter((c) => isOldClient(c.cases));
             return [
-              ...(present.length ? [{ title: "Present Clients", kind: "present" as const, data: present }] : []),
-              ...(old.length ? [{ title: "Old Clients", kind: "old" as const, data: old }] : []),
+              ...(present.length ? [{ title: t("cases.presentClients"), kind: "present" as const, data: present }] : []),
+              ...(old.length ? [{ title: t("cases.oldClients"), kind: "old" as const, data: old }] : []),
             ];
           })()}
           keyExtractor={(item) => item.id}
@@ -193,7 +195,7 @@ export default function CasesScreen() {
           stickySectionHeadersEnabled={false}
           ListEmptyComponent={
             <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginTop: spacing.xl }]}>
-              No clients yet. Tap + above to add one.
+              {t("cases.emptyClients")}
             </Text>
           }
           renderSectionHeader={({ section }) => (
@@ -218,13 +220,13 @@ export default function CasesScreen() {
                     anchor: anchorFromEvent(e),
                     title: item.full_name,
                     actions: [
-                      { label: "Edit client", icon: "create-outline", onPress: () => router.push(`/(app)/clients/new?id=${item.id}`) },
+                      { label: t("cases.editClient"), icon: "create-outline", onPress: () => router.push(`/(app)/clients/new?id=${item.id}`) },
                       {
-                        label: item.photo_path ? "Change photo" : "Add photo",
+                        label: item.photo_path ? t("cases.changePhoto") : t("cases.addPhoto"),
                         icon: "camera-outline",
                         onPress: () => setTimeout(() => changePhoto(item), 400),
                       },
-                      { label: "New case", icon: "add-circle-outline", onPress: () => router.push(`/(app)/cases/new?clientId=${item.id}`) },
+                      { label: t("cases.newCase"), icon: "add-circle-outline", onPress: () => router.push(`/(app)/cases/new?clientId=${item.id}`) },
                     ],
                   })
                 }
@@ -255,11 +257,11 @@ export default function CasesScreen() {
                       </Text>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
                         {shown.court ? <Badge label={shown.court} tone="neutral" /> : null}
-                        {more > 0 ? <Text style={[typography.caption, { color: colors.textSecondary }]}>+{more} more</Text> : null}
+                        {more > 0 ? <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("common.moreCount", { count: more })}</Text> : null}
                       </View>
                     </>
                   ) : (
-                    <Text style={[typography.caption, { color: colors.textSecondary }]}>No cases yet</Text>
+                    <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("common.noCasesYet")}</Text>
                   )}
                 </View>
                 <View style={{ gap: spacing.xs }}>

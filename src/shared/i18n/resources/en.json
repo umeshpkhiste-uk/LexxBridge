@@ -94,7 +94,13 @@
     "pending": "Pending",
     "noDues": "No dues",
     "nextHearing": "Next hearing",
-    "scheduleHearing": "Schedule hearing"
+    "scheduleHearing": "Schedule hearing",
+    "permissionNeeded": "Permission needed",
+    "photoPermission": "Allow photo access in Settings to add a client photo.",
+    "photoSaveFailed": "Couldn't save photo",
+    "moreCount": "+{{count}} more",
+    "noCasesYet": "No cases yet",
+    "editItem": "Edit {{name}}"
   },
   "load": {
     "offlineTitle": "You're offline",
@@ -159,5 +165,45 @@
     "deleteTitle": "Delete this case permanently?",
     "deleteBody": "This will permanently delete \"{{title}}\" and everything in it — hearings, documents, and all related transactions. This can't be undone.",
     "deletedBody": "\"{{title}}\" has been deleted."
+  },
+  "quick": {
+    "title": "Quick actions",
+    "todo": "To-Do",
+    "festivals": "Festival calendar",
+    "calculator": "Calculator"
+  },
+  "calendar": {
+    "todaysSchedule": "Today's Schedule",
+    "scheduleFor": "Schedule for {{date}}",
+    "addMeeting": "Add meeting",
+    "nothingScheduled": "Nothing scheduled for this day.",
+    "meeting": "Meeting",
+    "editHearing": "Edit hearing",
+    "editMeeting": "Edit meeting",
+    "goToToday": "Go to today",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "todaySuffix": ", today"
+  },
+  "caseDetail": {
+    "overview": "Overview",
+    "financials": "Financials",
+    "notFound": "Case not found",
+    "edit": "Edit case"
+  },
+  "cases": {
+    "newCase": "New case",
+    "newClient": "New client",
+    "clients": "Clients",
+    "searchCases": "Search cases",
+    "searchClients": "Search clients",
+    "emptyCases": "No cases yet. Tap + above to add one.",
+    "emptyClients": "No clients yet. Tap + above to add one.",
+    "presentClients": "Present Clients",
+    "oldClients": "Old Clients",
+    "editClient": "Edit client",
+    "changePhoto": "Change photo",
+    "addPhoto": "Add photo",
+    "nextHearingChange": "Next hearing {{date}}, change"
   }
 }

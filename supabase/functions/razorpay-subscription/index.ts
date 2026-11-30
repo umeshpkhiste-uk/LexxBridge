@@ -16,6 +16,7 @@
 // RAZORPAY_PLAN_ID.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { log } from "../_shared/log.ts";
 
 const RAZORPAY_API = "https://api.razorpay.com/v1";
 // Monthly charges before the subscription completes on its own (5 years);
@@ -89,7 +90,7 @@ Deno.serve(async (req) => {
       }),
     });
     if (!res.ok) {
-      console.error("Razorpay create subscription failed", res.status, await res.text());
+      log("error", "razorpay_create_failed", { status: res.status, body: (await res.text()).slice(0, 500) });
       return json({ error: "Couldn't start the subscription. Please try again." }, 502);
     }
     const subscription = await res.json();
@@ -111,7 +112,7 @@ Deno.serve(async (req) => {
     // period already paid for ends.
     const res = await razorpay(`/subscriptions/${id}/cancel`, { method: "POST", body: JSON.stringify({ cancel_at_cycle_end: 0 }) });
     if (!res.ok) {
-      console.error("Razorpay cancel failed", res.status, await res.text());
+      log("error", "razorpay_cancel_failed", { status: res.status, body: (await res.text()).slice(0, 500) });
       return json({ error: "Couldn't cancel. Please try again." }, 502);
     }
     return json({ ok: true });

@@ -12,6 +12,7 @@
 // to whatever notification id they guessed, for free, repeatedly.
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
+import { log } from "../_shared/log.ts";
 
 const EXPO_PUSH_URL = "https://exp.host/--/api/v2/push/send";
 
@@ -72,11 +73,24 @@ Deno.serve(async (req) => {
     priority: "high",
   }));
 
-  const res = await fetch(EXPO_PUSH_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify(messages),
-  });
+  let res: Response | null = null;
+  try {
+    res = await fetch(EXPO_PUSH_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(messages),
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    // Network error or timeout: handled below with !res.
+  }
+  if (!res?.ok) {
+    // Release the claim so the retry job (0089) sends it again; after 5
+    // minutes it stays unpushed, which is the dead-letter list.
+    await admin.from("notifications").update({ pushed_at: null }).eq("id", notification.id);
+    log("error", "push_send_failed", { notification_id: notification.id, status: res?.status ?? "network" });
+    return Response.json({ error: "Push service failed" }, { status: 502 });
+  }
   const result = await res.json().catch(() => null);
 
   // Forget devices Expo says are no longer registered (app removed, etc.).
@@ -85,6 +99,13 @@ Deno.serve(async (req) => {
     .map((t, i) => (t.status === "error" && t.details?.error === "DeviceNotRegistered" ? tokens[i].token : null))
     .filter((t): t is string => !!t);
   if (stale.length) await admin.from("push_tokens").delete().in("token", stale);
+  const otherErrors = tickets.filter((t) => t.status === "error" && t.details?.error !== "DeviceNotRegistered");
+  if (otherErrors.length) {
+    log("warn", "push_ticket_errors", {
+      notification_id: notification.id,
+      errors: otherErrors.map((t) => t.details?.error ?? "unknown"),
+    });
+  }
 
   return Response.json({ sent: messages.length, removed: stale.length });
 });

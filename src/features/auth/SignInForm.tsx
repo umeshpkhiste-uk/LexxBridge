@@ -3,7 +3,8 @@ import { Link } from "expo-router";
 import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Text, View, type TextInputInstance } from "react-native";
-import { GENERIC_ERROR_MESSAGE } from "@/shared/lib/errors";
+import { useTranslation } from "react-i18next";
+import { GENERIC_ERROR_MESSAGE, localizeMessage } from "@/shared/lib/errors";
 import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
 import { useTheme } from "@/shared/ui/theme";
@@ -18,6 +19,7 @@ import { SignInValues, signInSchema } from "./schemas";
  */
 export function SignInForm() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -56,7 +58,7 @@ export function SignInForm() {
         name="email"
         render={({ field }) => (
           <TextField
-            label="Email"
+            label={t("signIn.email")}
             placeholder="you@example.com"
             autoCapitalize="none"
             keyboardType="email-address"
@@ -75,8 +77,8 @@ export function SignInForm() {
         render={({ field }) => (
           <TextField
             ref={passwordRef}
-            label="Password"
-            placeholder="Your password"
+            label={t("signIn.password")}
+            placeholder={t("signIn.passwordPlaceholder")}
             secureTextEntry
             autoComplete="password"
             // The keyboard's action key signs in, so the button it may cover isn't needed.
@@ -90,14 +92,14 @@ export function SignInForm() {
       />
 
       <Link href="/(auth)/forgot-password" style={{ alignSelf: "flex-end", marginBottom: spacing.lg }}>
-        <Text style={[typography.caption, { color: colors.accent, fontWeight: "600" }]}>Forgot Password?</Text>
+        <Text style={[typography.caption, { color: colors.accent, fontWeight: "600" }]}>{t("signIn.forgot")}</Text>
       </Link>
 
       {submitError ? (
-        <Text style={[typography.caption, { color: colors.danger, marginBottom: spacing.md }]}>{submitError}</Text>
+        <Text style={[typography.caption, { color: colors.danger, marginBottom: spacing.md }]}>{localizeMessage(submitError)}</Text>
       ) : null}
 
-      <Button label="Sign In" onPress={handleSubmit(onSubmit)} loading={isSubmitting} pill />
+      <Button label={t("signIn.submit")} onPress={handleSubmit(onSubmit)} loading={isSubmitting} pill />
     </View>
   );
 }

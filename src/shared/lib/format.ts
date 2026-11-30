@@ -1,3 +1,5 @@
+import { dateLocale, t } from "@/shared/i18n/instance";
+
 export function formatINR(amount: number): string {
   return `₹${amount.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 }
@@ -12,12 +14,13 @@ function startOfDay(date: Date) {
 export function formatHearingDate(iso: string): string {
   const date = new Date(iso);
   const days = Math.round((startOfDay(date).getTime() - startOfDay(new Date()).getTime()) / 86_400_000);
-  const time = date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
-  if (days === 0) return `Today, ${time}`;
-  if (days === 1) return `Tomorrow, ${time}`;
-  if (days > 1 && days < 7) return date.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+  const locale = dateLocale();
+  const time = date.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+  if (days === 0) return t("common.todayAt", { time });
+  if (days === 1) return t("common.tomorrowAt", { time });
+  if (days > 1 && days < 7) return date.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" });
   const sameYear = date.getFullYear() === new Date().getFullYear();
-  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) });
+  return date.toLocaleDateString(locale, { day: "numeric", month: "short", ...(sameYear ? {} : { year: "numeric" }) });
 }
 
 /** Local YYYY-MM-DD, used to deep-link the Calendar tab to a day. */

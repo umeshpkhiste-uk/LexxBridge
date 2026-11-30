@@ -1,3 +1,5 @@
+import { t } from "@/shared/i18n/instance";
+
 /** Thrown with a message that's already written to be read by a user
  * (validation, business rules, e.g. "Message can't be empty"). Everything
  * else — a raw Postgres/Supabase/network error — must never reach the UI
@@ -62,4 +64,33 @@ export function authErrorMessage(error: { message: string; code?: string; name?:
   if (error.code && AUTH_MESSAGES[error.code]) return AUTH_MESSAGES[error.code];
   if (error.name === "AuthRetryableFetchError" || isNetworkErrorMessage(error.message)) return NETWORK_ERROR_MESSAGE;
   return GENERIC_ERROR_MESSAGE;
+}
+
+/** The keys of the fixed messages above. They stay English inside the app
+ * (code compares them, e.g. `error === NETWORK_ERROR_MESSAGE`) and are
+ * translated only where they're shown, by localizeMessage. */
+const MESSAGE_KEYS: Record<string, string> = {
+  [GENERIC_ERROR_MESSAGE]: "errors.generic",
+  [NETWORK_ERROR_MESSAGE]: "errors.network",
+  [AUTH_MESSAGES.invalid_credentials]: "auth.invalidCredentials",
+  [AUTH_MESSAGES.email_not_confirmed]: "auth.emailNotConfirmed",
+  [AUTH_MESSAGES.user_already_exists]: "auth.alreadyExists",
+  [AUTH_MESSAGES.email_address_invalid]: "auth.invalidEmail",
+  [AUTH_MESSAGES.same_password]: "auth.samePassword",
+  [AUTH_MESSAGES.over_request_rate_limit]: "auth.tooManyAttempts",
+  [AUTH_MESSAGES.over_email_send_rate_limit]: "auth.tooManyEmails",
+  [AUTH_MESSAGES.user_banned]: "auth.banned",
+  [AUTH_MESSAGES.signup_disabled]: "auth.signupDisabled",
+  [AUTH_MESSAGES.otp_expired]: "auth.codeExpired",
+  [AUTH_MESSAGES.sms_send_failed]: "auth.smsFailed",
+  [AUTH_MESSAGES.over_sms_send_rate_limit]: "auth.tooManyCodes",
+  [AUTH_MESSAGES.phone_exists]: "auth.phoneExists",
+  [AUTH_MESSAGES.phone_provider_disabled]: "auth.phoneDisabled",
+  [AUTH_MESSAGES.session_not_found]: "auth.sessionEnded",
+};
+
+/** A message from this file in the app language; any other text as it is. */
+export function localizeMessage(message: string): string {
+  const key = MESSAGE_KEYS[message];
+  return key ? t(key) : message;
 }

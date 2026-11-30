@@ -21,14 +21,16 @@ import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { AppLogo } from "@/shared/ui/AppLogo";
 import { useAppWidth } from "@/shared/ui/appFrame";
 import { alertMessage } from "@/shared/lib/alert";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
 
+// Translation keys; the first title is the brand name, never translated.
 const SLIDES = [
-  { title: "LexxBridge", body: "Your practice and your professional network, in one place" },
-  { title: "Grow your network", body: "Connect with advocates, chambers and firms across the bar" },
-  { title: "Run your practice", body: "Track matters, hearings and clients in one place" },
-  { title: "Stay on schedule", body: "Never miss a date with your hearing calendar" },
+  { title: null, body: "welcome.slide1" },
+  { title: "welcome.slide2Title", body: "welcome.slide2" },
+  { title: "welcome.slide3Title", body: "welcome.slide3" },
+  { title: "welcome.slide4Title", body: "welcome.slide4" },
 ];
 
 const SOCIAL: { provider: SocialProvider; icon: keyof typeof Ionicons.glyphMap; color?: string }[] = [
@@ -37,6 +39,7 @@ const SOCIAL: { provider: SocialProvider; icon: keyof typeof Ionicons.glyphMap; 
 
 export default function WelcomeScreen() {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const { justSignedUp } = useLocalSearchParams<{ justSignedUp?: string }>();
   const { deepLinkError, clearDeepLinkError } = useAuth();
   // Phone width, or the app's centred column on the web.
@@ -98,7 +101,7 @@ export default function WelcomeScreen() {
       const current = enabled?.phone ? enabled : await getEnabledProviders();
       setEnabled(current);
       if (current.phone) router.push("/(auth)/phone-login");
-      else alertMessage("Mobile sign-in unavailable", "Mobile sign-in isn't available yet. Please continue with your email for now.");
+      else alertMessage(t("welcome.mobileUnavailableTitle"), t("welcome.mobileUnavailable"));
     } finally {
       isActingRef.current = false;
     }
@@ -122,20 +125,20 @@ export default function WelcomeScreen() {
           scrollEventThrottle={16}
         >
           {SLIDES.map((slide) => (
-            <View key={slide.title} style={[styles.slide, { width: slideWidth }]}>
-              <Text style={[typography.title, { color: colors.textPrimary, textAlign: "center" }]}>{slide.title}</Text>
+            <View key={slide.body} style={[styles.slide, { width: slideWidth }]}>
+              <Text style={[typography.title, { color: colors.textPrimary, textAlign: "center" }]}>{slide.title ? t(slide.title) : "LexxBridge"}</Text>
               <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginTop: spacing.xs, maxWidth: 240 }]}>
-                {slide.body}
+                {t(slide.body)}
               </Text>
             </View>
           ))}
         </ScrollView>
 
         {/* Page indicator right under the slides; the current page is a pill. */}
-        <View style={[styles.dots, { marginTop: spacing.lg }]} accessibilityLabel={`Slide ${page + 1} of ${SLIDES.length}`}>
+        <View style={[styles.dots, { marginTop: spacing.lg }]} accessibilityLabel={t("welcome.slideOf", { page: page + 1, total: SLIDES.length })}>
           {SLIDES.map((slide, i) => (
             <View
-              key={slide.title}
+              key={slide.body}
               style={[
                 styles.dot,
                 {
@@ -149,7 +152,7 @@ export default function WelcomeScreen() {
         </View>
 
         <View style={[styles.swipeHint, { marginTop: spacing.md }]}>
-          <Text style={[typography.caption, { color: colors.textSecondary }]}>Swipe to learn more</Text>
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("welcome.swipe")}</Text>
           <Ionicons name="chevron-forward" size={14} color={colors.textSecondary} />
         </View>
       </View>
@@ -160,8 +163,7 @@ export default function WelcomeScreen() {
           <View style={[styles.lockHint, { backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: spacing.sm }]}>
             <Ionicons name="lock-closed-outline" size={16} color={colors.brand} />
             <Text style={[typography.caption, { color: colors.textSecondary, flex: 1 }]}>
-              Your {lockHint === "pin" ? "PIN" : "pattern"} is set on this phone. Log in once with your password and LexxBridge will ask for
-              your {lockHint === "pin" ? "PIN" : "pattern"} from then on.
+              {lockHint === "pin" ? t("welcome.lockHintPin") : t("welcome.lockHintPattern")}
             </Text>
           </View>
         ) : null}
@@ -180,7 +182,7 @@ export default function WelcomeScreen() {
             <View style={{ flex: 1, gap: 4 }}>
               <Text style={[typography.caption, { color: colors.textPrimary }]}>{deepLinkError}</Text>
               <Link href="/(auth)/forgot-password" onPress={clearDeepLinkError}>
-                <Text style={[typography.caption, { color: colors.accent, fontWeight: "600" }]}>Request a new link</Text>
+                <Text style={[typography.caption, { color: colors.accent, fontWeight: "600" }]}>{t("welcome.requestNewLink")}</Text>
               </Link>
             </View>
           </View>
@@ -198,7 +200,7 @@ export default function WelcomeScreen() {
           >
             <Ionicons name="mail-outline" size={20} color={colors.brand} />
             <Text style={[typography.caption, { color: colors.textPrimary, flex: 1 }]}>
-              Account created. We sent a confirmation link to your email — verify it, then sign in below.
+              {t("welcome.accountCreated")}
             </Text>
           </View>
         ) : null}
@@ -218,16 +220,16 @@ export default function WelcomeScreen() {
           <View style={styles.dividerRow}>
             <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
             <Text style={[typography.caption, { color: colors.textSecondary, marginHorizontal: spacing.sm }]}>
-              Or sign in with
+              {t("welcome.orSignInWith")}
             </Text>
             <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
           </View>
           <View style={[styles.socialRow, { gap: spacing.md, marginTop: spacing.md }]}>
             {SOCIAL.map(({ provider, icon, color }) => (
               <Pressable
-                onLongPress={holdLabel(`Continue with ${SOCIAL_LABEL[provider]}`)}
+                onLongPress={holdLabel(t("welcome.continueWith", { provider: SOCIAL_LABEL[provider] }))}
                 key={provider}
-                accessibilityLabel={`Continue with ${SOCIAL_LABEL[provider]}`}
+                accessibilityLabel={t("welcome.continueWith", { provider: SOCIAL_LABEL[provider] })}
                 disabled={!!busy}
                 onPress={() => onSocial(provider)}
                 style={({ pressed }) => [
@@ -243,9 +245,9 @@ export default function WelcomeScreen() {
               </Pressable>
             ))}
             <Pressable
-              onLongPress={holdLabel("Sign in with a code sent by SMS")}
+              onLongPress={holdLabel(t("welcome.smsCode"))}
               accessibilityRole="button"
-              accessibilityLabel="Sign in with a code sent by SMS"
+              accessibilityLabel={t("welcome.smsCode")}
               disabled={!!busy}
               onPress={onPhone}
               style={({ pressed }) => [
@@ -259,7 +261,7 @@ export default function WelcomeScreen() {
 
           <Link href="/(auth)/sign-up" style={{ marginTop: spacing.md, alignSelf: "center" }}>
             <Text style={[typography.caption, { color: colors.textSecondary, textAlign: "center" }]}>
-              Don&apos;t have an account? <Text style={{ color: colors.accent, fontWeight: "600" }}>Sign Up</Text>
+              {t("welcome.noAccount")} <Text style={{ color: colors.accent, fontWeight: "600" }}>{t("welcome.signUp")}</Text>
             </Text>
           </Link>
         </View>

@@ -11,6 +11,7 @@ import {
   View,
   type ViewInstance,
 } from "react-native";
+import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { firstName, greetingFor } from "@/shared/lib/names";
 import { AgendaItem, listAgendaItems } from "@/features/calendar/api";
@@ -33,6 +34,7 @@ import { ContextMenu, measureAnchor, MenuAnchor } from "@/shared/ui/ContextMenu"
 import { useAppWidth } from "@/shared/ui/appFrame";
 import { ErrorView, LoadingView } from "@/shared/ui/LoadState";
 import { RemoteImage } from "@/shared/ui/RemoteImage";
+import { dateLocale, t as tr } from "@/shared/i18n/instance";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
 
@@ -64,9 +66,9 @@ function groupByDay(hearings: UpcomingHearing[]): { key: string; date: Date; hea
 function formatMessageTime(iso: string) {
   const date = new Date(iso);
   const days = Math.round((startOfDay(new Date()).getTime() - startOfDay(date).getTime()) / 86_400_000);
-  if (days === 0) return date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
-  if (days === 1) return "Yesterday";
-  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  if (days === 0) return date.toLocaleTimeString(dateLocale(), { hour: "numeric", minute: "2-digit" });
+  if (days === 1) return tr("common.yesterday");
+  return date.toLocaleDateString(dateLocale(), { day: "numeric", month: "short" });
 }
 
 /** Upcoming hearings first (soonest on top), then cases with no date set. */
@@ -83,6 +85,7 @@ function sortByNextHearing(cases: CaseSummary[]): CaseSummary[] {
 
 export default function HomeScreen() {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   // Phone width, or the app's centred column on the web.
   const width = useAppWidth();
   const [name, setName] = useState<string | null>(null);
@@ -180,7 +183,7 @@ export default function HomeScreen() {
     try {
       await downloadCaseStatementPdf(c.id);
     } catch (err) {
-      alertMessage("Couldn't download statement", friendlyErrorMessage(err));
+      alertMessage(t("caseMenu.statementFailed"), friendlyErrorMessage(err));
     }
   };
 
@@ -188,26 +191,26 @@ export default function HomeScreen() {
     try {
       await downloadCaseHandoverPdf(c.id);
     } catch (err) {
-      alertMessage("Couldn't download case summary", friendlyErrorMessage(err));
+      alertMessage(t("caseMenu.summaryFailed"), friendlyErrorMessage(err));
     }
   };
 
   const confirmDeleteCase = (c: CaseSummary) => {
     confirmAlert(
-      "Delete this case permanently?",
-      `This will permanently delete "${c.title}" and everything in it — hearings, documents, and all related transactions. This can't be undone.`,
+      t("caseMenu.deleteTitle"),
+      t("caseMenu.deleteBody", { title: c.title }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Delete",
+          text: t("common.delete"),
           style: "destructive",
           onPress: async () => {
             try {
               await deleteCase(c.id);
               setCases((prev) => prev.filter((x) => x.id !== c.id));
-              alertMessage("Deleted", `"${c.title}" has been deleted.`);
+              alertMessage(t("common.deleted"), t("caseMenu.deletedBody", { title: c.title }));
             } catch (err) {
-              alertMessage("Couldn't delete", friendlyErrorMessage(err));
+              alertMessage(t("common.couldntDelete"), friendlyErrorMessage(err));
             }
           },
         },
@@ -217,28 +220,28 @@ export default function HomeScreen() {
 
   const menuActions: SheetAction[] = menuCase
     ? [
-        { label: "Open case", icon: "folder-open-outline", onPress: () => router.push(`/(app)/cases/${menuCase.id}`) },
+        { label: t("caseMenu.open"), icon: "folder-open-outline", onPress: () => router.push(`/(app)/cases/${menuCase.id}`) },
         {
-          label: "Schedule hearing",
+          label: t("common.scheduleHearing"),
           icon: "calendar-outline",
           onPress: () => router.push(`/(app)/hearings/new?caseId=${menuCase.id}`),
         },
         {
-          label: "Transactions",
+          label: t("caseMenu.transactions"),
           icon: "wallet-outline",
           onPress: () => router.push(`/(app)/ledger?clientId=${menuCase.client_id}&caseId=${menuCase.id}`),
         },
         {
-          label: "Add payment / fee",
+          label: t("caseMenu.addPayment"),
           icon: "cash-outline",
           onPress: () => router.push(`/(app)/transactions/new?caseId=${menuCase.id}&clientId=${menuCase.client_id}`),
         },
-        { label: "Download statement", icon: "download-outline", onPress: () => downloadCaseStatement(menuCase) },
-        { label: "Download case summary", icon: "document-outline", onPress: () => downloadCaseSummary(menuCase) },
+        { label: t("caseMenu.downloadStatement"), icon: "download-outline", onPress: () => downloadCaseStatement(menuCase) },
+        { label: t("caseMenu.downloadSummary"), icon: "document-outline", onPress: () => downloadCaseSummary(menuCase) },
         ...(menuCase.next_hearing_at
-          ? [{ label: "See hearing in calendar", icon: "today-outline" as const, onPress: () => openCalendar(menuCase.next_hearing_at!) }]
+          ? [{ label: t("caseMenu.seeInCalendar"), icon: "today-outline" as const, onPress: () => openCalendar(menuCase.next_hearing_at!) }]
           : []),
-        { label: "Delete case", icon: "trash-outline", destructive: true, onPress: () => confirmDeleteCase(menuCase) },
+        { label: t("caseMenu.delete"), icon: "trash-outline", destructive: true, onPress: () => confirmDeleteCase(menuCase) },
       ]
     : [];
 
@@ -250,7 +253,7 @@ export default function HomeScreen() {
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={colors.brand} />}
       >
         <Text style={[typography.display, { color: colors.brand, fontSize: 32, lineHeight: 38 }]}>
-          Hi{firstName(name) ? ` ${firstName(name)}` : ""}!
+          {firstName(name) ? t("home.hiName", { name: firstName(name) }) : t("home.hi")}
         </Text>
         <Text style={[typography.body, { color: colors.textSecondary, fontSize: 17 }]}>{greeting}</Text>
 
@@ -265,7 +268,7 @@ export default function HomeScreen() {
           <TextInput
             value={search}
             onChangeText={setSearch}
-            placeholder="Search cases or clients"
+            placeholder={t("home.search")}
             placeholderTextColor={colors.textSecondary}
             style={[typography.body, { flex: 1, color: colors.textPrimary, paddingVertical: 14, marginLeft: spacing.sm }]}
             returnKeyType="search"
@@ -276,13 +279,13 @@ export default function HomeScreen() {
         {/* Today */}
         {!search && loadErrors.today && todayItems.length === 0 && !isLoading ? (
           <>
-            <SectionHeader title="Today" colors={colors} typography={typography} spacing={spacing} />
+            <SectionHeader title={t("common.today")} colors={colors} typography={typography} spacing={spacing} />
             <ErrorView message={loadErrors.today} onRetry={retryLoad} />
           </>
         ) : null}
         {!search && todayItems.length > 0 ? (
           <>
-            <SectionHeader title="Today" colors={colors} typography={typography} spacing={spacing} />
+            <SectionHeader title={t("common.today")} colors={colors} typography={typography} spacing={spacing} />
             {todayItems.map((item) => (
               <Pressable
                 key={`${item.type}-${item.id}`}
@@ -316,7 +319,7 @@ export default function HomeScreen() {
         {!search ? (
           <>
             <SectionHeader
-              title="Upcoming Hearings"
+              title={t("home.upcomingHearings")}
               colors={colors}
               typography={typography}
               spacing={spacing}
@@ -331,7 +334,7 @@ export default function HomeScreen() {
                 style={{ padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface }}
               >
                 <Text style={[typography.body, { color: colors.textSecondary }]}>
-                  No hearings scheduled in the next {UPCOMING_DAYS_AHEAD} days.
+                  {t("home.noHearings", { days: UPCOMING_DAYS_AHEAD })}
                 </Text>
               </Pressable>
             ) : (
@@ -358,8 +361,8 @@ export default function HomeScreen() {
 
         {/* Current cases */}
         <SectionHeader
-          title={search ? "Matching cases" : `Cases (${currentCases.length})`}
-          action={{ label: "View all", onPress: () => router.push("/(app)/(tabs)/cases") }}
+          title={search ? t("home.matchingCases") : t("home.casesCount", { count: currentCases.length })}
+          action={{ label: t("common.viewAll"), onPress: () => router.push("/(app)/(tabs)/cases") }}
           colors={colors}
           typography={typography}
           spacing={spacing}
@@ -376,8 +379,8 @@ export default function HomeScreen() {
           >
             <Text style={[typography.body, { color: colors.textSecondary }]}>
               {search
-                ? "No current cases match your search."
-                : "No cases yet. Tap + to add a client and their first case."}
+                ? t("home.noMatch")
+                : t("home.noCases")}
             </Text>
           </Pressable>
         ) : (
@@ -403,7 +406,7 @@ export default function HomeScreen() {
         {!search ? (
           <>
             <SectionHeader
-              title="Calendar"
+              title={t("tabs.calendar")}
               colors={colors}
               typography={typography}
               spacing={spacing}
@@ -416,8 +419,8 @@ export default function HomeScreen() {
         {!search ? (
           <>
             <SectionHeader
-              title="Unread Messages"
-              action={{ label: "All messages", onPress: () => router.push("/(app)/(tabs)/network?segment=messages") }}
+              title={t("home.unreadMessages")}
+              action={{ label: t("home.allMessages"), onPress: () => router.push("/(app)/(tabs)/network?segment=messages") }}
               colors={colors}
               typography={typography}
               spacing={spacing}
@@ -429,7 +432,7 @@ export default function HomeScreen() {
             ) : unreadChats.length === 0 ? (
               <View style={[styles.emptyMessages, { padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface }]}>
                 <Ionicons name="checkmark-done-outline" size={22} color={colors.success} />
-                <Text style={[typography.body, { color: colors.textSecondary, marginLeft: spacing.sm }]}>No unread messages</Text>
+                <Text style={[typography.body, { color: colors.textSecondary, marginLeft: spacing.sm }]}>{t("home.noUnread")}</Text>
               </View>
             ) : (
               <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.md }}>
@@ -478,7 +481,7 @@ export default function HomeScreen() {
                       </View>
                       <View style={[styles.messageTop, { marginTop: 2 }]}>
                         <Text style={[typography.body, { color: colors.textPrimary, flex: 1 }]} numberOfLines={1}>
-                          {chat.lastMessage?.is_deleted ? "Message deleted" : (chat.lastMessage?.content ?? "")}
+                          {chat.lastMessage?.is_deleted ? t("common.messageDeleted") : (chat.lastMessage?.content ?? "")}
                         </Text>
                         <View style={[styles.unreadPill, { backgroundColor: colors.brand, marginLeft: spacing.sm }]}>
                           <Text style={styles.badgeText}>{chat.unreadCount > 99 ? "99+" : chat.unreadCount}</Text>
@@ -606,15 +609,17 @@ function HearingDayCard({
   onOpenCalendar: () => void;
 }) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const fg = highlighted ? "#FFFFFF" : colors.textPrimary;
   const muted = highlighted ? "rgba(255,255,255,0.75)" : colors.textSecondary;
   const isMultiple = hearings.length > 1;
   const first = hearings[0];
 
   const days = Math.round((date.getTime() - startOfDay(new Date()).getTime()) / 86_400_000);
-  const dayLabel = days === 0 ? "Today" : days === 1 ? "Tomorrow" : date.toLocaleDateString("en-IN", { weekday: "long" });
-  const dateLabel = date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  const time = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  const locale = dateLocale();
+  const dayLabel = days === 0 ? t("common.today") : days === 1 ? t("common.tomorrow") : date.toLocaleDateString(locale, { weekday: "long" });
+  const dateLabel = date.toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" });
+  const time = (iso: string) => new Date(iso).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
 
   return (
     <Pressable
@@ -647,7 +652,7 @@ function HearingDayCard({
           {hearings.slice(0, 2).map((h) => (
             <View key={h.id} style={{ marginTop: spacing.sm }}>
               <Text style={[typography.bodyStrong, { color: fg }]} numberOfLines={1}>
-                {time(h.hearing_at)} · {h.cases?.title ?? "Hearing"}
+                {time(h.hearing_at)} · {h.cases?.title ?? t("common.hearing")}
               </Text>
               <Text style={[typography.caption, { color: muted }]} numberOfLines={1}>
                 {[h.cases?.clients?.full_name, h.cases?.case_type].filter(Boolean).join(" · ") || "—"}
@@ -657,7 +662,7 @@ function HearingDayCard({
           <View style={[styles.openCalendar, { marginTop: spacing.md }]}>
             <Ionicons name="calendar-outline" size={16} color={highlighted ? "#FFFFFF" : colors.brand} />
             <Text style={[typography.label, { color: highlighted ? "#FFFFFF" : colors.brand }]}>
-              {hearings.length > 2 ? `+${hearings.length - 2} more · ` : ""}Open calendar ›
+              {hearings.length > 2 ? t("home.moreCount", { count: hearings.length - 2 }) : ""}{t("home.openCalendar")}
             </Text>
           </View>
         </>
@@ -668,7 +673,7 @@ function HearingDayCard({
             {first.court ? ` · ${first.court}` : ""}
           </Text>
           <Text style={[typography.bodyStrong, { color: fg, fontSize: 16, marginTop: 2 }]} numberOfLines={2}>
-            {first.cases?.title ?? "Hearing"}
+            {first.cases?.title ?? t("common.hearing")}
           </Text>
           <View style={[styles.detailRow, { marginTop: spacing.sm }]}>
             <Ionicons name="person-outline" size={14} color={muted} />
@@ -676,13 +681,13 @@ function HearingDayCard({
               style={[typography.caption, { color: muted, flexShrink: 1 }]}
               numberOfLines={1}
             >
-              {first.cases?.clients?.full_name ?? "No client"}
+              {first.cases?.clients?.full_name ?? t("common.noClient")}
             </Text>
           </View>
           <View style={[styles.detailRow, { marginTop: 4 }]}>
             <Ionicons name="pricetag-outline" size={14} color={muted} />
             <Text style={[typography.caption, { color: muted, flexShrink: 1 }]} numberOfLines={1}>
-              {first.cases?.case_type ?? "Case type not set"}
+              {first.cases?.case_type ?? t("home.caseTypeNotSet")}
             </Text>
           </View>
         </>
@@ -707,6 +712,7 @@ function CaseCard({
   onMenu: (anchor: MenuAnchor) => void;
 }) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const menuButtonRef = useRef<ViewInstance>(null);
   const fg = highlighted ? "#FFFFFF" : colors.textPrimary;
   const muted = highlighted ? "rgba(255,255,255,0.75)" : colors.textSecondary;
@@ -738,7 +744,7 @@ function CaseCard({
         ) : (
           <View style={{ flex: 1 }} />
         )}
-        <Pressable onLongPress={holdLabel("Case options")} ref={menuButtonRef} onPress={() => measureAnchor(menuButtonRef, onMenu)} hitSlop={10} accessibilityLabel="Case options">
+        <Pressable onLongPress={holdLabel(t("caseMenu.options"))} ref={menuButtonRef} onPress={() => measureAnchor(menuButtonRef, onMenu)} hitSlop={10} accessibilityLabel={t("caseMenu.options")}>
           <Ionicons name="ellipsis-vertical" size={16} color={faint} />
         </Pressable>
       </View>
@@ -755,7 +761,7 @@ function CaseCard({
         }
         hitSlop={4}
         style={styles.statRow}
-        accessibilityLabel={hasUpcoming ? "Open next hearing in calendar" : "Schedule a hearing"}
+        accessibilityLabel={hasUpcoming ? t("home.openNextHearing") : t("common.scheduleHearing")}
       >
         <View
           style={[
@@ -768,13 +774,13 @@ function CaseCard({
         </View>
         {hasUpcoming ? (
           <View style={{ flex: 1 }}>
-            <Text style={[typography.caption, { color: faint, fontSize: 10 }]}>Next hearing</Text>
+            <Text style={[typography.caption, { color: faint, fontSize: 10 }]}>{t("common.nextHearing")}</Text>
             <Text style={[typography.bodyStrong, { color: fg, fontSize: 13 }]} numberOfLines={1}>
               {formatHearingDate(item.next_hearing_at!)}
             </Text>
           </View>
         ) : (
-          <Text style={[typography.bodyStrong, { color: muted, fontSize: 13, flex: 1 }]}>Schedule hearing</Text>
+          <Text style={[typography.bodyStrong, { color: muted, fontSize: 13, flex: 1 }]}>{t("common.scheduleHearing")}</Text>
         )}
       </Pressable>
 
@@ -784,15 +790,15 @@ function CaseCard({
         onPress={() => router.push(`/(app)/ledger?clientId=${item.client_id}&caseId=${item.id}`)}
         hitSlop={4}
         style={[styles.statRow, { paddingBottom: 2 }]}
-        accessibilityLabel="Open case transactions"
+        accessibilityLabel={t("home.openTransactions")}
       >
         <View style={[styles.statIcon, { borderRadius: radius.sm, backgroundColor: rowIconBg }]}>
           <Ionicons name="wallet-outline" size={13} color={pendingColor} />
         </View>
         <View style={{ flex: 1 }}>
-          <Text style={[typography.caption, { color: faint, fontSize: 10 }]}>Pending</Text>
+          <Text style={[typography.caption, { color: faint, fontSize: 10 }]}>{t("common.pending")}</Text>
           <Text style={[typography.bodyStrong, { color: pendingColor, fontSize: 13 }]} numberOfLines={1}>
-            {pending > 0 ? formatINR(pending) : "No dues"}
+            {pending > 0 ? formatINR(pending) : t("common.noDues")}
           </Text>
         </View>
       </Pressable>

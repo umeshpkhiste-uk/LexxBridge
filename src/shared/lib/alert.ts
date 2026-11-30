@@ -1,4 +1,6 @@
 import { Alert, Platform } from "react-native";
+import { t } from "@/shared/i18n/instance";
+import { localizeMessage } from "./errors";
 
 export type AlertButtonStyle = "default" | "cancel" | "destructive";
 export type AlertButton = { text: string; onPress?: () => void; style?: AlertButtonStyle };
@@ -20,7 +22,9 @@ export function registerWebAlertListener(l: Listener | null) {
  * keeps using the real OS alert; web renders an equivalent modal via
  * WebAlertHost, driven through this same title/message/buttons shape. */
 export function confirmAlert(title: string, message?: string, buttons?: AlertButton[]) {
-  const resolved = buttons && buttons.length ? buttons : [{ text: "OK" }];
+  const resolved = buttons && buttons.length ? buttons : [{ text: t("common.ok") }];
+  // Fixed error texts (friendlyErrorMessage) are English inside the app.
+  if (message) message = localizeMessage(message);
   if (Platform.OS !== "web") {
     Alert.alert(title, message, resolved);
     return;
@@ -38,5 +42,5 @@ export function confirmAlert(title: string, message?: string, buttons?: AlertBut
 
 /** Single-button info/error alert. */
 export function alertMessage(title: string, message?: string) {
-  confirmAlert(title, message, [{ text: "OK" }]);
+  confirmAlert(title, message, [{ text: t("common.ok") }]);
 }

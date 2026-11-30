@@ -1,8 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useNetworkState } from "expo-network";
 import { ActivityIndicator, StyleProp, Text, View, ViewStyle } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useIsSlow } from "@/shared/hooks/useIsSlow";
-import { GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE } from "@/shared/lib/errors";
+import { GENERIC_ERROR_MESSAGE, localizeMessage, NETWORK_ERROR_MESSAGE } from "@/shared/lib/errors";
 import { Button } from "./Button";
 import { useTheme } from "./theme";
 
@@ -18,16 +19,17 @@ function useIsOffline(): boolean {
 /** Spinner that says so when the device is offline or the network is slow. */
 export function LoadingView({ style }: { style?: StyleProp<ViewStyle> }) {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const isOffline = useIsOffline();
   const isSlow = useIsSlow(true);
   const note = isOffline
-    ? { title: "You're offline", text: "Check your internet connection." }
+    ? { title: t("load.offlineTitle"), text: t("load.offlineText") }
     : isSlow
-      ? { title: "Your network is slow", text: "Still loading. Please wait…" }
+      ? { title: t("load.slowTitle"), text: t("load.slowText") }
       : null;
 
   return (
-    <View style={[center, { padding: spacing.md }, style]} accessibilityLabel={note?.title ?? "Loading"} accessibilityLiveRegion="polite">
+    <View style={[center, { padding: spacing.md }, style]} accessibilityLabel={note?.title ?? t("common.loading")} accessibilityLiveRegion="polite">
       <ActivityIndicator color={colors.brand} />
       {note ? (
         <View style={{ alignItems: "center", marginTop: spacing.md }}>
@@ -43,10 +45,11 @@ export function LoadingView({ style }: { style?: StyleProp<ViewStyle> }) {
  * the result of friendlyErrorMessage(err), never err.message directly. */
 export function ErrorView({ message, onRetry, style }: { message: string; onRetry: () => void; style?: StyleProp<ViewStyle> }) {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const isOffline = useIsOffline();
   const isNetwork = isOffline || message === NETWORK_ERROR_MESSAGE;
-  const title = isOffline ? "You're offline" : isNetwork ? "Network problem" : "Something went wrong";
-  const text = isNetwork ? NETWORK_ERROR_MESSAGE : message === GENERIC_ERROR_MESSAGE ? "Please try again in a moment." : message;
+  const title = isOffline ? t("load.offlineTitle") : isNetwork ? t("load.networkProblem") : t("load.somethingWrong");
+  const text = isNetwork ? t("errors.network") : message === GENERIC_ERROR_MESSAGE ? t("load.tryAgainMoment") : localizeMessage(message);
 
   return (
     <View style={[center, { padding: spacing.md, gap: spacing.xs }, style]} accessibilityRole="alert">
@@ -54,7 +57,7 @@ export function ErrorView({ message, onRetry, style }: { message: string; onRetr
       <Text style={[typography.subtitle, { color: colors.textPrimary, textAlign: "center" }]}>{title}</Text>
       <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginBottom: spacing.sm }]}>{text}</Text>
       <View style={{ minWidth: 160 }}>
-        <Button label="Try again" variant="secondary" onPress={onRetry} pill />
+        <Button label={t("common.tryAgain")} variant="secondary" onPress={onRetry} pill />
       </View>
     </View>
   );

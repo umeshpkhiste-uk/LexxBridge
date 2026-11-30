@@ -1,12 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { weekdayNames } from "@/features/calendar/MonthCalendar";
+import { dateLocale } from "@/shared/i18n/instance";
 import { Festival, FESTIVALS, FESTIVALS_MAX_YEAR, FESTIVALS_MIN_YEAR } from "@/features/festivals/data";
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MIN_MONTH = new Date(FESTIVALS_MIN_YEAR, 0, 1);
 const MAX_MONTH = new Date(FESTIVALS_MAX_YEAR, 11, 1);
 
@@ -28,6 +30,7 @@ function dateKey(date: Date) {
  * religious communities, month by month for 2026 — nothing here is editable. */
 export default function FestivalsScreen() {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [month, setMonth] = useState(() => {
     const now = new Date();
     const year = now.getFullYear() >= FESTIVALS_MIN_YEAR && now.getFullYear() <= FESTIVALS_MAX_YEAR ? now.getFullYear() : FESTIVALS_MIN_YEAR;
@@ -62,19 +65,19 @@ export default function FestivalsScreen() {
       </Text>
 
       <View style={styles.header}>
-        <Pressable onLongPress={holdLabel("Previous month")} onPress={() => canGoBack && changeMonth(-1)} hitSlop={8} disabled={!canGoBack} accessibilityLabel="Previous month">
+        <Pressable onLongPress={holdLabel(t("calendar.previousMonth"))} onPress={() => canGoBack && changeMonth(-1)} hitSlop={8} disabled={!canGoBack} accessibilityLabel={t("calendar.previousMonth")}>
           <Ionicons name="chevron-back" size={22} color={canGoBack ? colors.textPrimary : colors.border} />
         </Pressable>
         <Text style={[typography.title, { color: colors.textPrimary }]}>
-          {month.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
+          {month.toLocaleDateString(dateLocale(), { month: "long", year: "numeric" })}
         </Text>
-        <Pressable onLongPress={holdLabel("Next month")} onPress={() => canGoForward && changeMonth(1)} hitSlop={8} disabled={!canGoForward} accessibilityLabel="Next month">
+        <Pressable onLongPress={holdLabel(t("calendar.nextMonth"))} onPress={() => canGoForward && changeMonth(1)} hitSlop={8} disabled={!canGoForward} accessibilityLabel={t("calendar.nextMonth")}>
           <Ionicons name="chevron-forward" size={22} color={canGoForward ? colors.textPrimary : colors.border} />
         </Pressable>
       </View>
 
       <View style={[styles.row, { marginTop: spacing.lg }]}>
-        {WEEKDAYS.map((w) => (
+        {weekdayNames(dateLocale()).map((w) => (
           <Text key={w} style={[typography.body, styles.cell, { color: colors.textSecondary }]}>
             {w}
           </Text>
@@ -114,11 +117,11 @@ export default function FestivalsScreen() {
       </View>
 
       <Text style={[typography.subtitle, { color: colors.textPrimary, marginTop: spacing.xl, marginBottom: spacing.md }]}>
-        Festivals in {month.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
+        {t("fest.inMonth", { month: month.toLocaleDateString(dateLocale(), { month: "long", year: "numeric" }) })}
       </Text>
 
       {monthFestivals.length === 0 ? (
-        <Text style={[typography.body, { color: colors.textSecondary }]}>No major festivals listed this month.</Text>
+        <Text style={[typography.body, { color: colors.textSecondary }]}>{t("fest.none")}</Text>
       ) : (
         monthFestivals.map((f) => (
           <View

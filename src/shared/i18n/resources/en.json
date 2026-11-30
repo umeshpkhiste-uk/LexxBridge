@@ -656,5 +656,70 @@
     "adminPanel": "Admin panel",
     "adminSubtitle": "User directory, blocking, reports",
     "biometrics": "Biometrics"
+  },
+  "calc": {
+    "error": "Error",
+    "deleteDigit": "Delete last digit"
+  },
+  "fest": {
+    "inMonth": "Festivals in {{month}}",
+    "none": "No major festivals listed this month."
+  },
+  "meeting": {
+    "client": "Client",
+    "consultation": "Consultation",
+    "opposite": "Opposite counsel",
+    "internal": "Internal",
+    "court": "Court-related",
+    "other": "Other",
+    "chooseDate": "Choose the meeting date and time",
+    "edit": "Edit meeting",
+    "type": "Meeting type",
+    "location": "Location",
+    "locationPh": "e.g. Chamber No. 12, District Court Complex",
+    "participants": "Participants",
+    "participantsPh": "e.g. Client, opposing counsel Mr. Verma",
+    "notes": "Discussion notes",
+    "notesPh": "e.g. Discussed settlement terms proposed by the other side",
+    "decisions": "Decisions",
+    "decisionsPh": "e.g. Client agreed to counter-offer of ₹5,00,000",
+    "followUp": "Follow-up actions",
+    "followUpPh": "e.g. Draft settlement agreement by Friday",
+    "save": "Save meeting"
+  },
+  "task": {
+    "titleRequired": "Task title is required",
+    "edit": "Edit task",
+    "title": "Task title *",
+    "titlePh": "e.g. File written statement",
+    "descPh": "e.g. Draft and file written statement in response to plaint",
+    "dueDate": "Due date",
+    "noDueDate": "No due date",
+    "save": "Save task"
+  },
+  "disc": {
+    "title": "Mark case as discontinued?",
+    "body": "This archives the case and records that the client ended the engagement. You can undo this later from the case's Edit screen.",
+    "mark": "Mark as discontinued",
+    "shareTitle": "Share a case summary?",
+    "shareBody": "Send a summary of this case's hearing history for the client or next advocate.",
+    "share": "Share summary",
+    "shareFailed": "Couldn't share case summary",
+    "explain": "Mark this case as discontinued if the client has moved to another advocate or ended the engagement. The case will be archived and kept in your records — it won't show up in your active case lists any more.",
+    "reason": "Reason (optional)",
+    "reasonPh": "e.g. Client switched advocates"
+  },
+  "hearingDetail": {
+    "notFound": "Hearing not found",
+    "record": "Record outcome",
+    "outcome": "What happened / outcome",
+    "outcomePh": "e.g. Matter adjourned for further arguments",
+    "arguments": "Arguments",
+    "argumentsPh": "e.g. Argued limitation bar under Section 3",
+    "orders": "Orders",
+    "ordersPh": "e.g. Interim stay granted till next date",
+    "nextAction": "Next action",
+    "nextActionPh": "e.g. File rejoinder before next hearing",
+    "complete": "Mark hearing completed"
   }
 }

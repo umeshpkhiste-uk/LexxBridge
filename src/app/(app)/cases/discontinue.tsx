@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
+import { useTranslation } from "react-i18next";
 import { downloadCaseHandoverPdf } from "@/features/cases/caseHandover";
 import { markCaseDiscontinued } from "@/features/cases/api";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
@@ -17,30 +18,31 @@ import { useTheme } from "@/shared/ui/theme";
 export default function DiscontinueCaseScreen() {
   const { caseId } = useLocalSearchParams<{ caseId: string }>();
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleConfirm = () => {
     confirmAlert(
-      "Mark case as discontinued?",
-      "This archives the case and records that the client ended the engagement. You can undo this later from the case's Edit screen.",
+      t("disc.title"),
+      t("disc.body"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Mark as discontinued",
+          text: t("disc.mark"),
           style: "destructive",
           onPress: async () => {
             setIsSubmitting(true);
             try {
               await markCaseDiscontinued(caseId, reason);
-              confirmAlert("Share a case summary?", "Send a summary of this case's hearing history for the client or next advocate.", [
-                { text: "Not now", style: "cancel", onPress: () => router.back() },
+              confirmAlert(t("disc.shareTitle"), t("disc.shareBody"), [
+                { text: t("reminder.notNow"), style: "cancel", onPress: () => router.back() },
                 {
-                  text: "Share summary",
+                  text: t("disc.share"),
                   onPress: async () => {
                     await downloadCaseHandoverPdf(caseId).catch((err) =>
-                      alertMessage("Couldn't share case summary", friendlyErrorMessage(err)),
+                      alertMessage(t("disc.shareFailed"), friendlyErrorMessage(err)),
                     );
                     router.back();
                   },
@@ -59,14 +61,13 @@ export default function DiscontinueCaseScreen() {
 
   return (
     <ScreenContainer scroll>
-      <Stack.Screen options={{ title: "Client discontinued" }} />
+      <Stack.Screen options={{ title: t("header.clientDiscontinued") }} />
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-        Mark this case as discontinued if the client has moved to another advocate or ended the engagement. The case will be archived
-        and kept in your records — it won&apos;t show up in your active case lists any more.
+        {t("disc.explain")}
       </Text>
-      <TextField label="Reason (optional)" placeholder="e.g. Client switched advocates" value={reason} onChangeText={setReason} multiline numberOfLines={3} />
+      <TextField label={t("disc.reason")} placeholder={t("disc.reasonPh")} value={reason} onChangeText={setReason} multiline numberOfLines={3} />
       {error ? <ErrorNotice message={error} style={{ marginBottom: spacing.md }} /> : null}
-      <Button label="Mark as discontinued" onPress={handleConfirm} loading={isSubmitting} variant="danger" />
+      <Button label={t("disc.mark")} onPress={handleConfirm} loading={isSubmitting} variant="danger" />
     </ScreenContainer>
   );
 }

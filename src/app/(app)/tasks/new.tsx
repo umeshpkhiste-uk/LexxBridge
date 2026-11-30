@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text } from "react-native";
+import { useTranslation } from "react-i18next";
 import { createTask, getTask, TaskPriority, updateTask } from "@/features/tasks/api";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { Button } from "@/shared/ui/Button";
@@ -26,6 +27,7 @@ export default function NewTaskScreen() {
   const isEdit = !!id;
   const [loaded, setLoaded] = useState(!isEdit);
   const { colors, spacing } = useTheme();
+  const { t } = useTranslation();
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -37,7 +39,7 @@ export default function NewTaskScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [titleTouched, setTitleTouched] = useState(false);
 
-  const titleError = titleTouched && !title.trim() ? "Task title is required" : null;
+  const titleError = titleTouched && !title.trim() ? t("task.titleRequired") : null;
 
   useEffect(() => {
     if (!id) return;
@@ -60,7 +62,7 @@ export default function NewTaskScreen() {
   const handleSave = async () => {
     setTitleTouched(true);
     if (!title.trim()) {
-      setError("Task title is required");
+      setError(t("task.titleRequired"));
       return;
     }
     // A task is due by the end of the chosen day.
@@ -86,7 +88,7 @@ export default function NewTaskScreen() {
   if (!loaded) {
     return (
       <ScreenContainer style={{ alignItems: "center", justifyContent: "center" }}>
-        <Stack.Screen options={{ title: "Edit task" }} />
+        <Stack.Screen options={{ title: t("task.edit") }} />
         <LoadState error={loadError} onRetry={retryLoad} />
       </ScreenContainer>
     );
@@ -94,30 +96,30 @@ export default function NewTaskScreen() {
 
   return (
     <ScreenContainer scroll>
-      <Stack.Screen options={{ title: isEdit ? "Edit task" : "New task" }} />
+      <Stack.Screen options={{ title: isEdit ? t("task.edit") : t("header.newTask") }} />
       <TextField
-        label="Task title *"
-        placeholder="e.g. File written statement"
+        label={t("task.title")}
+        placeholder={t("task.titlePh")}
         value={title}
         onChangeText={setTitle}
         onBlur={() => setTitleTouched(true)}
         error={titleError ?? undefined}
       />
       <TextField
-        label="Description"
-        placeholder="e.g. Draft and file written statement in response to plaint"
+        label={t("hearingForm.description")}
+        placeholder={t("task.descPh")}
         value={description}
         onChangeText={setDescription}
         multiline
         numberOfLines={3}
       />
-      <DateField label="Due date" value={dueDate} onChange={setDueDate} placeholder="No due date" optional />
+      <DateField label={t("task.dueDate")} value={dueDate} onChange={setDueDate} placeholder={t("task.noDueDate")} optional />
 
       <Text style={{ color: colors.textSecondary, fontSize: 13, fontWeight: "600", marginBottom: spacing.xs }}>
-        Priority
+        {t("caseForm.priority")}
       </Text>
       <SegmentedControl
-        segments={PRIORITIES.map((p) => ({ key: p, label: p.charAt(0).toUpperCase() + p.slice(1) }))}
+        segments={PRIORITIES.map((p) => ({ key: p, label: t(`priority.${p}`) }))}
         value={priority}
         onChange={(key) => setPriority(key as TaskPriority)}
         style={{ marginBottom: spacing.lg }}
@@ -125,7 +127,7 @@ export default function NewTaskScreen() {
 
       {error ? <ErrorNotice message={error} style={{ marginBottom: spacing.md }} /> : null}
 
-      <Button label={isEdit ? "Save changes" : "Save task"} onPress={handleSave} loading={isSubmitting} />
+      <Button label={isEdit ? t("caseForm.saveChanges") : t("task.save")} onPress={handleSave} loading={isSubmitting} />
     </ScreenContainer>
   );
 }

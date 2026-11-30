@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text } from "react-native";
+import { useTranslation } from "react-i18next";
 import { completeHearing, getHearing, Hearing } from "@/features/hearings/api";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { Badge } from "@/shared/ui/Badge";
@@ -15,6 +16,7 @@ import { useTheme } from "@/shared/ui/theme";
 export default function HearingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
 
   const [hearing, setHearing] = useState<Hearing | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -71,7 +73,7 @@ export default function HearingDetailScreen() {
   if (isLoading || !hearing) {
     return (
       <ScreenContainer>
-        <LoadState error={isLoading ? null : (error ?? "Hearing not found")} onRetry={retryLoad} />
+        <LoadState error={isLoading ? null : (error ?? t("hearingDetail.notFound"))} onRetry={retryLoad} />
       </ScreenContainer>
     );
   }
@@ -80,57 +82,57 @@ export default function HearingDetailScreen() {
     <ScreenContainer scroll>
       <Badge label={hearing.status} tone={hearing.status === "completed" ? "success" : "brand"} />
       <Text style={[typography.title, { color: colors.textPrimary, marginTop: spacing.sm, marginBottom: spacing.lg }]}>
-        {hearing.hearing_type ?? "Hearing"}
+        {hearing.hearing_type ?? t("common.hearing")}
       </Text>
 
       <Text style={[typography.subtitle, { color: colors.textPrimary, marginBottom: spacing.sm }]}>
-        Record outcome
+        {t("hearingDetail.record")}
       </Text>
       <TextField
-        label="What happened / outcome"
-        placeholder="e.g. Matter adjourned for further arguments"
+        label={t("hearingDetail.outcome")}
+        placeholder={t("hearingDetail.outcomePh")}
         value={outcome}
         onChangeText={setOutcome}
         multiline
         numberOfLines={3}
       />
       <TextField
-        label="Arguments"
-        placeholder="e.g. Argued limitation bar under Section 3"
+        label={t("hearingDetail.arguments")}
+        placeholder={t("hearingDetail.argumentsPh")}
         value={argumentsText}
         onChangeText={setArgumentsText}
         multiline
         numberOfLines={2}
       />
       <TextField
-        label="Orders"
-        placeholder="e.g. Interim stay granted till next date"
+        label={t("hearingDetail.orders")}
+        placeholder={t("hearingDetail.ordersPh")}
         value={orders}
         onChangeText={setOrders}
         multiline
         numberOfLines={2}
       />
       <TextField
-        label="Next action"
-        placeholder="e.g. File rejoinder before next hearing"
+        label={t("hearingDetail.nextAction")}
+        placeholder={t("hearingDetail.nextActionPh")}
         value={nextAction}
         onChangeText={setNextAction}
         multiline
         numberOfLines={2}
       />
       <DateField
-        label="Next hearing"
+        label={t("common.nextHearing")}
         value={nextHearingAt}
         onChange={setNextHearingAt}
         mode="datetime"
-        placeholder="Not scheduled"
+        placeholder={t("overview.notScheduled")}
         minimumDate={new Date()}
         optional
       />
 
       {error ? <ErrorNotice message={error} style={{ marginBottom: spacing.md }} /> : null}
 
-      <Button label="Mark hearing completed" onPress={handleComplete} loading={isSubmitting} />
+      <Button label={t("hearingDetail.complete")} onPress={handleComplete} loading={isSubmitting} />
     </ScreenContainer>
   );
 }

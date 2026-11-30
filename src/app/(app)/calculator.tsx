@@ -1,6 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { t as tr } from "@/shared/i18n/instance";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
@@ -29,8 +31,8 @@ const DECIMAL_PLACES = 4;
 /** Formats for display: at most 4 decimal places (trailing zeros trimmed so
  * whole numbers stay whole), caps length so it never overflows the screen. */
 function formatValue(value: number): string {
-  if (Number.isNaN(value)) return "Error";
-  if (!Number.isFinite(value)) return "Error";
+  if (Number.isNaN(value)) return tr("calc.error");
+  if (!Number.isFinite(value)) return tr("calc.error");
   const rounded = Math.round(value * 10 ** DECIMAL_PLACES) / 10 ** DECIMAL_PLACES;
   let str = rounded.toFixed(DECIMAL_PLACES);
   if (str.includes(".")) str = str.replace(/0+$/, "").replace(/\.$/, "");
@@ -74,6 +76,7 @@ const KEYPAD: ButtonSpec[][] = [
 /** Plain general-purpose calculator, styled to the app's theme. Local-only — no backend. */
 export default function CalculatorScreen() {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
 
   const [display, setDisplay] = useState("0");
   const [stored, setStored] = useState<number | null>(null);
@@ -158,11 +161,11 @@ export default function CalculatorScreen() {
             {expression}
           </Text>
           <Pressable
-            onLongPress={holdLabel("Delete last digit")}
+            onLongPress={holdLabel(t("calc.deleteDigit"))}
             onPress={backspace}
             disabled={overwrite}
             hitSlop={10}
-            accessibilityLabel="Delete last digit"
+            accessibilityLabel={t("calc.deleteDigit")}
             style={{ marginLeft: spacing.sm, opacity: overwrite ? 0.35 : 1 }}
           >
             <Ionicons name="backspace-outline" size={24} color={colors.textSecondary} />

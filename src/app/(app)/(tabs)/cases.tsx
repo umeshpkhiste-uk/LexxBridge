@@ -251,20 +251,24 @@ export default function CasesScreen() {
                 }}
               >
                 <ClientAvatar name={item.full_name} photoPath={item.photo_path} clientType={item.client_type} size={48} />
-                <View style={{ flex: 1 }}>
+                {/* One column: a side-by-side case column squeezed the name to "A…"
+                    and pushed the court badge out of the card on phones. */}
+                <View style={{ flex: 1, gap: 4 }}>
                   <Text style={[typography.bodyStrong, { color: colors.textPrimary }]} numberOfLines={1}>
                     {item.full_name}
                   </Text>
                   {item.phone ? <Text style={[typography.caption, { color: colors.textSecondary }]}>{item.phone}</Text> : null}
-                </View>
-                <View style={{ alignItems: "flex-end", maxWidth: "45%", gap: 4 }}>
                   {shown ? (
                     <>
-                      <Text style={[typography.bodyStrong, { color: colors.brand, textAlign: "right" }]} numberOfLines={1}>
+                      <Text style={[typography.bodyStrong, { color: colors.brand }]} numberOfLines={1}>
                         {shown.title}
                       </Text>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                        {shown.court ? <Badge label={dataLabel(shown.court)} tone="neutral" /> : null}
+                        {shown.court ? (
+                          <View style={{ flexShrink: 1 }}>
+                            <Badge label={dataLabel(shown.court)} tone="neutral" />
+                          </View>
+                        ) : null}
                         {more > 0 ? <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("common.moreCount", { count: more })}</Text> : null}
                       </View>
                     </>

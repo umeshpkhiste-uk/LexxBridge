@@ -27,6 +27,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - Home case cards dropping to one column on the web.
 - Home's "View all" cases opening the Clients list when it was last left there.
 - Fee amounts breaking onto two lines in a case's Financials summary on phones.
+- Clients list cutting names short and pushing the court tag out of the card.
 
 ## 1.0.0
 

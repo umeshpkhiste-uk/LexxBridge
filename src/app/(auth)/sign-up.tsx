@@ -4,6 +4,8 @@ import { Link, router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { localizeMessage } from "@/shared/lib/errors";
 import { signUpWithEmail } from "@/features/auth/api";
 import { SignUpValues, signUpSchema } from "@/features/auth/schemas";
 import { AppLogo } from "@/shared/ui/AppLogo";
@@ -14,6 +16,7 @@ import { useTheme } from "@/shared/ui/theme";
 
 export default function SignUpScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   // Must start unticked: DPDP Act §6(1) requires consent by "a clear
@@ -62,7 +65,7 @@ export default function SignUpScreen() {
             { color: colors.textSecondary, textAlign: "center", marginTop: spacing.xs, paddingHorizontal: spacing.lg },
           ]}
         >
-          Create an account to start your practice journey
+          {t("signUp.tagline")}
         </Text>
       </View>
 
@@ -71,7 +74,7 @@ export default function SignUpScreen() {
         name="fullName"
         render={({ field }) => (
           <TextField
-            label="Full name"
+            label={t("signUp.fullName")}
             placeholder="e.g. Rahul Sharma"
             autoCapitalize="words"
             value={field.value}
@@ -85,7 +88,7 @@ export default function SignUpScreen() {
         name="email"
         render={({ field }) => (
           <TextField
-            label="Email"
+            label={t("signIn.email")}
             placeholder="you@example.com"
             autoCapitalize="none"
             keyboardType="email-address"
@@ -101,8 +104,8 @@ export default function SignUpScreen() {
         name="password"
         render={({ field }) => (
           <TextField
-            label="Password"
-            placeholder="Create a password"
+            label={t("signIn.password")}
+            placeholder={t("signUp.createPassword")}
             secureTextEntry
             autoComplete="new-password"
             value={field.value}
@@ -124,27 +127,27 @@ export default function SignUpScreen() {
           style={{ marginRight: spacing.sm }}
         />
         <Text style={[typography.caption, { color: colors.textSecondary, flex: 1 }]}>
-          I am 18 or older and agree to the{" "}
+          {t("signUp.agree")}{" "}
           <Link href="/legal/terms">
-            <Text style={{ color: colors.accent, fontWeight: "600" }}>Terms & Conditions</Text>
+            <Text style={{ color: colors.accent, fontWeight: "600" }}>{t("signUp.terms")}</Text>
           </Link>{" "}
-          and{" "}
+          {t("signUp.and")}{" "}
           <Link href="/legal/privacy">
-            <Text style={{ color: colors.accent, fontWeight: "600" }}>Privacy Policy</Text>
+            <Text style={{ color: colors.accent, fontWeight: "600" }}>{t("profile.privacyPolicy")}</Text>
           </Link>
         </Text>
       </Pressable>
 
       {submitError ? (
-        <Text style={[typography.caption, { color: colors.danger, marginBottom: spacing.md }]}>{submitError}</Text>
+        <Text style={[typography.caption, { color: colors.danger, marginBottom: spacing.md }]}>{localizeMessage(submitError)}</Text>
       ) : null}
 
-      <Button label="Sign Up" onPress={handleSubmit(onSubmit)} loading={isSubmitting} disabled={!agreedToTerms} pill />
+      <Button label={t("welcome.signUp")} onPress={handleSubmit(onSubmit)} loading={isSubmitting} disabled={!agreedToTerms} pill />
 
       <View style={{ height: spacing.lg }} />
       <Link href="/(auth)">
         <Text style={[typography.caption, { color: colors.textSecondary, textAlign: "center" }]}>
-          Already have an account? <Text style={{ color: colors.brand, fontWeight: "600" }}>Sign In</Text>
+          {t("signUp.haveAccount")} <Text style={{ color: colors.brand, fontWeight: "600" }}>{t("signIn.submit")}</Text>
         </Text>
       </Link>
     </ScreenContainer>

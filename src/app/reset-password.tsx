@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Text } from "react-native";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { updatePassword } from "@/features/auth/api";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -29,6 +30,7 @@ type Values = z.infer<typeof schema>;
 
 export default function ResetPasswordScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const { clearPasswordRecovery } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -64,10 +66,10 @@ export default function ResetPasswordScreen() {
   return (
     <ScreenContainer scroll>
       <Text style={[typography.title, { color: colors.textPrimary, marginBottom: spacing.xs }]}>
-        Set a new password
+        {t("reset.title")}
       </Text>
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-        Choose a new password for your account.
+        {t("reset.subtitle")}
       </Text>
 
       <Controller
@@ -75,8 +77,8 @@ export default function ResetPasswordScreen() {
         name="password"
         render={({ field }) => (
           <TextField
-            label="New password"
-            placeholder="At least 8 characters, 1 uppercase, 1 number"
+            label={t("reset.newPassword")}
+            placeholder={t("reset.rules")}
             secureTextEntry
             autoComplete="new-password"
             value={field.value}
@@ -90,8 +92,8 @@ export default function ResetPasswordScreen() {
         name="confirmPassword"
         render={({ field }) => (
           <TextField
-            label="Confirm new password"
-            placeholder="Re-enter your new password"
+            label={t("reset.confirm")}
+            placeholder={t("reset.reenter")}
             secureTextEntry
             value={field.value}
             onChangeText={field.onChange}
@@ -106,7 +108,7 @@ export default function ResetPasswordScreen() {
         </Text>
       ) : null}
 
-      <Button label="Update password" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+      <Button label={t("reset.update")} onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
     </ScreenContainer>
   );
 }

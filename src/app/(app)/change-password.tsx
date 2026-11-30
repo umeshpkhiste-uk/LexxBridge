@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Pressable, Text } from "react-native";
+import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { requestPasswordReset, signOut, updatePassword, verifyCurrentPassword } from "@/features/auth/api";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -36,6 +37,7 @@ type Values = z.infer<typeof schema>;
  * current password falls back to that email link below the form. */
 export default function ChangePasswordScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const { session } = useAuth();
   const email = session?.user.email ?? null;
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -82,19 +84,19 @@ export default function ChangePasswordScreen() {
     await forgetSavedLogin().catch(() => {});
     await signOut();
     router.replace("/(auth)");
-    alertMessage("Password updated", "Sign in with your new password. Every device, including this one, has been signed out.");
+    alertMessage(t("changePw.updatedTitle"), t("changePw.updatedBody"));
   };
 
   const handleForgotPassword = () => {
     if (!email) return;
-    confirmAlert("Forgot your current password?", `We'll email a password reset link to ${email}.`, [
-      { text: "Cancel", style: "cancel" },
+    confirmAlert(t("changePw.forgotTitle"), t("changePw.emailLink", { email }), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Send link",
+        text: t("changePw.sendLink"),
         onPress: async () => {
           const { error } = await requestPasswordReset(email);
-          if (error) alertMessage("Couldn't send reset link", error);
-          else alertMessage("Check your email", "Open the link on this device to set a new password.");
+          if (error) alertMessage(t("changePw.sendFailed"), error);
+          else alertMessage(t("changePw.checkEmail"), t("changePw.openLink"));
         },
       },
     ]);
@@ -102,9 +104,9 @@ export default function ChangePasswordScreen() {
 
   return (
     <ScreenContainer scroll>
-      <Text style={[typography.title, { color: colors.textPrimary, marginBottom: spacing.xs }]}>Change password</Text>
+      <Text style={[typography.title, { color: colors.textPrimary, marginBottom: spacing.xs }]}>{t("header.changePassword")}</Text>
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-        Enter your current password, then choose a new one.
+        {t("changePw.subtitle")}
       </Text>
 
       <Controller
@@ -112,8 +114,8 @@ export default function ChangePasswordScreen() {
         name="currentPassword"
         render={({ field }) => (
           <TextField
-            label="Current password"
-            placeholder="Your current password"
+            label={t("changePw.current")}
+            placeholder={t("changePw.currentPlaceholder")}
             secureTextEntry
             autoComplete="current-password"
             value={field.value}
@@ -127,8 +129,8 @@ export default function ChangePasswordScreen() {
         name="password"
         render={({ field }) => (
           <TextField
-            label="New password"
-            placeholder="At least 8 characters, 1 uppercase, 1 number"
+            label={t("reset.newPassword")}
+            placeholder={t("reset.rules")}
             secureTextEntry
             autoComplete="new-password"
             value={field.value}
@@ -142,8 +144,8 @@ export default function ChangePasswordScreen() {
         name="confirmPassword"
         render={({ field }) => (
           <TextField
-            label="Confirm new password"
-            placeholder="Re-enter your new password"
+            label={t("reset.confirm")}
+            placeholder={t("reset.reenter")}
             secureTextEntry
             autoComplete="new-password"
             value={field.value}
@@ -155,10 +157,10 @@ export default function ChangePasswordScreen() {
 
       {submitError ? <Text style={[typography.caption, { color: colors.danger, marginBottom: spacing.md }]}>{submitError}</Text> : null}
 
-      <Button label="Update password" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+      <Button label={t("reset.update")} onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
 
       <Pressable onPress={handleForgotPassword} style={{ marginTop: spacing.lg, alignSelf: "center" }}>
-        <Text style={[typography.body, { color: colors.brand }]}>Forgot your current password?</Text>
+        <Text style={[typography.body, { color: colors.brand }]}>{t("changePw.forgotTitle")}</Text>
       </Pressable>
     </ScreenContainer>
   );

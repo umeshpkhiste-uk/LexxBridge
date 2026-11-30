@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { dateLocale } from "@/shared/i18n/instance";
 import { Platform, ScrollView, Share } from "react-native";
 import { exportMyData } from "@/features/account/api";
 import { isCurrentUserAdmin } from "@/features/admin/api";
@@ -16,11 +17,13 @@ import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { SettingsGroup, SettingsRow } from "@/shared/ui/SettingsGroup";
 import { useTheme } from "@/shared/ui/theme";
-import { getThemePreference, setThemePreference, ThemePreference, themePreferenceLabel } from "@/shared/ui/themePreference";
+import { getThemePreference, setThemePreference, ThemePreference } from "@/shared/ui/themePreference";
 
 /** Device / app-level settings. Account settings (profile visibility,
  * password, notifications, language) live on the Profile tab instead — see
  * profile.tsx's "Account" section. */
+const THEME_KEYS = { system: "set.themeSystem", light: "set.themeLight", dark: "set.themeDark" } as const;
+
 export default function SettingsScreen() {
   const { t } = useTranslation();
   const { colors, spacing } = useTheme();
@@ -30,7 +33,7 @@ export default function SettingsScreen() {
   const [isExporting, setIsExporting] = useState(false);
   const [isSigningOutOthers, setIsSigningOutOthers] = useState(false);
   const [themePref, setThemePref] = useState<ThemePreference>("system");
-  const [biometric, setBiometric] = useState({ available: false, label: "Biometrics", enabled: false });
+  const [biometric, setBiometric] = useState({ available: false, label: t("set.biometrics"), enabled: false });
   const [lockMethod, setLockMethod] = useState<LockMethod | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
 
@@ -51,11 +54,11 @@ export default function SettingsScreen() {
   // Said plainly here, then the same two-step deletion as "Delete account".
   const handleWithdrawConsent = () =>
     confirmAlert(
-      "Withdraw consent?",
-      "LexxBridge can't work without processing your data, so withdrawing consent closes your account and permanently erases your profile, clients, cases, documents, payments, chats and files. Export your data first if you want a copy.",
+      t("set.withdrawTitle"),
+      t("set.withdrawBody"),
       [
-        { text: "Cancel", style: "cancel" },
-        { text: "Withdraw and delete account", style: "destructive", onPress: () => confirmDeleteAccount(setIsWithdrawing) },
+        { text: t("common.cancel"), style: "cancel" },
+        { text: t("set.withdrawAndDelete"), style: "destructive", onPress: () => confirmDeleteAccount(setIsWithdrawing) },
       ],
     );
 
@@ -77,11 +80,11 @@ export default function SettingsScreen() {
       setThemePref(pref);
       setThemePreference(pref);
     };
-    confirmAlert("Theme", "Choose how LexxBridge looks.", [
-      { text: themePreferenceLabel.system, onPress: choose("system") },
-      { text: themePreferenceLabel.light, onPress: choose("light") },
-      { text: themePreferenceLabel.dark, onPress: choose("dark") },
-      { text: "Cancel", style: "cancel" },
+    confirmAlert(t("settings.theme"), t("set.chooseTheme"), [
+      { text: t("set.themeSystem"), onPress: choose("system") },
+      { text: t("set.themeLight"), onPress: choose("light") },
+      { text: t("set.themeDark"), onPress: choose("dark") },
+      { text: t("common.cancel"), style: "cancel" },
     ]);
   };
 
@@ -94,33 +97,33 @@ export default function SettingsScreen() {
     }
     const support = await getBiometricSupport();
     if (!support.available) {
-      alertMessage("Biometrics unavailable", "Set up Face ID, Touch ID or a fingerprint in your device settings first.");
+      alertMessage(t("set.biometricsUnavailable"), t("set.biometricsSetup"));
       return;
     }
-    if (await authenticateBiometric(`Enable ${support.label} login`)) {
+    if (await authenticateBiometric(t("set.enableLogin", { method: support.label }))) {
       await enableBiometric(userId, email);
       setBiometric((b) => ({ ...b, enabled: true }));
-      alertMessage(`${support.label} enabled`, `Next time you open LexxBridge or log back in, use ${support.label} instead of your password.`);
+      alertMessage(t("set.enabledTitle", { method: support.label }), t("set.enabledBody", { method: support.label }));
     }
   };
 
   const handleSignOutOthers = () => {
     confirmAlert(
-      "Log out of all other devices?",
-      "Any other phone, tablet or browser signed in to your account will be signed out next time it tries to refresh its session. This device stays signed in.",
+      t("set.logoutOthersTitle"),
+      t("set.logoutOthersBody"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Log out other devices",
+          text: t("set.logoutOthers"),
           style: "destructive",
           onPress: async () => {
             setIsSigningOutOthers(true);
             try {
               const { error } = await signOutOtherSessions();
               if (error) throw new Error(error);
-              alertMessage("Done", "Every other device has been signed out.");
+              alertMessage(t("set.done"), t("set.othersSignedOut"));
             } catch (err) {
-              alertMessage("Couldn't sign out other devices", friendlyErrorMessage(err));
+              alertMessage(t("set.othersFailed"), friendlyErrorMessage(err));
             } finally {
               setIsSigningOutOthers(false);
             }
@@ -148,7 +151,7 @@ export default function SettingsScreen() {
         await Share.share({ title: "LexxBridge data export", message: json });
       }
     } catch (err) {
-      alertMessage("Export failed", friendlyErrorMessage(err));
+      alertMessage(t("set.exportFailed"), friendlyErrorMessage(err));
     } finally {
       setIsExporting(false);
     }
@@ -160,14 +163,14 @@ export default function SettingsScreen() {
       contentContainerStyle={{ padding: spacing.md, gap: spacing.lg, paddingBottom: spacing.xxl }}
     >
       <SettingsGroup title={t("settings.preferences")}>
-        <SettingsRow icon="color-palette-outline" label={t("settings.theme")} subtitle={themePreferenceLabel[themePref]} onPress={handleThemePress} />
+        <SettingsRow icon="color-palette-outline" label={t("settings.theme")} subtitle={t(THEME_KEYS[themePref])} onPress={handleThemePress} />
       </SettingsGroup>
 
       <SettingsGroup title={t("settings.security")}>
         <SettingsRow
           icon="finger-print-outline"
-          label={`${biometric.label} login`}
-          subtitle={biometric.available ? "Unlock and log in without your password" : "Not set up on this device"}
+          label={t("set.biometricLogin", { method: biometric.label })}
+          subtitle={biometric.available ? t("set.biometricSubtitle") : t("set.notSetUp")}
           toggle={{ value: biometric.enabled, onChange: handleBiometricToggle, disabled: !biometric.available }}
         />
         <SettingsRow
@@ -179,21 +182,21 @@ export default function SettingsScreen() {
         {phoneLogin ? (
           <SettingsRow
             icon="phone-portrait-outline"
-            label="Mobile number login"
-            subtitle={session?.user.phone ? `+${session.user.phone} verified` : "Verify a number to sign in with an SMS code"}
+            label={t("header.phoneLogin")}
+            subtitle={session?.user.phone ? t("set.phoneVerified", { phone: `+${session.user.phone}` }) : t("set.phoneVerify")}
             onPress={() => router.push("/(app)/phone-number")}
           />
         ) : null}
         <SettingsRow
           icon="key-outline"
-          label="Message backup"
-          subtitle="Recover past messages after a reinstall or new device"
+          label={t("header.messageBackup")}
+          subtitle={t("set.backupSubtitle")}
           onPress={() => router.push("/(app)/message-backup")}
         />
         <SettingsRow
           icon="log-out-outline"
-          label="Log out of all other devices"
-          subtitle={isSigningOutOthers ? "Signing out other devices…" : "If you think someone else is signed in to your account"}
+          label={t("set.logoutAllOthers")}
+          subtitle={isSigningOutOthers ? t("set.signingOutOthers") : t("set.someoneElse")}
           destructive
           onPress={handleSignOutOthers}
         />
@@ -208,28 +211,28 @@ export default function SettingsScreen() {
         />
       </SettingsGroup>
 
-      <SettingsGroup title="Privacy & your rights">
+      <SettingsGroup title={t("set.privacyRights")}>
         <SettingsRow
           icon="people-outline"
-          label="Nominee"
-          subtitle="Who can exercise your data rights if you can't"
+          label={t("header.nominee")}
+          subtitle={t("set.nomineeSubtitle")}
           onPress={() => router.push("/(app)/nominee")}
         />
         <SettingsRow
           icon="chatbox-ellipses-outline"
-          label="Privacy grievance"
-          subtitle="Raise a concern about how your data is handled"
+          label={t("header.privacyGrievance")}
+          subtitle={t("set.grievanceSubtitle")}
           onPress={() => router.push("/(app)/privacy-grievance")}
         />
         <SettingsRow
           icon="hand-left-outline"
-          label="Withdraw consent"
+          label={t("set.withdrawConsent")}
           subtitle={
             isWithdrawing
-              ? "Deleting your account…"
+              ? t("set.deletingAccount")
               : consent
-                ? `Given on ${new Date(consent.accepted_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`
-                : "Stop all processing of your data"
+                ? t("set.givenOn", { date: new Date(consent.accepted_at).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" }) })
+                : t("set.stopProcessing")
           }
           onPress={handleWithdrawConsent}
           destructive
@@ -237,11 +240,11 @@ export default function SettingsScreen() {
       </SettingsGroup>
 
       {isAdmin ? (
-        <SettingsGroup title="Admin">
+        <SettingsGroup title={t("header.admin")}>
           <SettingsRow
             icon="shield-checkmark-outline"
-            label="Admin panel"
-            subtitle="User directory, blocking, reports"
+            label={t("set.adminPanel")}
+            subtitle={t("set.adminSubtitle")}
             onPress={() => router.push("/(app)/admin")}
           />
         </SettingsGroup>

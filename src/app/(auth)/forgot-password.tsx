@@ -3,6 +3,7 @@ import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Text } from "react-native";
+import { useTranslation } from "react-i18next";
 import { requestPasswordReset } from "@/features/auth/api";
 import { ForgotPasswordValues, forgotPasswordSchema } from "@/features/auth/schemas";
 import { Button } from "@/shared/ui/Button";
@@ -12,6 +13,7 @@ import { useTheme } from "@/shared/ui/theme";
 
 export default function ForgotPasswordScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -41,7 +43,7 @@ export default function ForgotPasswordScreen() {
   return (
     <ScreenContainer scroll>
       <Text style={[typography.title, { color: colors.textPrimary, marginBottom: spacing.xs }]}>
-        Reset your password
+        {t("forgot.title")}
       </Text>
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
         Enter your account email and we&apos;ll send you a reset link.
@@ -52,7 +54,7 @@ export default function ForgotPasswordScreen() {
         name="email"
         render={({ field }) => (
           <TextField
-            label="Email"
+            label={t("signIn.email")}
             placeholder="you@example.com"
             autoCapitalize="none"
             keyboardType="email-address"
@@ -65,13 +67,13 @@ export default function ForgotPasswordScreen() {
 
       {sent ? (
         <Text style={[typography.caption, { color: colors.success, marginBottom: spacing.md }]}>
-          If that email has an account, a reset link is on its way.
+          {t("forgot.sent")}
         </Text>
       ) : null}
 
-      <Button label="Send reset link" onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
+      <Button label={t("forgot.send")} onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
 
-      <Button label="Back to sign in" variant="ghost" onPress={() => router.back()} />
+      <Button label={t("forgot.back")} variant="ghost" onPress={() => router.back()} />
     </ScreenContainer>
   );
 }

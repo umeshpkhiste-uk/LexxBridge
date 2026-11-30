@@ -11,9 +11,11 @@ import { ErrorNotice } from "@/shared/ui/ErrorNotice";
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { LoadState } from "@/shared/ui/LoadState";
+import { useTranslation } from "react-i18next";
+import { dateLocale } from "@/shared/i18n/instance";
 import { useTheme } from "@/shared/ui/theme";
 
-const formatDay = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const formatDay = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" });
 
 const daysLeft = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 
@@ -22,16 +24,12 @@ const daysLeft = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime()
 // only shows the plan; buying happens on the web (it unlocks the app too).
 const CAN_BUY = Platform.OS === "web";
 
-const PAID_FEATURES = [
-  "Unlimited clients",
-  "Payment reminders with your UPI link",
-  "Fee statements by WhatsApp, email, SMS and PDF",
-  "Everything else in LexxBridge",
-];
+const PAID_FEATURES = ["sub.f1", "sub.f2", "sub.f3", "sub.f4"];
 
 /** Profile → Plan & Subscription: what plan you're on, and subscribe / cancel. */
 export default function SubscriptionScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [plan, setPlan] = useState<MyPlan | null>(null);
   const [clientCount, setClientCount] = useState<number | null>(null);
   const [price, setPrice] = useState<number | null>(null);
@@ -73,14 +71,14 @@ export default function SubscriptionScreen() {
       for (let i = 0; i < 15; i++) {
         const p = await load();
         if (p?.plan === "paid") {
-          alertMessage("You're subscribed", "Thank you! Unlimited clients and every feature are now unlocked.");
+          alertMessage(t("sub.subscribedTitle"), t("sub.subscribedBody"));
           return;
         }
         await new Promise((r) => setTimeout(r, 2000));
       }
-      alertMessage("Payment received", "Your subscription is being activated — this can take a minute. Check this page again shortly.");
+      alertMessage(t("sub.paymentReceivedTitle"), t("sub.paymentReceivedBody"));
     } catch (err) {
-      alertMessage("Couldn't subscribe", friendlyErrorMessage(err));
+      alertMessage(t("sub.subscribeFailed"), friendlyErrorMessage(err));
     } finally {
       setBusy(false);
       setActivating(false);
@@ -89,14 +87,12 @@ export default function SubscriptionScreen() {
 
   const cancel = () => {
     confirmAlert(
-      "Cancel subscription?",
-      plan?.paidUntil
-        ? `You won't be charged again. Everything stays unlocked until ${formatDay(plan.paidUntil)}, then your account moves to the free plan. Your data stays.`
-        : "You won't be charged again. Your data stays.",
+      t("sub.cancelTitle"),
+      plan?.paidUntil ? t("sub.cancelBodyUntil", { date: formatDay(plan.paidUntil) }) : t("sub.cancelBody"),
       [
-        { text: "Keep subscription", style: "cancel" },
+        { text: t("sub.keep"), style: "cancel" },
         {
-          text: "Cancel subscription",
+          text: t("sub.cancel"),
           style: "destructive",
           onPress: async () => {
             setBusy(true);
@@ -109,7 +105,7 @@ export default function SubscriptionScreen() {
                 await new Promise((r) => setTimeout(r, 2000));
               }
             } catch (err) {
-              alertMessage("Couldn't cancel", friendlyErrorMessage(err));
+              alertMessage(t("sub.cancelFailed"), friendlyErrorMessage(err));
             } finally {
               setBusy(false);
             }
@@ -143,29 +139,27 @@ export default function SubscriptionScreen() {
       <View style={[card, { marginBottom: spacing.lg }]}>
         {plan.plan === "paid" ? (
           <>
-            <Badge label={cancelled ? "Monthly plan · cancelled" : "Monthly plan"} tone={cancelled ? "warning" : "success"} />
+            <Badge label={cancelled ? t("sub.monthlyCancelled") : t("profile.planMonthly")} tone={cancelled ? "warning" : "success"} />
             <Text style={[typography.body, { color: colors.textPrimary }]}>
               {cancelled
-                ? `Everything stays unlocked until ${plan.paidUntil ? formatDay(plan.paidUntil) : "the end of the paid month"}. After that, your account moves to the free plan.`
+                ? t("sub.unlockedUntil", { date: plan.paidUntil ? formatDay(plan.paidUntil) : t("sub.endOfPaidMonth") })
                 : plan.paidUntil
-                  ? `Unlimited clients and every feature. Renews on ${formatDay(plan.paidUntil)}.`
-                  : "Unlimited clients and every feature."}
+                  ? t("sub.renews", { date: formatDay(plan.paidUntil) })
+                  : t("sub.everything")}
             </Text>
           </>
         ) : plan.plan === "trial" ? (
           <>
-            <Badge label={`Free trial · ${daysLeft(plan.trialEndsAt)} days left`} tone="brand" />
+            <Badge label={t("profile.planTrial", { days: daysLeft(plan.trialEndsAt) })} tone="brand" />
             <Text style={[typography.body, { color: colors.textPrimary }]}>
-              Everything is unlocked until {formatDay(plan.trialEndsAt)}. After that you move to the free plan — up to{" "}
-              {FREE_CLIENT_LIMIT} clients{CAN_BUY ? " — unless you subscribe" : ""}. No card needed for the trial.
+              {t(CAN_BUY ? "sub.trialUnlockedBuy" : "sub.trialUnlocked", { date: formatDay(plan.trialEndsAt), limit: FREE_CLIENT_LIMIT })}
             </Text>
           </>
         ) : (
           <>
-            <Badge label="Free plan" tone="neutral" />
+            <Badge label={t("sub.freePlan")} tone="neutral" />
             <Text style={[typography.body, { color: colors.textPrimary }]}>
-              {clientCount ?? 0} of {FREE_CLIENT_LIMIT} clients used. Payment reminders and fee statements aren&apos;t included in the free plan. All
-              your existing clients, cases and records stay available.
+              {t("sub.freeUsed", { used: clientCount ?? 0, limit: FREE_CLIENT_LIMIT })}
             </Text>
           </>
         )}
@@ -174,32 +168,32 @@ export default function SubscriptionScreen() {
       {CAN_BUY && plan.plan !== "paid" ? (
         <View style={[card, { marginBottom: spacing.lg }]}>
           <Text style={[typography.subtitle, { color: colors.textPrimary }]}>
-            Monthly plan{price != null ? ` · ${formatINR(price)} / month` : ""}
+            {price != null ? t("sub.monthlyPrice", { price: formatINR(price) }) : t("profile.planMonthly")}
           </Text>
           {PAID_FEATURES.map((f) => (
             <Text key={f} style={[typography.body, { color: colors.textSecondary }]}>
-              ✓ {f}
+              ✓ {t(f)}
             </Text>
           ))}
           <View style={{ marginTop: spacing.sm }}>
-            <Button label={activating ? "Activating…" : "Subscribe monthly"} onPress={subscribe} loading={busy} />
+            <Button label={activating ? t("sub.activating") : t("sub.subscribe")} onPress={subscribe} loading={busy} />
           </View>
           <Text style={[typography.caption, { color: colors.textSecondary }]}>
-            Renews every month by UPI Autopay or card. Cancel anytime from this page.{" "}
+            {t("sub.renewsNote")}{" "}
             <Text style={{ color: colors.brand, fontWeight: "600" }} onPress={() => router.push("/legal/refund")}>
-              Refund & Cancellation Policy
+              {t("profile.refund")}
             </Text>
           </Text>
         </View>
       ) : null}
 
-      {plan.plan === "paid" && !cancelled ? <Button label="Cancel subscription" variant="secondary" onPress={cancel} loading={busy} /> : null}
+      {plan.plan === "paid" && !cancelled ? <Button label={t("sub.cancel")} variant="secondary" onPress={cancel} loading={busy} /> : null}
       {plan.plan === "paid" ? (
         <Text
           style={[typography.caption, { color: colors.brand, fontWeight: "600", textAlign: "center", marginTop: spacing.md }]}
           onPress={() => router.push("/legal/refund")}
         >
-          Refund & Cancellation Policy
+          {t("profile.refund")}
         </Text>
       ) : null}
     </ScreenContainer>

@@ -27,12 +27,15 @@ import { TextField } from "@/shared/ui/TextField";
 import { alertMessage } from "@/shared/lib/alert";
 import { LoadState } from "@/shared/ui/LoadState";
 import { RemoteImage } from "@/shared/ui/RemoteImage";
+import { useTranslation } from "react-i18next";
+import { dataLabel } from "@/shared/i18n/dataLabels";
+import { dateLocale } from "@/shared/i18n/instance";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
 
 function formatDay(dateStr: string) {
   const [y, m, d] = dateStr.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "long", year: "numeric" });
+  return new Date(y, m - 1, d).toLocaleDateString(dateLocale(), { weekday: "short", day: "numeric", month: "long", year: "numeric" });
 }
 
 /** Details of a transaction, including its receipt / screenshot. Every
@@ -41,6 +44,7 @@ function formatDay(dateStr: string) {
 export default function TransactionDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [tx, setTx] = useState<TransactionDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -86,7 +90,7 @@ export default function TransactionDetailsScreen() {
   if (!tx) {
     return (
       <View style={[styles.center, { backgroundColor: colors.background }]}>
-        <Stack.Screen options={{ title: "Payment details" }} />
+        <Stack.Screen options={{ title: t("header.paymentDetails") }} />
         <LoadState error={error} onRetry={retryLoad} />
       </View>
     );
@@ -113,17 +117,17 @@ export default function TransactionDetailsScreen() {
   };
 
   const amountFormatError =
-    amountTouched && (!amount.trim() || Number.isNaN(Number(amount)) || Number(amount) <= 0) ? "Enter a valid amount" : null;
+    amountTouched && (!amount.trim() || Number.isNaN(Number(amount)) || Number(amount) <= 0) ? t("caseForm.validAmount") : null;
 
   const saveEdit = async () => {
     setAmountTouched(true);
     const amountValue = Number(amount);
     if (!amount.trim() || Number.isNaN(amountValue) || amountValue <= 0) {
-      setError("Amount: enter a valid amount");
+      setError(t("txn.amountInvalid"));
       return;
     }
     if (!date) {
-      setError("Select a date");
+      setError(t("txn.selectDate"));
       return;
     }
     setError(null);
@@ -149,9 +153,9 @@ export default function TransactionDetailsScreen() {
 
   const confirmDelete = async () => {
     const confirmed = await confirmAsync(
-      "Delete this entry?",
-      "This removes it permanently, along with its receipt if one was attached. This can't be undone.",
-      "Delete"
+      t("txn.deleteTitle"),
+      t("txn.deleteBody"),
+      t("common.delete")
     );
     if (!confirmed) return;
     setIsDeleting(true);
@@ -160,36 +164,36 @@ export default function TransactionDetailsScreen() {
       router.back();
     } catch (err) {
       setIsDeleting(false);
-      alertMessage("Couldn't delete entry", friendlyErrorMessage(err));
+      alertMessage(t("txn.deleteFailed"), friendlyErrorMessage(err));
     }
   };
 
   const rows: { icon: keyof typeof Ionicons.glyphMap; label: string; value: string | null }[] = [
-    { icon: "person-outline", label: "Client", value: tx.clients?.full_name ?? null },
-    { icon: "briefcase-outline", label: "Case", value: tx.cases?.title ?? null },
+    { icon: "person-outline", label: t("caseForm.client"), value: tx.clients?.full_name ?? null },
+    { icon: "briefcase-outline", label: t("caseForm.case"), value: tx.cases?.title ?? null },
   ];
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ padding: spacing.md, gap: spacing.md, paddingBottom: spacing.xxl }}>
       <Stack.Screen
         options={{
-          title: isExpense ? "Expense details" : "Payment details",
+          title: isExpense ? t("txn.expenseDetails") : t("header.paymentDetails"),
           headerRight: () =>
             isEditing ? (
               <Pressable
                 onPress={() => setIsEditing(false)}
                 hitSlop={10}
-                accessibilityLabel="Cancel editing"
+                accessibilityLabel={t("txn.cancelEditing")}
                 style={{ paddingRight: spacing.sm }}
               >
-                <Text style={[typography.body, { color: colors.textSecondary }]}>Cancel</Text>
+                <Text style={[typography.body, { color: colors.textSecondary }]}>{t("common.cancel")}</Text>
               </Pressable>
             ) : (
               <View style={[styles.headerActions, { paddingRight: spacing.sm }]}>
-                <Pressable onLongPress={holdLabel("Edit entry")} onPress={startEditing} hitSlop={10} accessibilityLabel="Edit entry" disabled={isDeleting}>
+                <Pressable onLongPress={holdLabel(t("txn.editEntry"))} onPress={startEditing} hitSlop={10} accessibilityLabel={t("txn.editEntry")} disabled={isDeleting}>
                   <Ionicons name="create-outline" size={22} color={colors.brand} />
                 </Pressable>
-                <Pressable onLongPress={holdLabel("Delete entry")} onPress={confirmDelete} hitSlop={10} accessibilityLabel="Delete entry" disabled={isDeleting}>
+                <Pressable onLongPress={holdLabel(t("txn.deleteEntry"))} onPress={confirmDelete} hitSlop={10} accessibilityLabel={t("txn.deleteEntry")} disabled={isDeleting}>
                   {isDeleting ? <ActivityIndicator size="small" color={colors.danger} /> : <Ionicons name="trash-outline" size={22} color={colors.danger} />}
                 </Pressable>
               </View>
@@ -200,15 +204,15 @@ export default function TransactionDetailsScreen() {
       <View style={[styles.card, styles.hero, { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg }]}>
         <View style={[styles.badge, { backgroundColor: `${tone}1F` }]}>
           <Ionicons name={isExpense ? (showingRefund ? "arrow-down" : "arrow-up") : "checkmark-circle"} size={14} color={tone} />
-          <Text style={[typography.label, { color: tone }]}>{isExpense ? (showingRefund ? "Refund" : "Expense") : "Received"}</Text>
+          <Text style={[typography.label, { color: tone }]}>{isExpense ? (showingRefund ? t("ledger.refund") : t("ledger.expense")) : t("ledger.received")}</Text>
         </View>
         {isEditing ? (
           <>
             {isExpense ? (
               <SegmentedControl
                 segments={[
-                  { key: "expense", label: "Expense" },
-                  { key: "refund", label: "Refund received" },
+                  { key: "expense", label: t("txn.expense") },
+                  { key: "refund", label: t("txn.refundReceived") },
                 ]}
                 value={isRefund ? "refund" : "expense"}
                 onChange={(key) => setIsRefund(key === "refund")}
@@ -246,31 +250,31 @@ export default function TransactionDetailsScreen() {
 
       {isEditing ? (
         <View style={[styles.card, { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md }]}>
-          <SelectField label="Category" icon="pricetag-outline" value={category} options={categories.map((c) => ({ value: c, label: c }))} onChange={setCategory} />
-          <DateField label={isExpense ? "Date" : "Received on"} value={date} onChange={setDate} maximumDate={new Date()} />
+          <SelectField label={t("txn.category")} icon="pricetag-outline" value={category} options={categories.map((c) => ({ value: c, label: dataLabel(c) }))} onChange={setCategory} />
+          <DateField label={isExpense ? t("txn.date") : t("txn.receivedOn")} value={date} onChange={setDate} maximumDate={new Date()} />
           <SelectField
-            label="Payment method"
+            label={t("txn.paymentMethod")}
             icon="wallet-outline"
-            placeholder="Select payment method (optional)"
+            placeholder={t("txn.selectPaymentMethod")}
             value={paymentMethod}
-            options={PAYMENT_METHODS.map((m) => ({ value: m, label: m }))}
+            options={PAYMENT_METHODS.map((m) => ({ value: m, label: dataLabel(m) }))}
             onChange={setPaymentMethod}
           />
-          <TextField label="Reference" placeholder="e.g. Cheque no. 452317" value={referenceNumber} onChangeText={setReferenceNumber} />
-          <TextField label="Notes" placeholder="e.g. Paid via UPI" value={notes} onChangeText={setNotes} multiline />
+          <TextField label={t("txn.reference")} placeholder={t("txn.referencePlaceholder")} value={referenceNumber} onChangeText={setReferenceNumber} />
+          <TextField label={t("clientForm.notes")} placeholder={t("txn.notesShortPlaceholder")} value={notes} onChangeText={setNotes} multiline />
 
           {error ? <ErrorNotice message={error} style={{ marginBottom: spacing.sm }} /> : null}
-          <Button label="Save changes" onPress={saveEdit} loading={isSaving} pill />
+          <Button label={t("caseForm.saveChanges")} onPress={saveEdit} loading={isSaving} pill />
         </View>
       ) : (
         <View style={[styles.card, { backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.md }]}>
           {[
-            { icon: "pricetag-outline" as const, label: "Category", value: tx.category },
-            { icon: "calendar-outline" as const, label: isExpense ? "Date" : "Received on", value: formatDay(tx.transaction_date) },
+            { icon: "pricetag-outline" as const, label: t("txn.category"), value: dataLabel(tx.category) },
+            { icon: "calendar-outline" as const, label: isExpense ? t("txn.date") : t("txn.receivedOn"), value: formatDay(tx.transaction_date) },
             ...rows,
-            { icon: "wallet-outline" as const, label: "Payment method", value: tx.payment_method },
-            { icon: "document-text-outline" as const, label: "Reference", value: tx.reference_number },
-            { icon: "reader-outline" as const, label: "Notes", value: tx.notes },
+            { icon: "wallet-outline" as const, label: t("txn.paymentMethod"), value: tx.payment_method && dataLabel(tx.payment_method) },
+            { icon: "document-text-outline" as const, label: t("txn.reference"), value: tx.reference_number },
+            { icon: "reader-outline" as const, label: t("clientForm.notes"), value: tx.notes },
           ]
             .filter((r) => r.value)
             .map((r, i) => (
@@ -285,22 +289,22 @@ export default function TransactionDetailsScreen() {
 
       {!isEditing ? (
         <View style={[styles.card, { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md }]}>
-          <Text style={[typography.subtitle, { color: colors.textPrimary, marginBottom: spacing.sm }]}>Receipt / screenshot</Text>
+          <Text style={[typography.subtitle, { color: colors.textPrimary, marginBottom: spacing.sm }]}>{t("txn.receiptTitle")}</Text>
           {!tx.receipt_path ? (
-            <Text style={[typography.body, { color: colors.textSecondary }]}>No receipt was attached.</Text>
+            <Text style={[typography.body, { color: colors.textSecondary }]}>{t("txn.noReceipt")}</Text>
           ) : receiptUrl ? (
-            <Pressable onPress={() => setViewerOpen(true)} accessibilityLabel="View receipt full screen">
+            <Pressable onPress={() => setViewerOpen(true)} accessibilityLabel={t("txn.viewFullScreen")}>
               <RemoteImage uri={receiptUrl} style={{ width: "100%", height: 260, borderRadius: radius.md }} />
-              <Text style={[typography.caption, { color: colors.brand, textAlign: "center", marginTop: spacing.xs }]}>Tap to view full screen</Text>
+              <Text style={[typography.caption, { color: colors.brand, textAlign: "center", marginTop: spacing.xs }]}>{t("txn.tapFullScreen")}</Text>
             </Pressable>
           ) : (
-            <LoadState error={receiptFailed ? "The receipt couldn't be loaded." : null} onRetry={retryLoad} />
+            <LoadState error={receiptFailed ? t("txn.receiptLoadFailed") : null} onRetry={retryLoad} />
           )}
         </View>
       ) : null}
 
       <AppModal visible={viewerOpen} transparent animationType="fade" onRequestClose={() => setViewerOpen(false)}>
-        <Pressable style={styles.viewer} onPress={() => setViewerOpen(false)} accessibilityLabel="Close receipt">
+        <Pressable style={styles.viewer} onPress={() => setViewerOpen(false)} accessibilityLabel={t("txn.closeReceipt")}>
           {receiptUrl ? <RemoteImage uri={receiptUrl} style={{ width: "100%", height: "85%" }} contentFit="contain" /> : null}
           <View style={[styles.viewerClose, { top: insets.top + 12 }]}>
             <Ionicons name="close" size={28} color="#FFFFFF" />

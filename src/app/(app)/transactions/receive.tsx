@@ -19,6 +19,8 @@ import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { SelectField } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
 import { LoadState } from "@/shared/ui/LoadState";
+import { useTranslation } from "react-i18next";
+import { dataLabel } from "@/shared/i18n/dataLabels";
 import { useTheme } from "@/shared/ui/theme";
 
 /**
@@ -29,6 +31,7 @@ import { useTheme } from "@/shared/ui/theme";
 export default function EditPendingPaymentScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
 
   const [tx, setTx] = useState<TransactionDetail | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -65,7 +68,7 @@ export default function EditPendingPaymentScreen() {
   if (!tx) {
     return (
       <ScreenContainer style={{ alignItems: "center", justifyContent: "center" }}>
-        <Stack.Screen options={{ title: "Edit payment" }} />
+        <Stack.Screen options={{ title: t("header.editPayment") }} />
         <LoadState error={loadError} onRetry={retryLoad} />
       </ScreenContainer>
     );
@@ -78,17 +81,17 @@ export default function EditPendingPaymentScreen() {
   const amountError =
     status === "received" && amountTouched
       ? !amountReceived.trim() || Number.isNaN(received) || received <= 0
-        ? "Enter the amount received"
+        ? t("txn.enterReceived")
         : received > pendingAmount
-          ? `Can't be more than the pending ${formatINR(pendingAmount)}`
+          ? t("txn.notMoreThanPending", { amount: formatINR(pendingAmount) })
           : null
       : null;
 
   const handleSave = async () => {
     setAmountTouched(true);
     if (status === "received") {
-      if (!amountReceived.trim() || Number.isNaN(received) || received <= 0) return setError("Enter the amount received");
-      if (received > pendingAmount) return setError(`Can't be more than the pending ${formatINR(pendingAmount)}`);
+      if (!amountReceived.trim() || Number.isNaN(received) || received <= 0) return setError(t("txn.enterReceived"));
+      if (received > pendingAmount) return setError(t("txn.notMoreThanPending", { amount: formatINR(pendingAmount) }));
     }
     setError(null);
     setIsSubmitting(true);
@@ -107,27 +110,27 @@ export default function EditPendingPaymentScreen() {
 
   return (
     <ScreenContainer scroll>
-      <Stack.Screen options={{ title: "Edit payment" }} />
+      <Stack.Screen options={{ title: t("header.editPayment") }} />
 
       <View style={[styles.summary, { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, marginBottom: spacing.lg }]}>
-        <Text style={[typography.caption, { color: colors.textSecondary }]}>{who || "Pending fee"}</Text>
+        <Text style={[typography.caption, { color: colors.textSecondary }]}>{who || t("txn.pendingFee")}</Text>
         <Text style={[typography.title, { color: colors.warning, marginTop: 2 }]}>{formatINR(pendingAmount)}</Text>
-        <Text style={[typography.caption, { color: colors.textSecondary }]}>Pending</Text>
+        <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("common.pending")}</Text>
       </View>
 
       <SelectField
-        label="Category"
+        label={t("txn.category")}
         icon="pricetag-outline"
         value={category}
-        options={categories.map((c) => ({ value: c, label: c }))}
+        options={categories.map((c) => ({ value: c, label: dataLabel(c) }))}
         onChange={setCategory}
       />
 
-      <Text style={[typography.label, { color: colors.textSecondary, marginBottom: spacing.xs }]}>Status</Text>
+      <Text style={[typography.label, { color: colors.textSecondary, marginBottom: spacing.xs }]}>{t("txn.status")}</Text>
       <SegmentedControl
         segments={[
-          { key: "pending", label: "Pending" },
-          { key: "received", label: "Received" },
+          { key: "pending", label: t("common.pending") },
+          { key: "received", label: t("ledger.received") },
         ]}
         value={status}
         onChange={(key) => {
@@ -139,8 +142,8 @@ export default function EditPendingPaymentScreen() {
       {status === "received" ? (
         <>
           <TextField
-            label="Amount received (₹)"
-            placeholder="e.g. 5000"
+            label={t("txn.amountReceived")}
+            placeholder={t("txn.amountPlaceholder")}
             value={amountReceived}
             onChangeText={setAmountReceived}
             onBlur={() => setAmountTouched(true)}
@@ -153,11 +156,11 @@ export default function EditPendingPaymentScreen() {
             </Text>
           ) : null}
           <SelectField
-            label="Payment method"
+            label={t("txn.paymentMethod")}
             icon="wallet-outline"
-            placeholder="Select payment method (optional)"
+            placeholder={t("txn.selectPaymentMethod")}
             value={paymentMethod}
-            options={PAYMENT_METHODS.map((m) => ({ value: m, label: m }))}
+            options={PAYMENT_METHODS.map((m) => ({ value: m, label: dataLabel(m) }))}
             onChange={setPaymentMethod}
           />
           <ReceiptPicker value={receipt} onChange={setReceipt} />
@@ -166,7 +169,7 @@ export default function EditPendingPaymentScreen() {
 
       {error ? <ErrorNotice message={error} style={{ marginBottom: spacing.md }} /> : null}
 
-      <Button label={status === "received" ? "Record payment" : "Save changes"} onPress={handleSave} loading={isSubmitting} pill />
+      <Button label={status === "received" ? t("txn.recordPayment") : t("caseForm.saveChanges")} onPress={handleSave} loading={isSubmitting} pill />
     </ScreenContainer>
   );
 }

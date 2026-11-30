@@ -1,8 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { forwardRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View, type TextInputInstance } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "./theme";
 import { holdLabel } from "./HoldLabel";
+import { localizeMessage } from "@/shared/lib/errors";
 
 type Props = TextInputProps & {
   label: string;
@@ -14,6 +16,7 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
   ref
 ) {
   const { colors, radius, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [isRevealed, setIsRevealed] = useState(false);
   const canToggleVisibility = secureTextEntry !== undefined;
 
@@ -50,10 +53,10 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
         />
         {canToggleVisibility ? (
           <Pressable
-            onLongPress={holdLabel(isRevealed ? "Hide password" : "Show password")}
+            onLongPress={holdLabel(isRevealed ? t("field.hidePassword") : t("field.showPassword"))}
             onPress={() => setIsRevealed((v) => !v)}
             hitSlop={8}
-            accessibilityLabel={isRevealed ? "Hide password" : "Show password"}
+            accessibilityLabel={isRevealed ? t("field.hidePassword") : t("field.showPassword")}
             style={{ position: "absolute", right: spacing.md }}
           >
             <Ionicons name={isRevealed ? "eye-off-outline" : "eye-outline"} size={20} color={colors.textSecondary} />
@@ -61,7 +64,7 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
         ) : null}
       </View>
       {error ? (
-        <Text style={[typography.caption, { color: colors.danger, marginTop: spacing.xs }]}>{error}</Text>
+        <Text style={[typography.caption, { color: colors.danger, marginTop: spacing.xs }]}>{localizeMessage(error)}</Text>
       ) : null}
     </View>
   );

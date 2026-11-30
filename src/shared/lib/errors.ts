@@ -69,7 +69,7 @@ export function authErrorMessage(error: { message: string; code?: string; name?:
 /** The keys of the fixed messages above. They stay English inside the app
  * (code compares them, e.g. `error === NETWORK_ERROR_MESSAGE`) and are
  * translated only where they're shown, by localizeMessage. */
-const MESSAGE_KEYS: Record<string, string> = {
+export const MESSAGE_KEYS: Record<string, string> = {
   [GENERIC_ERROR_MESSAGE]: "errors.generic",
   [NETWORK_ERROR_MESSAGE]: "errors.network",
   [AUTH_MESSAGES.invalid_credentials]: "auth.invalidCredentials",
@@ -89,8 +89,31 @@ const MESSAGE_KEYS: Record<string, string> = {
   [AUTH_MESSAGES.session_not_found]: "auth.sessionEnded",
 };
 
-/** A message from this file in the app language; any other text as it is. */
+/** Fixed English validation messages (zod schemas, validation.ts): kept in
+ * English at the source, translated where shown like the ones above. */
+export const VALIDATION_KEYS: Record<string, string> = {
+  "Enter your full name": "valid.fullName",
+  "Enter a valid email address": "valid.email",
+  "Password must be at least 8 characters": "valid.password8",
+  "Include at least one uppercase letter": "valid.uppercase",
+  "Include at least one number": "valid.number",
+  "Enter your password": "valid.password",
+  "Enter your current password": "valid.currentPassword",
+  "Passwords don't match": "valid.noMatch",
+  "That's not your current password.": "valid.wrongCurrent",
+  "Sign-in didn't go through. Please try again.": "valid.signInFailed",
+  "Sign-in didn't return a code. Please try again.": "valid.noCode",
+  "Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9": "valid.mobile",
+  "Use the format STATE/NUMBER/YEAR, e.g. MAH/1234/2015": "valid.enrolment",
+  "Use a CNR (16-character code) or NUMBER/YEAR, e.g. W.P.(C) 1234/2025 or DLST010012342024": "valid.caseNumber",
+  "Enter a valid 15-character GSTIN, e.g. 27AAAAA0000A1Z5": "valid.gstin",
+  "Enter a valid 10-character PAN, e.g. ABCDE1234F": "valid.pan",
+  "Enter a valid UPI ID, e.g. yourname@okaxis": "valid.upi",
+};
+
+/** A fixed message (above, or a form validation message) in the app
+ * language; any other text as it is. */
 export function localizeMessage(message: string): string {
-  const key = MESSAGE_KEYS[message];
+  const key = MESSAGE_KEYS[message] ?? VALIDATION_KEYS[message];
   return key ? t(key) : message;
 }

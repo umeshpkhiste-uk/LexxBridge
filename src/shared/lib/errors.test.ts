@@ -1,4 +1,5 @@
-import { authErrorMessage, friendlyErrorMessage, GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE, UserFacingError } from "./errors";
+import { authErrorMessage, friendlyErrorMessage, GENERIC_ERROR_MESSAGE, MESSAGE_KEYS, NETWORK_ERROR_MESSAGE, UserFacingError, VALIDATION_KEYS } from "./errors";
+import { t } from "@/shared/i18n/instance";
 
 describe("friendlyErrorMessage", () => {
   it.each([
@@ -48,5 +49,12 @@ describe("authErrorMessage", () => {
 
   it("never shows a server error", () => {
     expect(authErrorMessage({ message: "Database error querying schema", code: "unexpected_failure" })).toBe(GENERIC_ERROR_MESSAGE);
+  });
+});
+
+describe("fixed message translation keys", () => {
+  it("each key's English text is the message itself", () => {
+    const wrong = Object.entries({ ...MESSAGE_KEYS, ...VALIDATION_KEYS }).filter(([message, key]) => t(key) !== message);
+    expect(wrong).toEqual([]);
   });
 });

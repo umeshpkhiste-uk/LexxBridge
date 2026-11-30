@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { ensureKeyPair, KeyBackupRow, restoreKeyPairFromBackup } from "@/features/messaging/encryption";
 import { confirmAlert } from "@/shared/lib/alert";
 import { Button } from "@/shared/ui/Button";
@@ -22,6 +23,7 @@ type Props = {
  */
 export function MessageRestoreScreen({ userId, backup, onDone }: Props) {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [passphrase, setPassphrase] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -32,9 +34,9 @@ export function MessageRestoreScreen({ userId, backup, onDone }: Props) {
     try {
       const ok = await restoreKeyPairFromBackup(userId, passphrase, backup);
       if (ok) onDone();
-      else setError("That passphrase doesn't match. Try again.");
+      else setError(t("restore.noMatch"));
     } catch {
-      setError("Something went wrong. Try again.");
+      setError(t("restore.wrong"));
     } finally {
       setBusy(false);
     }
@@ -42,12 +44,12 @@ export function MessageRestoreScreen({ userId, backup, onDone }: Props) {
 
   const skip = () => {
     confirmAlert(
-      "Start fresh instead?",
-      "Without the right passphrase, messages sent before this device's last reinstall can't be recovered. You can try again later from Settings → Security → Message backup.",
+      t("restore.freshTitle"),
+      t("restore.freshBody"),
       [
-        { text: "Keep trying", style: "cancel" },
+        { text: t("restore.keepTrying"), style: "cancel" },
         {
-          text: "Start fresh",
+          text: t("restore.fresh"),
           style: "destructive",
           onPress: () => {
             ensureKeyPair().catch(() => {});
@@ -62,15 +64,15 @@ export function MessageRestoreScreen({ userId, backup, onDone }: Props) {
     <View style={[styles.flow, { backgroundColor: colors.background, padding: spacing.lg }]}>
       <View style={{ alignItems: "center", paddingVertical: spacing.lg }}>
         <Ionicons name="key-outline" size={40} color={colors.brand} />
-        <Text style={[typography.title, { color: colors.textPrimary, textAlign: "center", marginTop: spacing.sm }]}>Restore your messages</Text>
+        <Text style={[typography.title, { color: colors.textPrimary, textAlign: "center", marginTop: spacing.sm }]}>{t("restore.title")}</Text>
         <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginTop: spacing.xs }]}>
-          Enter the message backup passphrase for this account to bring back your past conversations on this device.
+          {t("restore.intro")}
         </Text>
       </View>
 
       <View style={{ flex: 1, justifyContent: "center" }}>
         <TextField
-          label="Backup passphrase"
+          label={t("restore.label")}
           value={passphrase}
           onChangeText={(value) => {
             setPassphrase(value);
@@ -84,8 +86,8 @@ export function MessageRestoreScreen({ userId, backup, onDone }: Props) {
       </View>
 
       <View style={{ gap: spacing.sm }}>
-        <Button label="Restore" onPress={submit} loading={busy} disabled={!passphrase} />
-        <Button label="Skip" variant="ghost" onPress={skip} disabled={busy} />
+        <Button label={t("restore.restore")} onPress={submit} loading={busy} disabled={!passphrase} />
+        <Button label={t("restore.skip")} variant="ghost" onPress={skip} disabled={busy} />
       </View>
     </View>
   );

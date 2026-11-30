@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { getMyNominee, removeMyNominee, saveMyNominee } from "@/features/legal/dpdpApi";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
@@ -14,6 +15,7 @@ import { useTheme } from "@/shared/ui/theme";
  * correction, erasure, grievance) if you die or become incapacitated. */
 export default function NomineeScreen() {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -48,28 +50,28 @@ export default function NomineeScreen() {
     setIsSaving(true);
     try {
       await saveMyNominee({ fullName, relationship, email, phone });
-      confirmAlert("Nominee saved", `${fullName.trim()} can now exercise your data rights if you're unable to.`, [
-        { text: "OK", onPress: () => router.back() },
+      confirmAlert(t("nominee.saved"), t("nominee.savedBody", { name: fullName.trim() }), [
+        { text: t("common.ok"), onPress: () => router.back() },
       ]);
     } catch (err) {
-      alertMessage("Couldn't save nominee", friendlyErrorMessage(err));
+      alertMessage(t("nominee.saveFailed"), friendlyErrorMessage(err));
     } finally {
       setIsSaving(false);
     }
   };
 
   const remove = () =>
-    confirmAlert("Remove nominee?", "No one will be able to exercise your data rights on your behalf.", [
-      { text: "Cancel", style: "cancel" },
+    confirmAlert(t("nominee.removeTitle"), t("nominee.removeBody"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Remove",
+        text: t("profileView.remove"),
         style: "destructive",
         onPress: async () => {
           try {
             await removeMyNominee();
             router.back();
           } catch (err) {
-            alertMessage("Couldn't remove nominee", friendlyErrorMessage(err));
+            alertMessage(t("nominee.removeFailed"), friendlyErrorMessage(err));
           }
         },
       },
@@ -88,28 +90,25 @@ export default function NomineeScreen() {
     <ScreenContainer scroll>
       <View style={{ backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.lg }}>
         <Text style={[typography.body, { color: colors.textPrimary }]}>
-          Under the Digital Personal Data Protection Act, 2023, you can nominate a person to exercise your data rights —
-          access, correction, erasure and grievances — if you die or become unable to do so yourself.
+          {t("nominee.intro")}
         </Text>
         <Text style={[typography.caption, { color: colors.textSecondary, marginTop: spacing.sm }]}>
-          Your nominee makes a request by writing to our Grievance Officer with proof (such as a death certificate or a
-          medical certificate). We verify it against the details saved here. Your nominee is not told about this and gets no
-          access to your account until then.
+          {t("nominee.howItWorks")}
         </Text>
       </View>
 
-      <TextField label="Nominee's full name" value={fullName} onChangeText={setFullName} autoCapitalize="words" maxLength={120} />
-      <TextField label="Relationship to you" placeholder="e.g. Spouse, Son, Partner at chambers" value={relationship} onChangeText={setRelationship} maxLength={60} />
-      <TextField label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" maxLength={254} />
-      <TextField label="Phone" value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={20} />
+      <TextField label={t("nominee.fullName")} value={fullName} onChangeText={setFullName} autoCapitalize="words" maxLength={120} />
+      <TextField label={t("nominee.relationship")} placeholder={t("nominee.relationshipPh")} value={relationship} onChangeText={setRelationship} maxLength={60} />
+      <TextField label={t("signIn.email")} value={email} onChangeText={setEmail} autoCapitalize="none" keyboardType="email-address" maxLength={254} />
+      <TextField label={t("clientForm.phone")} value={phone} onChangeText={setPhone} keyboardType="phone-pad" maxLength={20} />
       <Text style={[typography.caption, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-        Add at least an email or a phone number so we can verify your nominee.
+        {t("nominee.contactHint")}
       </Text>
 
-      <Button label={hasNominee ? "Update nominee" : "Save nominee"} onPress={save} loading={isSaving} pill />
+      <Button label={hasNominee ? t("nominee.update") : t("nominee.save")} onPress={save} loading={isSaving} pill />
       {hasNominee ? (
         <View style={{ marginTop: spacing.md }}>
-          <Button label="Remove nominee" variant="secondary" onPress={remove} pill />
+          <Button label={t("nominee.remove")} variant="secondary" onPress={remove} pill />
         </View>
       ) : null}
     </ScreenContainer>

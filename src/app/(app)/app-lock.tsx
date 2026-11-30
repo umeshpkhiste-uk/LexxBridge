@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { clearAppLock, getAppLockInfo, setAppLock, verifyAppLock } from "@/features/applock/appLock";
 import { PatternGrid } from "@/features/applock/PatternGrid";
 import { PinPad } from "@/features/applock/PinPad";
@@ -23,6 +24,7 @@ type Step =
 /** Settings → App lock: turn on, change or turn off a PIN / pattern lock. */
 export default function AppLockScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const [current, setCurrent] = useState<{ method: LockMethod; pinLength?: number } | null | undefined>(undefined);
@@ -56,7 +58,7 @@ export default function AppLockScreen() {
       await clearAppLock(userId);
       setCurrent(null);
       go({ kind: "menu" });
-      alertMessage("App lock turned off");
+      alertMessage(t("lock.turnedOff"));
       return;
     }
     go({ kind: "enter", method: then === "change-pin" ? "pin" : "pattern" });
@@ -70,9 +72,9 @@ export default function AppLockScreen() {
       if (result.ok) return afterVerify(step.then);
       setPin("");
       if (result.attemptsLeft <= 0) {
-        setMessage("Too many wrong attempts.");
+        setMessage(t("lock.tooMany"));
         setTimeout(() => router.back(), 1200);
-      } else setMessage(`That's not your current ${current?.method === "pattern" ? "pattern" : "PIN"}. ${result.attemptsLeft} tries left.`);
+      } else setMessage(t(current?.method === "pattern" ? "lock.wrongCurrentPattern" : "lock.wrongCurrentPin", { count: result.attemptsLeft }));
       return;
     }
     if (step.kind === "enter") {
@@ -85,14 +87,14 @@ export default function AppLockScreen() {
     if (step.kind === "confirm") {
       if (secret !== step.first) {
         setPin("");
-        return setMessage(`Didn't match. ${step.method === "pin" ? "Enter the PIN" : "Draw the pattern"} again.`);
+        return setMessage(t(step.method === "pin" ? "lock.noMatchPin" : "lock.noMatchPattern"));
       }
       await setAppLock(userId, step.method, secret);
       setCurrent({ method: step.method, pinLength: step.method === "pin" ? secret.length : undefined });
       go({ kind: "menu" });
       alertMessage(
-        step.method === "pin" ? "PIN set successfully" : "Pattern registered successfully",
-        `LexxBridge will ask for your ${step.method === "pin" ? "PIN" : "pattern"} when you open the app.`,
+        step.method === "pin" ? t("lock.pinSet") : t("lock.patternSaved"),
+        t(step.method === "pin" ? "lock.willAskPin" : "lock.willAskPattern"),
       );
     }
   };
@@ -115,31 +117,31 @@ export default function AppLockScreen() {
         <View style={{ alignItems: "center", paddingVertical: spacing.md }}>
           <Ionicons name={current ? "lock-closed" : "lock-open-outline"} size={40} color={colors.brand} />
           <Text style={[typography.subtitle, { color: colors.textPrimary, marginTop: spacing.sm }]}>
-            {current ? `App lock is on (${current.method === "pin" ? "PIN" : "Pattern"})` : "App lock is off"}
+            {current ? `App lock is on (${current.method === "pin" ? "PIN" : "Pattern"})` : t("lock.isOff")}
           </Text>
           <Text style={[typography.caption, { color: colors.textSecondary, textAlign: "center", marginTop: 4 }]}>
-            Ask for a PIN or pattern every time LexxBridge is opened. Stored securely on this phone only.
+            {t("lock.explain")}
           </Text>
         </View>
 
-        <SettingsGroup title={current ? "Change" : "Choose a lock"}>
+        <SettingsGroup title={current ? t("lock.change") : t("lock.choose")}>
           <SettingsRow
             icon="keypad-outline"
-            label={current?.method === "pin" ? "Change PIN" : "Use a PIN"}
+            label={current?.method === "pin" ? t("lock.changePin") : t("lock.usePin")}
             subtitle={`${PIN_LENGTH}-digit PIN`}
             onPress={() => choose("pin")}
           />
           <SettingsRow
             icon="apps-outline"
-            label={current?.method === "pattern" ? "Change pattern" : "Use a pattern"}
-            subtitle="Connect at least 4 dots"
+            label={current?.method === "pattern" ? t("lock.changePattern") : t("lock.usePattern")}
+            subtitle={t("lock.connect4")}
             onPress={() => choose("pattern")}
           />
         </SettingsGroup>
 
         {current ? (
           <SettingsGroup>
-            <SettingsRow icon="lock-open-outline" label="Turn off app lock" onPress={() => go({ kind: "verify", then: "off" })} destructive showChevron={false} />
+            <SettingsRow icon="lock-open-outline" label={t("lock.turnOff")} onPress={() => go({ kind: "verify", then: "off" })} destructive showChevron={false} />
           </SettingsGroup>
         ) : null}
       </ScrollView>
@@ -149,16 +151,16 @@ export default function AppLockScreen() {
   const method = step.kind === "verify" ? (current?.method ?? "pin") : step.method;
   const title =
     step.kind === "verify"
-      ? `Enter your current ${method === "pin" ? "PIN" : "pattern"}`
+      ? t(method === "pin" ? "lock.enterCurrentPin" : "lock.enterCurrentPattern")
       : step.kind === "enter"
         ? method === "pin"
-          ? `Choose a ${PIN_LENGTH}-digit PIN`
-          : "Draw a pattern"
+          ? t("lock.choosePin", { length: PIN_LENGTH })
+          : t("lock.drawPattern")
         : method === "pin"
-          ? "Enter the same PIN again"
-          : "Draw the pattern again";
+          ? t("lock.pinAgain")
+          : t("lock.patternAgain");
   const hint =
-    step.kind === "enter" ? (method === "pin" ? `Enter a ${PIN_LENGTH}-digit PIN. Avoid 123456 or 111111.` : "Connect at least 4 dots.") : " ";
+    step.kind === "enter" ? (method === "pin" ? t("lock.pinHint", { length: PIN_LENGTH }) : t("lock.connect4Full")) : " ";
 
   return (
     <View style={[styles.flow, { backgroundColor: colors.background, padding: spacing.lg }]}>
@@ -189,7 +191,7 @@ export default function AppLockScreen() {
       </View>
 
       <View style={{ gap: spacing.sm }}>
-        <Button label="Cancel" variant="ghost" onPress={() => go({ kind: "menu" })} />
+        <Button label={t("common.cancel")} variant="ghost" onPress={() => go({ kind: "menu" })} />
       </View>
     </View>
   );

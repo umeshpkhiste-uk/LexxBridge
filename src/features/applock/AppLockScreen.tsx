@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   authenticateBiometric,
@@ -37,6 +38,7 @@ type Props = {
  */
 export function AppLockScreen({ userId, mode = "unlock", onUnlock, onSignedOut }: Props) {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [lock, setLock] = useState<{ method: LockMethod; pinLength?: number } | null | undefined>(undefined);
   const [biometric, setBiometric] = useState<{ enabled: boolean; label: string }>({ enabled: false, label: "Face ID" });
   const [pin, setPin] = useState("");
@@ -46,7 +48,7 @@ export function AppLockScreen({ userId, mode = "unlock", onUnlock, onSignedOut }
   const [attempt, setAttempt] = useState(0);
   const prompted = useRef(false);
 
-  // "Forgot? Log in with password".
+  // t("lock.forgot").
   const switchToPassword = async () => {
     if (mode === "unlock") await signOutKeepingBiometric();
     onSignedOut();
@@ -60,7 +62,7 @@ export function AppLockScreen({ userId, mode = "unlock", onUnlock, onSignedOut }
   };
 
   const tryBiometric = async (label: string) => {
-    if (await authenticateBiometric(`Unlock LexxBridge with ${label}`)) {
+    if (await authenticateBiometric(t("lock.unlockWith", { method: label }))) {
       await resetAppLockFailures(userId);
       onUnlock();
     }
@@ -107,22 +109,22 @@ export function AppLockScreen({ userId, mode = "unlock", onUnlock, onSignedOut }
     if (result.ok) return onUnlock();
     if (result.attemptsLeft <= 0) {
       const what = lock?.method === "pattern" ? "pattern" : "PIN";
-      setMessage(`App locked after ${MAX_ATTEMPTS} wrong attempts.`);
+      setMessage(t("lock.lockedAfter", { count: MAX_ATTEMPTS }));
       // Security notice on the phone (where notifications are available).
       presentNow(
-        "LexxBridge locked",
-        `Someone entered the wrong ${what} ${MAX_ATTEMPTS} times. Log in with your password to continue.`,
+        t("lock.notifTitle"),
+        t(what === "pattern" ? "lock.notifBodyPattern" : "lock.notifBodyPin", { count: MAX_ATTEMPTS }),
         { kind: "security" },
       ).catch(() => {});
       Alert.alert(
-        "App locked",
-        `The wrong ${what} was entered ${MAX_ATTEMPTS} times, so LexxBridge has been locked for your security. Please log in with your email and password.`,
-        [{ text: "Log in with password", onPress: lockOut }],
+        t("lock.locked"),
+        t(what === "pattern" ? "lock.lockedBodyPattern" : "lock.lockedBodyPin", { count: MAX_ATTEMPTS }),
+        [{ text: t("lock.loginPassword"), onPress: lockOut }],
         { cancelable: false },
       );
       return;
     }
-    setMessage(`Wrong ${lock?.method === "pattern" ? "pattern" : "PIN"}. ${result.attemptsLeft} ${result.attemptsLeft === 1 ? "try" : "tries"} left.`);
+    setMessage(t(lock?.method === "pattern" ? "lock.wrongPattern" : "lock.wrongPin", { count: result.attemptsLeft }));
   };
 
   const onPinChange = (value: string) => {
@@ -140,7 +142,7 @@ export function AppLockScreen({ userId, mode = "unlock", onUnlock, onSignedOut }
   }
 
   const hint =
-    lock?.method === "pin" ? "Enter your 6-digit PIN" : lock?.method === "pattern" ? "Draw your pattern" : `Use ${biometric.label} to continue`;
+    lock?.method === "pin" ? t("lock.enterPin") : lock?.method === "pattern" ? t("lock.drawYours") : t("lock.useToContinue", { method: biometric.label });
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
@@ -151,7 +153,7 @@ export function AppLockScreen({ userId, mode = "unlock", onUnlock, onSignedOut }
             <Ionicons name="lock-closed" size={13} color="#FFFFFF" />
           </View>
         </View>
-        <Text style={[typography.title, { color: colors.textPrimary, marginTop: spacing.md }]}>LexxBridge is locked</Text>
+        <Text style={[typography.title, { color: colors.textPrimary, marginTop: spacing.md }]}>{t("lock.isLocked")}</Text>
         <Text style={[typography.body, { color: message ? colors.danger : colors.textSecondary, marginTop: spacing.xs, textAlign: "center" }]}>
           {message ?? hint}
         </Text>
@@ -169,7 +171,7 @@ export function AppLockScreen({ userId, mode = "unlock", onUnlock, onSignedOut }
             }}
           />
         ) : null}
-        {!lock ? <Button label={`Unlock with ${biometric.label}`} onPress={() => tryBiometric(biometric.label)} pill /> : null}
+        {!lock ? <Button label={t("lock.unlockMethod", { method: biometric.label })} onPress={() => tryBiometric(biometric.label)} pill /> : null}
       </View>
 
       <View style={{ alignItems: "center", gap: spacing.md, marginBottom: spacing.lg }}>
@@ -181,7 +183,7 @@ export function AppLockScreen({ userId, mode = "unlock", onUnlock, onSignedOut }
         ) : null}
         <Pressable onPress={switchToPassword} accessibilityRole="button">
           <Text style={[typography.body, { color: colors.textSecondary }]}>
-            {lock ? "Forgot? Log in with password" : "Use password instead"}
+            {lock ? t("lock.forgot") : t("lock.usePassword")}
           </Text>
         </Pressable>
       </View>

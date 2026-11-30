@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { backupKeyPair, deleteKeyBackup, fetchKeyBackup } from "@/features/messaging/encryption";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
@@ -21,6 +22,7 @@ const MIN_LENGTH = 8;
  * unrelated key. */
 export default function MessageBackupScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
   const [hasBackup, setHasBackup] = useState<boolean | undefined>(undefined);
@@ -53,16 +55,16 @@ export default function MessageBackupScreen() {
 
   const submit = async () => {
     if (!userId) return;
-    if (passphrase.length < MIN_LENGTH) return setError(`Use at least ${MIN_LENGTH} characters.`);
-    if (passphrase !== confirmPassphrase) return setError("Those don't match.");
+    if (passphrase.length < MIN_LENGTH) return setError(t("backup.minLength", { count: MIN_LENGTH }));
+    if (passphrase !== confirmPassphrase) return setError(t("backup.noMatch"));
     setBusy(true);
     try {
       await backupKeyPair(userId, passphrase);
       setHasBackup(true);
       go({ kind: "menu" });
-      alertMessage("Backup saved", "Enter this passphrase on any new device or after reinstalling to recover your past messages.");
+      alertMessage(t("backup.saved"), t("backup.savedBody"));
     } catch {
-      setError("Couldn't save the backup. Check your connection and try again.");
+      setError(t("backup.saveFailed"));
     } finally {
       setBusy(false);
     }
@@ -71,19 +73,19 @@ export default function MessageBackupScreen() {
   const turnOff = () => {
     if (!userId) return;
     confirmAlert(
-      "Turn off message backup?",
-      "If you reinstall the app or sign in on a new device after this, past messages on this device can't be recovered.",
+      t("backup.offTitle"),
+      t("backup.offBody"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Turn off",
+          text: t("backup.turnOff"),
           style: "destructive",
           onPress: async () => {
             try {
               await deleteKeyBackup(userId);
               setHasBackup(false);
             } catch (err) {
-              alertMessage("Couldn't turn off backup", friendlyErrorMessage(err));
+              alertMessage(t("backup.offFailed"), friendlyErrorMessage(err));
             }
           },
         },
@@ -105,26 +107,24 @@ export default function MessageBackupScreen() {
         <View style={{ alignItems: "center", paddingVertical: spacing.md }}>
           <Ionicons name={hasBackup ? "shield-checkmark" : "shield-outline"} size={40} color={colors.brand} />
           <Text style={[typography.subtitle, { color: colors.textPrimary, marginTop: spacing.sm }]}>
-            {hasBackup ? "Message backup is on" : "Message backup is off"}
+            {hasBackup ? t("backup.isOn") : t("backup.isOff")}
           </Text>
           <Text style={[typography.caption, { color: colors.textSecondary, textAlign: "center", marginTop: 4 }]}>
-            Messages are end-to-end encrypted with a key generated on this device. Without a backup, reinstalling the app or signing in on a new
-            device permanently loses access to past messages. A backup lets you recover them with a passphrase only you know — it’s never
-            sent anywhere.
+            {t("backup.explain")}
           </Text>
         </View>
 
         <SettingsGroup>
           <SettingsRow
             icon="key-outline"
-            label={hasBackup ? "Change passphrase" : "Set up a passphrase"}
+            label={hasBackup ? t("backup.changePassphrase") : t("backup.setUp")}
             onPress={() => go({ kind: "set" })}
           />
         </SettingsGroup>
 
         {hasBackup ? (
           <SettingsGroup>
-            <SettingsRow icon="shield-outline" label="Turn off message backup" onPress={turnOff} destructive showChevron={false} />
+            <SettingsRow icon="shield-outline" label={t("backup.turnOffBackup")} onPress={turnOff} destructive showChevron={false} />
           </SettingsGroup>
         ) : null}
       </ScrollView>
@@ -134,15 +134,15 @@ export default function MessageBackupScreen() {
   return (
     <View style={[styles.flow, { backgroundColor: colors.background, padding: spacing.lg }]}>
       <View style={{ alignItems: "center" }}>
-        <Text style={[typography.title, { color: colors.textPrimary, textAlign: "center" }]}>Choose a backup passphrase</Text>
+        <Text style={[typography.title, { color: colors.textPrimary, textAlign: "center" }]}>{t("backup.choose")}</Text>
         <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginTop: spacing.xs }]}>
-          Remember this — there’s no way to reset it if forgotten.
+          {t("backup.remember")}
         </Text>
       </View>
 
       <View style={{ flex: 1, justifyContent: "center" }}>
         <TextField
-          label="Passphrase"
+          label={t("backup.passphrase")}
           value={passphrase}
           onChangeText={(value) => {
             setPassphrase(value);
@@ -153,7 +153,7 @@ export default function MessageBackupScreen() {
           autoCorrect={false}
         />
         <TextField
-          label="Confirm passphrase"
+          label={t("backup.confirm")}
           value={confirmPassphrase}
           onChangeText={(value) => {
             setConfirmPassphrase(value);
@@ -167,8 +167,8 @@ export default function MessageBackupScreen() {
       </View>
 
       <View style={{ gap: spacing.sm }}>
-        <Button label="Save backup" onPress={submit} loading={busy} disabled={!passphrase || !confirmPassphrase} />
-        <Button label="Cancel" variant="ghost" onPress={() => go({ kind: "menu" })} disabled={busy} />
+        <Button label={t("backup.save")} onPress={submit} loading={busy} disabled={!passphrase || !confirmPassphrase} />
+        <Button label={t("common.cancel")} variant="ghost" onPress={() => go({ kind: "menu" })} disabled={busy} />
       </View>
     </View>
   );

@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { getMyProfile } from "@/features/profile/api";
 import { getMyVerification, submitVerificationRequest, VerificationStatus } from "@/features/verification/api";
 import { alertMessage } from "@/shared/lib/alert";
@@ -16,15 +17,16 @@ import { LoadState } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
 
 const STATUS_COPY: Record<VerificationStatus, { label: string; tone: "neutral" | "warning" | "success" | "danger" }> = {
-  unverified: { label: "Not verified", tone: "neutral" },
-  pending: { label: "Under review", tone: "warning" },
-  verified: { label: "Verified", tone: "success" },
-  rejected: { label: "Rejected", tone: "danger" },
-  expired: { label: "Expired", tone: "neutral" },
+  unverified: { label: "profile.notVerified", tone: "neutral" },
+  pending: { label: "verify.underReview", tone: "warning" },
+  verified: { label: "verify.verified", tone: "success" },
+  rejected: { label: "verify.rejected", tone: "danger" },
+  expired: { label: "verify.expired", tone: "neutral" },
 };
 
 export default function VerificationScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [status, setStatus] = useState<VerificationStatus | null>(null);
   const [notes, setNotes] = useState<string | null>(null);
   const [barNumber, setBarNumber] = useState("");
@@ -66,10 +68,10 @@ export default function VerificationScreen() {
         barNumber: barNumber.trim(),
         barState: barState.trim(),
       });
-      alertMessage("Submitted", "We've received your verification request. We'll review it and let you know.");
+      alertMessage(t("verify.submitted"), t("verify.submittedBody"));
       router.back();
     } catch (err) {
-      alertMessage("Couldn't submit", friendlyErrorMessage(err));
+      alertMessage(t("verify.submitFailed"), friendlyErrorMessage(err));
     } finally {
       setSubmitting(false);
     }
@@ -88,7 +90,7 @@ export default function VerificationScreen() {
     <ScreenContainer scroll>
       {status ? (
         <View style={{ marginBottom: spacing.lg }}>
-          <Badge label={STATUS_COPY[status].label} tone={STATUS_COPY[status].tone} />
+          <Badge label={t(STATUS_COPY[status].label)} tone={STATUS_COPY[status].tone} />
         </View>
       ) : null}
 
@@ -99,23 +101,22 @@ export default function VerificationScreen() {
       ) : (
         <>
           <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-            Verified advocates get a badge on their profile. Submit your Bar Council enrollment number and a photo of
-            your enrollment certificate or ID for review.
+            {t("verify.intro")}
           </Text>
 
           {status === "rejected" && notes ? (
             <View style={{ marginBottom: spacing.lg, padding: spacing.md, borderRadius: 12, backgroundColor: colors.surfaceAlt }}>
               <Text style={[typography.label, { color: colors.textSecondary, marginBottom: spacing.xs }]}>
-                Why your last request was rejected
+                {t("verify.whyRejected")}
               </Text>
               <Text style={[typography.body, { color: colors.textPrimary }]}>{notes}</Text>
             </View>
           ) : null}
 
-          <TextField label="Bar registration / enrollment number" value={barNumber} onChangeText={setBarNumber} placeholder="e.g. MAH/1234/2020" />
+          <TextField label={t("verify.enrolment")} value={barNumber} onChangeText={setBarNumber} placeholder="e.g. MAH/1234/2020" />
           <SelectField
-            label="Bar Council state"
-            placeholder="Select state / union territory"
+            label={t("verify.state")}
+            placeholder={t("verify.selectState")}
             value={barState || null}
             options={STATE_NAMES.map((n) => ({ value: n, label: n }))}
             onChange={setBarState}
@@ -124,11 +125,11 @@ export default function VerificationScreen() {
           <ReceiptPicker
             value={document}
             onChange={setDocument}
-            label="Bar Council ID / enrollment certificate photo"
+            label={t("verify.photo")}
             allowedMimeTypes={["image/png", "image/jpeg"]}
           />
 
-          <Button label="Submit for review" onPress={handleSubmit} loading={submitting} disabled={!canSubmit} />
+          <Button label={t("verify.submit")} onPress={handleSubmit} loading={submitting} disabled={!canSubmit} />
         </>
       )}
     </ScreenContainer>

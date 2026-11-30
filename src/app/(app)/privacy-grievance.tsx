@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { SUPPORT_EMAIL } from "@/features/legal/legalContent";
 import {
   fileGrievance,
@@ -18,13 +19,14 @@ import { TextField } from "@/shared/ui/TextField";
 import { ErrorView } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
 
-const STATUS_LABEL: Record<Grievance["status"], string> = { open: "Received", in_progress: "In progress", resolved: "Resolved" };
+const STATUS_LABEL: Record<Grievance["status"], string> = { open: "griev.received", in_progress: "griev.inProgress", resolved: "griev.resolved" };
 
 /** DPDP Act §13: a readily available way to raise a grievance about how
  * LexxBridge handles your personal data, with a reference number and a
  * stated response time. */
 export default function PrivacyGrievanceScreen() {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [category, setCategory] = useState<GrievanceCategory | null>(null);
   const [description, setDescription] = useState("");
   const [isSending, setIsSending] = useState(false);
@@ -49,11 +51,11 @@ export default function PrivacyGrievanceScreen() {
       setCategory(null);
       setDescription("");
       alertMessage(
-        "Grievance received",
-        `Your reference number is ${filed.reference}. We'll respond within ${GRIEVANCE_RESPONSE_DAYS} days.`,
+        t("griev.receivedTitle"),
+        t("griev.receivedBody", { reference: filed.reference, days: GRIEVANCE_RESPONSE_DAYS }),
       );
     } catch (err) {
-      alertMessage("Couldn't submit", friendlyErrorMessage(err));
+      alertMessage(t("verify.submitFailed"), friendlyErrorMessage(err));
     } finally {
       setIsSending(false);
     }
@@ -64,11 +66,10 @@ export default function PrivacyGrievanceScreen() {
   return (
     <ScreenContainer scroll>
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.md }]}>
-        Raise a concern about how LexxBridge collects, uses, shares or deletes your personal data. Our Grievance Officer will
-        respond within {GRIEVANCE_RESPONSE_DAYS} days. You can also write to {SUPPORT_EMAIL}.
+        {t("griev.intro", { days: GRIEVANCE_RESPONSE_DAYS, email: SUPPORT_EMAIL })}
       </Text>
 
-      <Text style={[typography.label, { color: colors.textPrimary, marginBottom: spacing.sm }]}>What is it about?</Text>
+      <Text style={[typography.label, { color: colors.textPrimary, marginBottom: spacing.sm }]}>{t("griev.about")}</Text>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: spacing.sm, marginBottom: spacing.md }}>
         {GRIEVANCE_CATEGORIES.map((c) => {
           const selected = category === c.key;
@@ -87,24 +88,24 @@ export default function PrivacyGrievanceScreen() {
                 backgroundColor: selected ? colors.brand : colors.surface,
               }}
             >
-              <Text style={[typography.caption, { color: selected ? colors.textInverse : colors.textPrimary, fontWeight: "600" }]}>{c.label}</Text>
+              <Text style={[typography.caption, { color: selected ? colors.textInverse : colors.textPrimary, fontWeight: "600" }]}>{t(`griev.cat_${c.key}`)}</Text>
             </Pressable>
           );
         })}
       </View>
 
       <TextField
-        label="Describe the issue"
+        label={t("griev.describe")}
         value={description}
         onChangeText={setDescription}
-        placeholder="What happened, and what would you like us to do?"
+        placeholder={t("griev.describePh")}
         multiline
         numberOfLines={6}
         maxLength={4000}
         style={{ minHeight: 140, textAlignVertical: "top" }}
       />
 
-      <Button label="Submit grievance" onPress={submit} loading={isSending} disabled={!category || description.trim().length < 10} pill />
+      <Button label={t("griev.submit")} onPress={submit} loading={isSending} disabled={!category || description.trim().length < 10} pill />
 
       <Text style={[typography.caption, { color: colors.textSecondary, marginTop: spacing.md }]}>
         If you&apos;re not satisfied with our response, you may complain to the Data Protection Board of India.
@@ -115,13 +116,13 @@ export default function PrivacyGrievanceScreen() {
       ) : null}
       {history.length ? (
         <View style={{ marginTop: spacing.xl, gap: spacing.sm }}>
-          <Text style={[typography.subtitle, { color: colors.textPrimary }]}>Your grievances</Text>
+          <Text style={[typography.subtitle, { color: colors.textPrimary }]}>{t("griev.yours")}</Text>
           {history.map((g) => (
             <View key={g.id} style={{ backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, gap: 4 }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
                 <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{g.reference}</Text>
                 <Text style={[typography.caption, { color: g.status === "resolved" ? colors.brand : colors.accent, fontWeight: "600" }]}>
-                  {STATUS_LABEL[g.status]}
+                  {t(STATUS_LABEL[g.status])}
                 </Text>
               </View>
               <Text style={[typography.caption, { color: colors.textSecondary }]}>

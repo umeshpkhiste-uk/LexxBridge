@@ -2,6 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, TextInput, View, type ViewInstance } from "react-native";
+import { useTranslation } from "react-i18next";
+import { t as tr } from "@/shared/i18n/instance";
 import {
   addComment,
   deleteComment,
@@ -67,11 +69,12 @@ function formatFileSize(bytes: number | null): string {
 /** Files-attached card: "N files" header + a tappable row per file. */
 function AttachmentsCard({ files }: { files: PostAttachment[] }) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   if (!files.length) return null;
   return (
     <View style={[styles.filesCard, { backgroundColor: colors.surfaceAlt, borderRadius: radius.md, padding: spacing.sm, marginTop: spacing.sm, gap: spacing.xs }]}>
       <Text style={[typography.caption, { color: colors.textSecondary }]}>
-        {files.length} file{files.length === 1 ? "" : "s"}
+        {t("post.filesCount", { count: files.length })}
       </Text>
       {files.map((f) => {
         const { icon, color } = fileKind(f.file_name, f.mime_type);
@@ -101,10 +104,10 @@ function AttachmentsCard({ files }: { files: PostAttachment[] }) {
 }
 
 const REACTIONS: { kind: ReactionKind; emoji: string; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { kind: "endorse", emoji: "\u{1F44D}", label: "Endorse", icon: "thumbs-up-outline" },
-  { kind: "heart", emoji: "❤️", label: "Love", icon: "heart-outline" },
-  { kind: "eyes", emoji: "\u{1F440}", label: "Noted", icon: "eye-outline" },
-  { kind: "pray", emoji: "\u{1F64F}", label: "Thanks", icon: "hand-right-outline" },
+  { kind: "endorse", emoji: "\u{1F44D}", label: "post.endorse", icon: "thumbs-up-outline" },
+  { kind: "heart", emoji: "❤️", label: "post.love", icon: "heart-outline" },
+  { kind: "eyes", emoji: "\u{1F440}", label: "post.noted", icon: "eye-outline" },
+  { kind: "pray", emoji: "\u{1F64F}", label: "post.thanks", icon: "hand-right-outline" },
 ];
 
 /** Reaction pill row: only ever shows emojis someone has actually used —
@@ -175,9 +178,10 @@ function PostStatsRow({
   onCommentPress: () => void;
 }) {
   const { colors, typography } = useTheme();
+  const { t } = useTranslation();
   const stats: { key: string; icon: keyof typeof Ionicons.glyphMap; count: number; active?: boolean; onPress: () => void; a11y: string }[] = [
-    { key: "like", icon: myReactionActive ? "thumbs-up" : "thumbs-up-outline", count: reactionsTotal, active: myReactionActive, onPress: onLikePress, a11y: "React" },
-    { key: "comment", icon: "chatbubble-outline", count: commentsCount, onPress: onCommentPress, a11y: "Comments" },
+    { key: "like", icon: myReactionActive ? "thumbs-up" : "thumbs-up-outline", count: reactionsTotal, active: myReactionActive, onPress: onLikePress, a11y: t("post.react") },
+    { key: "comment", icon: "chatbubble-outline", count: commentsCount, onPress: onCommentPress, a11y: t("post.comments") },
   ];
   return (
     <View style={styles.statsRow}>
@@ -201,13 +205,13 @@ function PostStatsRow({
 
 export function timeAgo(iso: string): string {
   const seconds = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
-  if (seconds < 60) return "just now";
+  if (seconds < 60) return tr("post.justNow");
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 60) return tr("post.minutesAgo", { count: minutes });
   const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`;
+  if (hours < 24) return tr("post.hoursAgo", { count: hours });
   const days = Math.floor(hours / 24);
-  return `${days} day${days > 1 ? "s" : ""} ago`;
+  return tr("post.daysAgo", { count: days });
 }
 
 function initials(name: string) {
@@ -284,8 +288,9 @@ export function PostCard({
   onDeleted: () => void;
 }) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const author = post.author;
-  const name = author?.full_name ?? "Advocate";
+  const name = author?.full_name ?? t("post.advocate");
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [menuAnchor, setMenuAnchor] = useState<MenuAnchor | null>(null);
   const menuButtonRef = useRef<ViewInstance>(null);
@@ -318,7 +323,7 @@ export function PostCard({
       onEdited(await updatePost(post.id, text));
       setIsEditing(false);
     } catch (err) {
-      alertMessage("Couldn't update post", friendlyErrorMessage(err));
+      alertMessage(t("post.updateFailed"), friendlyErrorMessage(err));
     } finally {
       isSavingRef.current = false;
       setIsSaving(false);
@@ -326,17 +331,17 @@ export function PostCard({
   };
 
   const confirmDelete = () =>
-    confirmAlert("Delete this post?", "It will be removed from the feed for everyone, along with its comments and reactions. This can't be undone.", [
-      { text: "Cancel", style: "cancel" },
+    confirmAlert(t("post.deleteTitle"), t("post.deleteBody"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("common.delete"),
         style: "destructive",
         onPress: async () => {
           try {
             await deletePost(post);
             onDeleted();
           } catch (err) {
-            alertMessage("Couldn't delete post", friendlyErrorMessage(err));
+            alertMessage(t("post.deleteFailed"), friendlyErrorMessage(err));
           }
         },
       },
@@ -344,13 +349,13 @@ export function PostCard({
 
   const menuActions: SheetAction[] = isOwn
     ? [
-        { label: "Edit post", icon: "create-outline", onPress: startEditing },
-        { label: "Delete post", icon: "trash-outline", onPress: confirmDelete },
+        { label: t("post.edit"), icon: "create-outline", onPress: startEditing },
+        { label: t("post.delete"), icon: "trash-outline", onPress: confirmDelete },
       ]
     : [
-        { label: "View profile", icon: "person-outline", onPress: () => router.push(`/(app)/network/${post.author_id}`) },
+        { label: t("post.viewProfile"), icon: "person-outline", onPress: () => router.push(`/(app)/network/${post.author_id}`) },
         {
-          label: "Report post",
+          label: t("post.report"),
           icon: "flag-outline",
           onPress: () => router.push(`/(app)/reports/new?targetType=post&targetId=${post.id}&label=post`),
         },
@@ -384,7 +389,7 @@ export function PostCard({
             </Text>
           </View>
         </Pressable>
-        <Pressable onLongPress={holdLabel("Post options")} ref={menuButtonRef} onPress={() => measureAnchor(menuButtonRef, setMenuAnchor)} hitSlop={10} accessibilityLabel="Post options">
+        <Pressable onLongPress={holdLabel(t("post.options"))} ref={menuButtonRef} onPress={() => measureAnchor(menuButtonRef, setMenuAnchor)} hitSlop={10} accessibilityLabel={t("post.options")}>
           <Ionicons name="ellipsis-horizontal" size={20} color={colors.textSecondary} />
         </Pressable>
       </View>
@@ -400,15 +405,15 @@ export function PostCard({
             style={[typography.body, { flex: 1, color: colors.textPrimary, lineHeight: 22, paddingVertical: 8 }]}
           />
           <View style={styles.editButtons}>
-            <Pressable onLongPress={holdLabel("Cancel editing")} onPress={() => setIsEditing(false)} hitSlop={8} accessibilityLabel="Cancel editing">
+            <Pressable onLongPress={holdLabel(t("post.cancelEditing"))} onPress={() => setIsEditing(false)} hitSlop={8} accessibilityLabel={t("post.cancelEditing")}>
               <Ionicons name="close-circle-outline" size={26} color={colors.textSecondary} />
             </Pressable>
             <Pressable
-              onLongPress={holdLabel("Post changes")}
+              onLongPress={holdLabel(t("post.postChanges"))}
               onPress={saveEdit}
               disabled={!draft.trim() || isSaving}
               hitSlop={8}
-              accessibilityLabel="Post changes"
+              accessibilityLabel={t("post.postChanges")}
               style={[styles.postIcon, { backgroundColor: draft.trim() ? colors.brand : colors.border }]}
             >
               {isSaving ? <ActivityIndicator color={colors.textInverse} size="small" /> : <Ionicons name="send" size={16} color={colors.textInverse} />}
@@ -423,7 +428,7 @@ export function PostCard({
       {!isEditing && isEdited(post) ? (
         <View style={[styles.editedTag, { marginTop: 4 }]}>
           <Ionicons name="pencil" size={12} color={colors.textSecondary} />
-          <Text style={[typography.caption, { color: colors.textSecondary, fontStyle: "italic" }]}>Edited</Text>
+          <Text style={[typography.caption, { color: colors.textSecondary, fontStyle: "italic" }]}>{t("post.edited")}</Text>
         </View>
       ) : null}
       {post.image_path ? (
@@ -467,8 +472,8 @@ function repliesSummary(names: string[]): string {
   const unique = [...new Set(names)];
   const shown = unique.slice(0, 2);
   const rest = unique.length - shown.length;
-  const who = rest > 0 ? `${shown.join(", ")}, and others` : shown.length === 2 ? shown.join(" and ") : shown[0];
-  return `${names.length} ${names.length === 1 ? "reply" : "replies"} from ${who}`;
+  const who = rest > 0 ? tr("post.andOthers", { names: shown.join(", ") }) : shown.length === 2 ? tr("post.twoNames", { a: shown[0], b: shown[1] }) : shown[0];
+  return tr("post.repliesFrom", { count: names.length, who });
 }
 
 /** Comment thread + reply box, expanded in place under a post. Starts
@@ -476,6 +481,7 @@ function repliesSummary(names: string[]): string {
  * replies, streams in new ones live, and shows who's currently typing. */
 function InlineComments({ postId, onAdded, onRemoved }: { postId: string; onAdded: () => void; onRemoved: () => void }) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [comments, setComments] = useState<PostComment[] | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [draft, setDraft] = useState("");
@@ -566,7 +572,7 @@ function InlineComments({ postId, onAdded, onRemoved }: { postId: string; onAdde
       await refresh();
       onAdded();
     } catch (err) {
-      alertMessage("Couldn't post comment", friendlyErrorMessage(err));
+      alertMessage(t("post.commentFailed"), friendlyErrorMessage(err));
     } finally {
       isSendingRef.current = false;
       setIsSending(false);
@@ -586,17 +592,17 @@ function InlineComments({ postId, onAdded, onRemoved }: { postId: string; onAdde
           }}
         />
       ) : comments.length === 0 ? (
-        <Text style={[typography.caption, { color: colors.textSecondary }]}>No replies yet. Start the discussion.</Text>
+        <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("post.noReplies")}</Text>
       ) : !expanded ? (
         <Pressable onPress={() => setExpanded(true)} style={styles.threadSummary}>
           <View style={styles.avatarStack}>
             {comments.slice(-4).map((c, i) => (
               <View key={c.id} style={[styles.avatarStackItem, { borderColor: colors.surface, zIndex: i }]}>
-                <Avatar name={c.author?.full_name ?? "Advocate"} photoUrl={c.author?.profile_photo_url} size={24} />
+                <Avatar name={c.author?.full_name ?? t("post.advocate")} photoUrl={c.author?.profile_photo_url} size={24} />
               </View>
             ))}
           </View>
-          <Text style={[typography.label, { color: colors.brand }]}>{repliesSummary(comments.map((c) => c.author?.full_name ?? "Advocate"))}</Text>
+          <Text style={[typography.label, { color: colors.brand }]}>{repliesSummary(comments.map((c) => c.author?.full_name ?? t("post.advocate")))}</Text>
         </Pressable>
       ) : (
         comments.map((c) => (
@@ -632,13 +638,13 @@ function InlineComments({ postId, onAdded, onRemoved }: { postId: string; onAdde
         <TextInput
           value={draft}
           onChangeText={onDraftChange}
-          placeholder="Write a comment…"
+          placeholder={t("post.writeComment")}
           placeholderTextColor={colors.textSecondary}
           style={[typography.body, { flex: 1, color: colors.textPrimary, paddingVertical: 8 }]}
           multiline
           onSubmitEditing={send}
         />
-        <Pressable onLongPress={holdLabel("Post comment")} onPress={send} disabled={!draft.trim() || isSending} hitSlop={8} accessibilityLabel="Post comment">
+        <Pressable onLongPress={holdLabel(t("post.postComment"))} onPress={send} disabled={!draft.trim() || isSending} hitSlop={8} accessibilityLabel={t("post.postComment")}>
           {isSending ? (
             <ActivityIndicator color={colors.brand} />
           ) : (
@@ -667,7 +673,8 @@ function CommentRow({
   onDeleted: () => void;
 }) {
   const { colors, spacing, radius, typography } = useTheme();
-  const commenter = comment.author?.full_name ?? "Advocate";
+  const { t } = useTranslation();
+  const commenter = comment.author?.full_name ?? t("post.advocate");
   const [menuAnchor, setMenuAnchor] = useState<MenuAnchor | null>(null);
   const menuButtonRef = useRef<ViewInstance>(null);
   const [isEditing, setIsEditing] = useState(false);
@@ -697,7 +704,7 @@ function CommentRow({
       onEdited(await updateComment(comment.id, text));
       setIsEditing(false);
     } catch (err) {
-      alertMessage("Couldn't update comment", friendlyErrorMessage(err));
+      alertMessage(t("post.updateCommentFailed"), friendlyErrorMessage(err));
     } finally {
       isSavingRef.current = false;
       setIsSaving(false);
@@ -705,17 +712,17 @@ function CommentRow({
   };
 
   const confirmDelete = () =>
-    confirmAlert("Delete this comment?", "This can't be undone.", [
-      { text: "Cancel", style: "cancel" },
+    confirmAlert(t("post.deleteCommentTitle"), t("post.cantUndo"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("common.delete"),
         style: "destructive",
         onPress: async () => {
           try {
             await deleteComment(comment.id);
             onDeleted();
           } catch (err) {
-            alertMessage("Couldn't delete comment", friendlyErrorMessage(err));
+            alertMessage(t("post.deleteCommentFailed"), friendlyErrorMessage(err));
           }
         },
       },
@@ -723,12 +730,12 @@ function CommentRow({
 
   const menuActions: SheetAction[] = isOwn
     ? [
-        { label: "Edit comment", icon: "create-outline", onPress: () => { setDraft(comment.content); setIsEditing(true); } },
-        { label: "Delete comment", icon: "trash-outline", onPress: confirmDelete },
+        { label: t("post.editComment"), icon: "create-outline", onPress: () => { setDraft(comment.content); setIsEditing(true); } },
+        { label: t("post.deleteComment"), icon: "trash-outline", onPress: confirmDelete },
       ]
     : [
         {
-          label: "Report comment",
+          label: t("post.reportComment"),
           icon: "flag-outline",
           onPress: () => router.push(`/(app)/reports/new?targetType=comment&targetId=${comment.id}&label=comment`),
         },
@@ -743,7 +750,7 @@ function CommentRow({
             <Text style={[typography.label, { color: colors.brand, flex: 1 }]} numberOfLines={1}>
               {withAdvPrefix(commenter)}
             </Text>
-            <Pressable onLongPress={holdLabel("Comment options")} ref={menuButtonRef} onPress={() => measureAnchor(menuButtonRef, setMenuAnchor)} hitSlop={10} accessibilityLabel="Comment options">
+            <Pressable onLongPress={holdLabel(t("post.commentOptions"))} ref={menuButtonRef} onPress={() => measureAnchor(menuButtonRef, setMenuAnchor)} hitSlop={10} accessibilityLabel={t("post.commentOptions")}>
               <Ionicons name="ellipsis-horizontal" size={16} color={colors.textSecondary} />
             </Pressable>
           </View>
@@ -758,11 +765,11 @@ function CommentRow({
                 style={[typography.body, { color: colors.textPrimary, paddingVertical: 2 }]}
               />
               <View style={{ flexDirection: "row", justifyContent: "flex-end", gap: spacing.md }}>
-                <Pressable onPress={() => setIsEditing(false)} accessibilityLabel="Cancel editing">
-                  <Text style={[typography.label, { color: colors.textSecondary }]}>Cancel</Text>
+                <Pressable onPress={() => setIsEditing(false)} accessibilityLabel={t("post.cancelEditing")}>
+                  <Text style={[typography.label, { color: colors.textSecondary }]}>{t("common.cancel")}</Text>
                 </Pressable>
-                <Pressable onPress={saveEdit} disabled={!draft.trim() || isSaving} accessibilityLabel="Save comment">
-                  {isSaving ? <ActivityIndicator color={colors.brand} size="small" /> : <Text style={[typography.label, { color: colors.brand }]}>Save</Text>}
+                <Pressable onPress={saveEdit} disabled={!draft.trim() || isSaving} accessibilityLabel={t("post.saveComment")}>
+                  {isSaving ? <ActivityIndicator color={colors.brand} size="small" /> : <Text style={[typography.label, { color: colors.brand }]}>{t("common.save")}</Text>}
                 </Pressable>
               </View>
             </View>
@@ -778,7 +785,7 @@ function CommentRow({
           {!isEditing ? (
             <Pressable onPress={() => onReaction("endorse")} hitSlop={6}>
               <Text style={[typography.label, { color: mine.endorse ? colors.brand : colors.textSecondary, fontWeight: mine.endorse ? "700" : "600" }]}>
-                Like
+                {t("post.like")}
               </Text>
             </Pressable>
           ) : null}
@@ -795,7 +802,7 @@ function CommentRow({
       <ContextMenu
         visible={!!menuAnchor}
         anchor={menuAnchor}
-        title={isOwn ? "Your comment" : commenter}
+        title={isOwn ? t("post.yourComment") : commenter}
         actions={menuActions}
         onClose={() => setMenuAnchor(null)}
       />
@@ -927,12 +934,13 @@ export function AdvocateIdentity({ profile, large = false }: { profile: PublicPr
 
 export function mutualLabel(count: number | undefined) {
   if (count === undefined) return null;
-  return count === 0 ? "No mutual connections yet" : `${count} Mutual Connection${count === 1 ? "" : "s"}`;
+  return count === 0 ? tr("net.noMutual") : tr("net.mutual", { count });
 }
 
 /** Full-width dark "+ Connect" button (or its pending/connected state). */
 export function ConnectButton({ status, onPress, label }: { status: ConnectStatus; onPress: () => void; label?: string }) {
   const { colors, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const isPrimary = status === "none";
   return (
     <Pressable
@@ -952,7 +960,7 @@ export function ConnectButton({ status, onPress, label }: { status: ConnectStatu
         color={isPrimary ? colors.background : colors.textSecondary}
       />
       <Text style={[typography.bodyStrong, { color: isPrimary ? colors.background : colors.textSecondary }]}>
-        {label ?? (status === "accepted" ? "Connected" : status === "pending" ? "Requested" : "+ Connect")}
+        {label ?? (status === "accepted" ? t("net.connected") : status === "pending" ? t("net.requested") : "+ Connect")}
       </Text>
     </Pressable>
   );

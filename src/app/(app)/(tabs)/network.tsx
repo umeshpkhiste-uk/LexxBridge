@@ -11,6 +11,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   clearConversationForMe,
@@ -56,6 +57,7 @@ const SEGMENTS: Segment[] = ["feed", "connections", "messages"];
 
 export default function NetworkScreen() {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [segment, setSegment] = useState<Segment>("feed");
 
   // Other screens link here as /network?segment=messages to open a tab directly.
@@ -75,7 +77,7 @@ export default function NetworkScreen() {
   const [connections, setConnections] = useState<ConnectionRow[]>([]);
   const [conversations, setConversations] = useState<ConversationSummary[]>([]);
   // People whose chat this user deleted (nothing new since) — kept out of
-  // "Start a conversation" as well, so a deleted chat is simply gone.
+  // t("net.startConversation") as well, so a deleted chat is simply gone.
   const [hiddenChatPartners, setHiddenChatPartners] = useState<string[]>([]);
   const reloadConversations = useCallback(
     () =>
@@ -319,7 +321,7 @@ export default function NetworkScreen() {
     try {
       await setConversationPinned(conversation.id, pin);
     } catch (err) {
-      alertMessage(pin ? "Couldn't pin chat" : "Couldn't unpin chat", friendlyErrorMessage(err));
+      alertMessage(pin ? t("net.pinFailed") : t("net.unpinFailed"), friendlyErrorMessage(err));
     }
     reloadConversations().catch(() => {});
   };
@@ -327,12 +329,12 @@ export default function NetworkScreen() {
     const name = withAdvPrefix(conversation.otherParty.full_name);
     setSelectedChatId(null);
     confirmAlert(
-      `Delete chat with ${name}?`,
-      `The chat and its messages will be removed from your list. ${name} will still see the chat. If either of you sends a new message, it starts afresh.`,
+      t("net.deleteChatTitle", { name }),
+      t("net.deleteChatBody", { name }),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: "Delete chat",
+          text: t("net.deleteChat"),
           style: "destructive",
           onPress: async () => {
             setConversations((prev) => prev.filter((c) => c.id !== conversation.id));
@@ -340,7 +342,7 @@ export default function NetworkScreen() {
             try {
               await clearConversationForMe(conversation.id);
             } catch (err) {
-              alertMessage("Couldn't delete chat", friendlyErrorMessage(err));
+              alertMessage(t("net.deleteChatFailed"), friendlyErrorMessage(err));
             }
             reloadConversations().catch(() => {});
           },
@@ -359,7 +361,7 @@ export default function NetworkScreen() {
       load();
     } catch (err) {
       setConnections((prev) => prev.filter((c) => c.id !== `optimistic-${profile.id}`));
-      alertMessage("Couldn't send request", friendlyErrorMessage(err));
+      alertMessage(t("net.requestFailed"), friendlyErrorMessage(err));
     }
   };
 
@@ -381,7 +383,7 @@ export default function NetworkScreen() {
       const conversationId = await getOrCreateConversation(otherId);
       router.push(`/(app)/messages/${conversationId}`);
     } catch (err) {
-      alertMessage("Couldn't open chat", friendlyErrorMessage(err));
+      alertMessage(t("net.openChatFailed"), friendlyErrorMessage(err));
     }
   };
 
@@ -418,7 +420,7 @@ export default function NetworkScreen() {
           so the header lines up at the same height), then who you are on the network */}
       <View style={{ paddingHorizontal: spacing.lg, paddingTop: spacing.lg, backgroundColor: colors.background }}>
         <View style={styles.titleRow}>
-          <Text style={[typography.title, { color: colors.textPrimary }]}>Network</Text>
+          <Text style={[typography.title, { color: colors.textPrimary }]}>{t("tabs.network")}</Text>
           <HomeButton color={colors.textSecondary} />
         </View>
         <Pressable onPress={() => router.push("/(app)/(tabs)/profile")} style={[styles.headerLeft, { gap: spacing.sm, marginTop: spacing.md }]}>
@@ -456,9 +458,9 @@ export default function NetworkScreen() {
               requests / unread messages add a short count. */}
           <SegmentedControl
             segments={[
-              { key: "feed", label: "Feed" },
-              { key: "connections", label: incoming.length ? `Connections (${incoming.length})` : "Connections" },
-              { key: "messages", label: unreadMessages ? `Messages (${unreadMessages})` : "Messages" },
+              { key: "feed", label: t("net.feed") },
+              { key: "connections", label: incoming.length ? t("net.connectionsCount", { count: incoming.length }) : t("net.connections") },
+              { key: "messages", label: unreadMessages ? t("net.messagesCount", { count: unreadMessages }) : t("net.messages") },
             ]}
             value={segment}
             onChange={(key) => changeSegment(key as Segment)}
@@ -484,13 +486,13 @@ export default function NetworkScreen() {
               {feed.length === 0
                 ? emptyText(
                     accepted.length === 0
-                      ? "Your feed shows posts from you and advocates you're connected with. Connect with colleagues to see their posts here."
-                      : "No posts yet. Tap New Post to share the first one.",
+                      ? t("net.feedEmptyConnect")
+                      : t("net.feedEmpty"),
                   )
                 : null}
               {feed.length === 0 && accepted.length === 0 ? (
                 <View style={{ alignItems: "center" }}>
-                  <SmallButton icon="people-outline" label="Find colleagues" filled onPress={() => setSegment("connections")} />
+                  <SmallButton icon="people-outline" label={t("net.findColleagues")} filled onPress={() => setSegment("connections")} />
                 </View>
               ) : null}
               {feed.map((post) => (
@@ -511,11 +513,11 @@ export default function NetworkScreen() {
             </>
           ) : segment === "connections" ? (
             <>
-              {searchBar("Search connections & advocates by name, city…")}
+              {searchBar(t("net.searchPlaceholder"))}
               {chips.length ? (
                 <SegmentedControl
                   scrollable
-                  segments={[{ key: "__all", label: "All" }, ...chips.map((c) => ({ key: c, label: c }))]}
+                  segments={[{ key: "__all", label: t("net.all") }, ...chips.map((c) => ({ key: c, label: c }))]}
                   value={chip ?? "__all"}
                   onChange={(key) => setChip(key === "__all" ? null : key)}
                   // The content column has side padding; let the row run edge to edge.
@@ -533,12 +535,12 @@ export default function NetworkScreen() {
                       userId={c.otherParty.id}
                       name={c.otherParty.full_name}
                       photoUrl={c.otherParty.profile_photo_url}
-                      subtitle="Wants to connect"
+                      subtitle={t("net.wantsToConnect")}
                       onPress={() => router.push(`/(app)/network/${c.otherParty.id}`)}
                       right={
                         <View style={{ flexDirection: "row", gap: 6 }}>
-                          <SmallButton icon="checkmark" label="Accept" filled onPress={() => handleRespond(c, true)} />
-                          <SmallButton icon="close" label="" accessibilityLabel="Decline" onPress={() => handleRespond(c, false)} />
+                          <SmallButton icon="checkmark" label={t("net.accept")} filled onPress={() => handleRespond(c, true)} />
+                          <SmallButton icon="close" label="" accessibilityLabel={t("net.decline")} onPress={() => handleRespond(c, false)} />
                         </View>
                       }
                     />
@@ -550,7 +552,7 @@ export default function NetworkScreen() {
               {!chip && visibleAccepted.length > 0 ? (
                 <>
                   <Text style={[typography.subtitle, { color: colors.brand, marginTop: visibleIncoming.length ? spacing.sm : 0 }]}>
-                    Your connections ({nameQuery ? `${visibleAccepted.length} of ${accepted.length}` : accepted.length})
+                    {nameQuery ? t("net.yourConnectionsFiltered", { shown: visibleAccepted.length, total: accepted.length }) : t("net.yourConnections", { count: accepted.length })}
                   </Text>
                   {visibleAccepted.map((c) => (
                       <PersonRow
@@ -565,14 +567,14 @@ export default function NetworkScreen() {
                               <SmallButton
                                 icon="call-outline"
                                 label=""
-                                accessibilityLabel="Call"
+                                accessibilityLabel={t("net.call")}
                                 onPress={() => Linking.openURL(`tel:${c.otherParty.phone}`)}
                               />
                             ) : null}
                             <SmallButton
                               icon="chatbubble-ellipses-outline"
                               label=""
-                              accessibilityLabel="Message"
+                              accessibilityLabel={t("net.message")}
                               onPress={() => openChat(c.otherParty.id)}
                             />
                           </View>
@@ -586,21 +588,21 @@ export default function NetworkScreen() {
               <View style={[styles.sectionHeader, { marginTop: !chip && (visibleAccepted.length > 0 || visibleIncoming.length > 0) ? spacing.md : 0 }]}>
                 <View style={{ flex: 1 }}>
                   <Text style={[typography.subtitle, { color: colors.brand }]}>
-                    {search.trim() ? "Search results" : chip ? chip : "Find colleagues"}
+                    {search.trim() ? t("net.searchResults") : chip ? chip : t("net.findColleagues")}
                   </Text>
                   <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                    {search.trim() || chip ? `${discoverList.length} advocate${discoverList.length === 1 ? "" : "s"}` : "Advocates you may know on LexxBridge"}
+                    {search.trim() || chip ? t("net.advocateCount", { count: discoverList.length }) : t("net.youMayKnow")}
                   </Text>
                 </View>
                 {chip ? (
                   <Text style={[typography.label, { color: colors.accent, marginRight: spacing.sm }]} onPress={() => setChip(null)}>
-                    Clear filter
+                    {t("net.clearFilter")}
                   </Text>
                 ) : null}
               </View>
               {discoverList.length === 0 ? (
                 <Text style={[typography.body, { color: colors.textSecondary }]}>
-                  {chip || search ? "No advocates match." : "No advocates to show yet."}
+                  {chip || search ? t("net.noMatch") : t("net.noneYet")}
                 </Text>
               ) : (
                 <View style={{ gap: spacing.sm }}>
@@ -622,11 +624,11 @@ export default function NetworkScreen() {
               <View style={[styles.emptyIcon, { backgroundColor: colors.surfaceAlt }]}>
                 <Ionicons name="chatbubbles-outline" size={32} color={colors.brand} />
               </View>
-              <Text style={[typography.subtitle, { color: colors.textPrimary }]}>No chats yet</Text>
+              <Text style={[typography.subtitle, { color: colors.textPrimary }]}>{t("net.noChats")}</Text>
               <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center" }]}>
-                {"You can chat privately with advocates you're connected to. Send a connection request, and once it's accepted they'll appear here."}
+                {t("net.noChatsBody")}
               </Text>
-              <SmallButton icon="people-outline" label="Find colleagues" filled onPress={() => setSegment("connections")} />
+              <SmallButton icon="people-outline" label={t("net.findColleagues")} filled onPress={() => setSegment("connections")} />
             </View>
           ) : (
             <>
@@ -648,7 +650,7 @@ export default function NetworkScreen() {
               {/* Accepted connections you haven't chatted with yet */}
               {connectionsWithoutChat.length ? (
                 <Text style={[typography.label, { color: colors.textSecondary, textTransform: "uppercase", marginTop: conversations.length ? spacing.sm : 0 }]}>
-                  Start a conversation
+                  {t("net.startConversation")}
                 </Text>
               ) : null}
               {connectionsWithoutChat.map((c) => (
@@ -657,9 +659,9 @@ export default function NetworkScreen() {
                   userId={c.otherParty.id}
                   name={c.otherParty.full_name}
                   photoUrl={c.otherParty.profile_photo_url}
-                  subtitle="Connected · say hello"
+                  subtitle={t("net.connectedSayHello")}
                   onPress={() => openChat(c.otherParty.id)}
-                  right={<SmallButton icon="chatbubble-ellipses-outline" label="Start chat" filled onPress={() => openChat(c.otherParty.id)} />}
+                  right={<SmallButton icon="chatbubble-ellipses-outline" label={t("net.startChat")} filled onPress={() => openChat(c.otherParty.id)} />}
                 />
               ))}
             </>
@@ -670,10 +672,10 @@ export default function NetworkScreen() {
 
       {segment === "feed" ? (
         <Pressable
-          onLongPress={holdLabel("New post")}
+          onLongPress={holdLabel(t("net.newPost"))}
           onPress={() => router.push("/(app)/posts/new")}
           style={({ pressed }) => [styles.publish, { backgroundColor: colors.brand, opacity: pressed ? 0.9 : 1 }]}
-          accessibilityLabel="New post"
+          accessibilityLabel={t("net.newPost")}
         >
           <Ionicons name="create-outline" size={24} color={colors.accent} />
         </Pressable>
@@ -698,6 +700,7 @@ function ColleagueRow({
   onConnect: () => void;
 }) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const mutual = mutualLabel(mutualCount);
   return (
     <Pressable
@@ -713,18 +716,18 @@ function ColleagueRow({
           {withAdvPrefix(profile.full_name)}
         </Text>
         <Text style={[typography.caption, { color: colors.textSecondary }]} numberOfLines={1}>
-          {mutual ?? "No mutual connections yet"}
-          {followerCount !== undefined ? ` · ${followerCount} follower${followerCount === 1 ? "" : "s"}` : ""}
+          {mutual ?? t("net.noMutual")}
+          {followerCount !== undefined ? t("net.followers", { count: followerCount }) : ""}
         </Text>
       </View>
       {status === "none" ? (
-        <SmallButton icon="person-add-outline" label="" accessibilityLabel="Connect" onPress={onConnect} />
+        <SmallButton icon="person-add-outline" label="" accessibilityLabel={t("net.connect")} onPress={onConnect} />
       ) : (
         <Ionicons
           name={status === "accepted" ? "people" : "time-outline"}
           size={18}
           color={colors.textSecondary}
-          accessibilityLabel={status === "accepted" ? "Connected" : "Requested"}
+          accessibilityLabel={status === "accepted" ? t("net.connected") : t("net.requested")}
         />
       )}
     </Pressable>
@@ -749,6 +752,7 @@ function PersonRow({
   bold?: boolean;
 }) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [viewerOpen, setViewerOpen] = useState(false);
 
   return (
@@ -760,7 +764,7 @@ function PersonRow({
       ]}
     >
       {photoUrl ? (
-        <Pressable onPress={() => setViewerOpen(true)} hitSlop={4} accessibilityLabel={`View ${name}'s photo`}>
+        <Pressable onPress={() => setViewerOpen(true)} hitSlop={4} accessibilityLabel={t("net.viewPhoto", { name })}>
           <Avatar name={name} photoUrl={photoUrl} size={44} userId={userId} />
         </Pressable>
       ) : (
@@ -783,7 +787,7 @@ function PersonRow({
 
       {photoUrl ? (
         <AppModal visible={viewerOpen} transparent animationType="fade" onRequestClose={() => setViewerOpen(false)}>
-          <Pressable style={styles.photoViewer} onPress={() => setViewerOpen(false)} accessibilityLabel={`Close ${name}'s photo`}>
+          <Pressable style={styles.photoViewer} onPress={() => setViewerOpen(false)} accessibilityLabel={t("net.closePhoto", { name })}>
             <RemoteImage uri={photoUrl} style={styles.photoViewerImage} contentFit="contain" />
           </Pressable>
         </AppModal>

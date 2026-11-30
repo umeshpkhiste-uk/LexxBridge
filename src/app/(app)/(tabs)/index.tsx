@@ -369,7 +369,7 @@ export default function HomeScreen() {
         {/* Current cases */}
         <SectionHeader
           title={search ? t("home.matchingCases") : isLoading ? t("tabs.cases") : t("home.casesCount", { count: currentCases.length })}
-          action={{ label: t("common.viewAll"), onPress: () => router.push("/(app)/(tabs)/cases") }}
+          action={{ label: t("common.viewAll"), onPress: () => router.push("/(app)/(tabs)/cases?segment=cases") }}
           colors={colors}
           typography={typography}
           spacing={spacing}
@@ -381,7 +381,7 @@ export default function HomeScreen() {
           <ErrorView message={loadErrors.cases} onRetry={retryLoad} />
         ) : currentCases.length === 0 ? (
           <Pressable
-            onPress={() => router.push("/(app)/(tabs)/cases")}
+            onPress={() => router.push("/(app)/(tabs)/cases?segment=cases")}
             style={{ padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface }}
           >
             <Text style={[typography.body, { color: colors.textSecondary }]}>

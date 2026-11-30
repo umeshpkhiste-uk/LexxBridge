@@ -46,6 +46,13 @@ export default function CasesScreen() {
     setSegmentState(next);
     router.setParams({ segment: next });
   }, []);
+  // A link into this already-mounted tab (Home's "View all") changes the
+  // param but not the state above — follow it, as network.tsx does.
+  const [appliedSegmentParam, setAppliedSegmentParam] = useState(segmentParam);
+  if (segmentParam !== appliedSegmentParam) {
+    setAppliedSegmentParam(segmentParam);
+    if (segmentParam === "cases" || segmentParam === "clients") setSegmentState(segmentParam);
+  }
   const [search, setSearch] = useState("");
   const [cases, setCases] = useState<CaseSummary[] | null>(null);
   const [clients, setClients] = useState<ClientListItem[] | null>(null);

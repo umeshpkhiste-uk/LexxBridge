@@ -1,8 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, Text, View } from "react-native";
-import { useSafeAreaFrame } from "react-native-safe-area-context";
+import { ActivityIndicator, Platform, Pressable, Text, useWindowDimensions, View } from "react-native";
 import { CaseDetail, getCase } from "@/features/cases/api";
 import { downloadCaseHandoverPdf } from "@/features/cases/caseHandover";
 import { CaseOverview } from "@/features/cases/CaseOverview";
@@ -28,7 +27,7 @@ const TAB_KEYS = TABS.map((t) => t.key);
 export default function CaseDetailScreen() {
   const { id, edit } = useLocalSearchParams<{ id: string; edit?: string }>();
   const { colors, spacing, typography } = useTheme();
-  const frame = useSafeAreaFrame();
+  const { width: windowWidth } = useWindowDimensions();
   const { t } = useTranslation();
   const [caseDetail, setCaseDetail] = useState<CaseDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -108,7 +107,7 @@ export default function CaseDetailScreen() {
                 headerTitle: ({ children }: { children: string }) => (
                   <Text
                     numberOfLines={1}
-                    style={{ maxWidth: frame.width - 172, fontSize: 18, fontFamily: typography.title.fontFamily, fontWeight: "700", color: colors.textPrimary }}
+                    style={{ maxWidth: windowWidth - 172, fontSize: 18, fontFamily: typography.title.fontFamily, fontWeight: "700", color: colors.textPrimary }}
                   >
                     {children}
                   </Text>

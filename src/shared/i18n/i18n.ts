@@ -8,7 +8,15 @@ import type { LanguageCode } from "./languages";
 export async function restoreLanguagePreference(): Promise<void> {
   const saved = await getLanguagePreference();
   if (saved) await i18next.changeLanguage(saved);
+  else {
+    // No choice yet (e.g. the sign-in screen on a new install): follow the
+    // phone's language, for the languages the app is translated into.
+    const device = Intl.DateTimeFormat().resolvedOptions().locale.split("-")[0];
+    if (FOLLOWS_DEVICE.includes(device)) await i18next.changeLanguage(device);
+  }
 }
+
+const FOLLOWS_DEVICE = ["hi", "mr"];
 
 export async function changeAppLanguage(code: LanguageCode): Promise<void> {
   await i18next.changeLanguage(code);

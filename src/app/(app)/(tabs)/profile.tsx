@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { ImageBackground, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -21,29 +22,29 @@ import { RemoteImage } from "@/shared/ui/RemoteImage";
 import { useTheme } from "@/shared/ui/theme";
 
 const verificationLabel: Record<AdvocateProfile["verification_status"], string> = {
-  unverified: "Not verified",
-  pending: "Verification pending",
-  verified: "Verified advocate",
-  rejected: "Verification rejected",
-  expired: "Verification expired",
+  unverified: "profile.notVerified",
+  pending: "profile.verificationPending",
+  verified: "profile.verified",
+  rejected: "profile.verificationRejected",
+  expired: "profile.verificationExpired",
 };
 
 type Visibility = AdvocateProfile["profile_visibility"];
 
 const visibilityLabel: Record<Visibility, string> = {
-  public: "Public",
-  connections_only: "Connections only",
-  private: "Private",
+  public: "settings.visibilityPublic",
+  connections_only: "profile.connectionsOnly",
+  private: "settings.visibilityPrivate",
 };
 
-const planLabel = (p: MyPlan) =>
+const planLabel = (p: MyPlan, t: TFunction) =>
   p.plan === "paid"
     ? p.status === "cancelled"
-      ? "Monthly plan (cancelled)"
-      : "Monthly plan"
+      ? t("profile.planCancelled")
+      : t("profile.planMonthly")
     : p.plan === "trial"
-      ? `Free trial · ${Math.max(0, Math.ceil((new Date(p.trialEndsAt).getTime() - Date.now()) / 86_400_000))} days left`
-      : "Free plan · up to 5 clients";
+      ? t("profile.planTrial", { days: Math.max(0, Math.ceil((new Date(p.trialEndsAt).getTime() - Date.now()) / 86_400_000)) })
+      : t("profile.planFree");
 
 export default function ProfileScreen() {
   const { t, i18n } = useTranslation();
@@ -94,19 +95,19 @@ export default function ProfileScreen() {
       await syncCalendarReminders(enabled).catch(() => {});
     } catch (err) {
       setNotificationsOn(!enabled);
-      alertMessage("Couldn't update notifications", friendlyErrorMessage(err));
+      alertMessage(t("profile.notificationsFailed"), friendlyErrorMessage(err));
     }
   };
 
   const handleLogout = () => {
-    confirmAlert("Log out", "Are you sure you want to log out?", [
-      { text: "Cancel", style: "cancel" },
+    confirmAlert(t("profile.logOut"), t("profile.logOutConfirm"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Log out",
+        text: t("profile.logOut"),
         style: "destructive",
         onPress: async () => {
           const { error } = await signOutKeepingBiometric();
-          if (error) alertMessage("Couldn't log out", friendlyErrorMessage(new Error(error)));
+          if (error) alertMessage(t("profile.logOutFailed"), friendlyErrorMessage(new Error(error)));
         },
       },
     ]);
@@ -148,7 +149,7 @@ export default function ProfileScreen() {
       {profile?.verification_status === "verified" ? (
         <View style={[styles.verifiedPill, { borderRadius: radius.pill, marginTop: spacing.sm }]}>
           <Ionicons name="checkmark-circle" size={14} color="#FFFFFF" />
-          <Text style={[typography.caption, styles.heroText]}>Verified advocate</Text>
+          <Text style={[typography.caption, styles.heroText]}>{t("profile.verified")}</Text>
         </View>
       ) : null}
     </View>
@@ -174,14 +175,14 @@ export default function ProfileScreen() {
         <SettingsGroup>
           <SettingsRow
             icon="id-card-outline"
-            label="Basic information"
-            subtitle="Profile docket, practice, credentials, contact"
+            label={t("header.basicInfo")}
+            subtitle={t("profile.basicInfoSubtitle")}
             onPress={() => router.push("/(app)/basic-info")}
           />
           <SettingsRow
             icon="shield-checkmark-outline"
-            label="Verification"
-            subtitle={profile ? verificationLabel[profile.verification_status] : undefined}
+            label={t("header.verification")}
+            subtitle={profile ? t(verificationLabel[profile.verification_status]) : undefined}
             onPress={() => router.push("/(app)/verification")}
           />
         </SettingsGroup>
@@ -189,8 +190,8 @@ export default function ProfileScreen() {
         <SettingsGroup>
           <SettingsRow
             icon="card-outline"
-            label="Plan & Subscription"
-            subtitle={plan ? planLabel(plan) : undefined}
+            label={t("header.subscription")}
+            subtitle={plan ? planLabel(plan, t) : undefined}
             onPress={() => router.push("/(app)/subscription")}
           />
         </SettingsGroup>
@@ -199,7 +200,7 @@ export default function ProfileScreen() {
           <SettingsRow
             icon="eye-outline"
             label={t("settings.manageProfile")}
-            subtitle={profile ? visibilityLabel[profile.profile_visibility] : undefined}
+            subtitle={profile ? t(visibilityLabel[profile.profile_visibility]) : undefined}
             onPress={() => router.push("/(app)/manage-profile")}
           />
           <SettingsRow icon="key-outline" label={t("settings.changePassword")} onPress={() => router.push("/(app)/change-password")} />
@@ -217,34 +218,34 @@ export default function ProfileScreen() {
           />
         </SettingsGroup>
 
-        <SettingsGroup title="Legal">
-          <SettingsRow icon="document-text-outline" label="Privacy Policy" onPress={() => router.push("/legal/privacy")} />
-          <SettingsRow icon="reader-outline" label="Terms of Service" onPress={() => router.push("/legal/terms")} />
-          <SettingsRow icon="receipt-outline" label="Refund & Cancellation Policy" onPress={() => router.push("/legal/refund")} />
-          <SettingsRow icon="trash-outline" label="Delete account & data" onPress={() => router.push("/legal/delete-account")} />
+        <SettingsGroup title={t("profile.legal")}>
+          <SettingsRow icon="document-text-outline" label={t("profile.privacyPolicy")} onPress={() => router.push("/legal/privacy")} />
+          <SettingsRow icon="reader-outline" label={t("profile.terms")} onPress={() => router.push("/legal/terms")} />
+          <SettingsRow icon="receipt-outline" label={t("profile.refund")} onPress={() => router.push("/legal/refund")} />
+          <SettingsRow icon="trash-outline" label={t("profile.deleteAccountData")} onPress={() => router.push("/legal/delete-account")} />
         </SettingsGroup>
 
-        <SettingsGroup title="Support">
-          <SettingsRow icon="help-circle-outline" label="FAQ" onPress={() => router.push("/(app)/faq")} />
-          <SettingsRow icon="information-circle-outline" label="About app" onPress={() => router.push("/(app)/about")} />
-          <SettingsRow icon="chatbubble-ellipses-outline" label="Help & support" onPress={() => router.push("/(app)/help-support")} />
+        <SettingsGroup title={t("profile.support")}>
+          <SettingsRow icon="help-circle-outline" label={t("header.faq")} onPress={() => router.push("/(app)/faq")} />
+          <SettingsRow icon="information-circle-outline" label={t("profile.aboutApp")} onPress={() => router.push("/(app)/about")} />
+          <SettingsRow icon="chatbubble-ellipses-outline" label={t("header.help")} onPress={() => router.push("/(app)/help-support")} />
         </SettingsGroup>
 
         <SettingsGroup>
           <SettingsRow
             icon="settings-outline"
-            label="Settings"
-            subtitle="Theme, Face ID, app lock, data export"
+            label={t("header.settings")}
+            subtitle={t("profile.settingsSubtitle")}
             onPress={() => router.push("/(app)/settings")}
           />
         </SettingsGroup>
 
         <SettingsGroup>
-          <SettingsRow icon="log-out-outline" label="Log out" onPress={handleLogout} destructive showChevron={false} />
+          <SettingsRow icon="log-out-outline" label={t("profile.logOut")} onPress={handleLogout} destructive showChevron={false} />
           <SettingsRow
             icon="trash-outline"
-            label={isDeleting ? "Deleting account…" : "Delete account"}
-            subtitle="Permanently erase your account and all data"
+            label={isDeleting ? t("profile.deletingAccount") : t("profile.deleteAccount")}
+            subtitle={t("profile.deleteAccountSubtitle")}
             onPress={isDeleting ? undefined : () => confirmDeleteAccount(setIsDeleting)}
             destructive
             showChevron={false}

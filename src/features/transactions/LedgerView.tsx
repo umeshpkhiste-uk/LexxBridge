@@ -18,6 +18,8 @@ import { DonutChart } from "@/shared/ui/DonutChart";
 import { TextField } from "@/shared/ui/TextField";
 import { alertMessage } from "@/shared/lib/alert";
 import { LoadState } from "@/shared/ui/LoadState";
+import { useTranslation } from "react-i18next";
+import { dateLocale, t as tr } from "@/shared/i18n/instance";
 import { useTheme } from "@/shared/ui/theme";
 import { ClientTransaction, createTransaction, getReceiptUrl, listTransactionsForCase, listTransactionsForClient } from "./api";
 import { computeFeeTotals } from "./feeTotals";
@@ -56,6 +58,7 @@ function parseDay(dateStr: string) {
 
 export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [client, setClient] = useState<Client | null>(null);
   const [caseDetail, setCaseDetail] = useState<CaseDetail | null>(null);
@@ -159,12 +162,12 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
     return [...byMonth.entries()];
   }, [transactions, filter, month, search]);
 
-  const monthLabel = (key: string) => parseDay(`${key}-01`).toLocaleDateString("en-IN", { month: "short", year: "numeric" });
+  const monthLabel = (key: string) => parseDay(`${key}-01`).toLocaleDateString(dateLocale(), { month: "short", year: "numeric" });
 
   if (isLoading || error || !client) {
     return (
       <View style={[styles.center, { backgroundColor: colors.background, padding: spacing.lg }]}>
-        <LoadState error={isLoading ? null : (error ?? "Client not found")} onRetry={retryLoad} />
+        <LoadState error={isLoading ? null : (error ?? t("ledger.clientNotFound"))} onRetry={retryLoad} />
       </View>
     );
   }
@@ -203,10 +206,10 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
   // through: the complete history, the current month, a past month, or a
   // custom range.
   const sharePeriodActions: SheetAction[] = [
-    { label: "Complete transaction history", icon: "infinite-outline", onPress: () => choosePeriod({ label: "Complete transaction history" }) },
-    { label: `This month (${monthLabel(currentMonthKey)})`, icon: "today-outline", onPress: () => choosePeriod({ label: monthLabel(currentMonthKey), range: monthRange(currentMonthKey) }) },
-    ...(months.length ? [{ label: "Choose a month…", icon: "calendar-outline" as const, onPress: () => setSheet("shareMonth") }] : []),
-    { label: "Custom date range…", icon: "options-outline", onPress: () => setCustomRangeOpen(true) },
+    { label: t("ledger.completeHistory"), icon: "infinite-outline", onPress: () => choosePeriod({ label: "Complete transaction history" }) },
+    { label: t("ledger.thisMonth", { month: monthLabel(currentMonthKey) }), icon: "today-outline", onPress: () => choosePeriod({ label: monthLabel(currentMonthKey), range: monthRange(currentMonthKey) }) },
+    ...(months.length ? [{ label: t("ledger.chooseMonth"), icon: "calendar-outline" as const, onPress: () => setSheet("shareMonth") }] : []),
+    { label: t("ledger.customRange"), icon: "options-outline", onPress: () => setCustomRangeOpen(true) },
   ];
   const shareMonthActions: SheetAction[] = months.map((m) => ({
     label: monthLabel(m),
@@ -216,21 +219,21 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
   const shareActions: SheetAction[] = [
     { label: "WhatsApp", icon: "logo-whatsapp", onPress: () => shareStatementViaWhatsApp(statementInput(), client.phone, subject) },
     {
-      label: client.email ? `Email (${client.email})` : "Email",
+      label: client.email ? t("ledger.emailTo", { email: client.email }) : t("signIn.email"),
       icon: "mail-outline",
       onPress: () => shareViaEmail(statement(), subject, client.email),
     },
-    { label: "Text message (SMS)", icon: "chatbox-outline", onPress: () => shareViaSms(statement(), client.phone) },
+    { label: t("ledger.sms"), icon: "chatbox-outline", onPress: () => shareViaSms(statement(), client.phone) },
     {
-      label: "Download PDF",
+      label: t("ledger.downloadPdf"),
       icon: "document-outline",
       onPress: () =>
-        downloadStatementPdf(statementInput(), subject).catch((err) => alertMessage("Couldn't download statement", friendlyErrorMessage(err))),
+        downloadStatementPdf(statementInput(), subject).catch((err) => alertMessage(t("caseMenu.statementFailed"), friendlyErrorMessage(err))),
     },
-    { label: "More options…", icon: "share-social-outline", onPress: () => shareViaSystem(statement(), subject) },
+    { label: t("ledger.moreOptions"), icon: "share-social-outline", onPress: () => shareViaSystem(statement(), subject) },
   ];
   const monthActions: SheetAction[] = [
-    { label: "All months", icon: "calendar-outline", onPress: () => setMonth(null) },
+    { label: t("ledger.allMonths"), icon: "calendar-outline", onPress: () => setMonth(null) },
     ...months.map((m) => ({ label: monthLabel(m), icon: "calendar-clear-outline" as const, onPress: () => setMonth(m) })),
   ];
 
@@ -263,11 +266,11 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
     const { kind, pending } = markPaidRequest;
     const amount = Number(markAmount.trim());
     if (!markAmount.trim() || Number.isNaN(amount) || amount <= 0) {
-      setMarkAmountError("Enter a valid amount");
+      setMarkAmountError(t("caseForm.validAmount"));
       return;
     }
     if (amount > pending + 0.01) {
-      setMarkAmountError(`Can't exceed the pending ${formatINR(pending)}`);
+      setMarkAmountError(t("ledger.markedPaidError", { amount: formatINR(pending) }));
       return;
     }
     const isFull = amount >= pending - 0.01;
@@ -315,9 +318,9 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
   const onHeroMuted = "rgba(255,255,255,0.75)";
 
   const FILTERS: { key: Filter; label: string; color: string }[] = [
-    { key: "all", label: "All", color: colors.textPrimary },
-    { key: "received", label: "Received", color: colors.success },
-    { key: "expenses", label: "Expenses", color: colors.danger },
+    { key: "all", label: t("ledger.all"), color: colors.textPrimary },
+    { key: "received", label: t("ledger.received"), color: colors.success },
+    { key: "expenses", label: t("ledger.expenses"), color: colors.danger },
   ];
 
   return (
@@ -343,21 +346,21 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
                 <Pressable
                   onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
                   hitSlop={12}
-                  accessibilityLabel="Go back"
+                  accessibilityLabel={t("ledger.goBack")}
                   style={styles.heroTitleRow}
                 >
                   <Ionicons name="chevron-back" size={26} color={onHero} />
-                  <Text style={[typography.title, { color: onHero }]}>Transactions</Text>
+                  <Text style={[typography.title, { color: onHero }]}>{t("caseMenu.transactions")}</Text>
                 </Pressable>
               ) : (
-                <Text style={[typography.label, { color: onHeroMuted, textTransform: "uppercase" }]}>Transactions</Text>
+                <Text style={[typography.label, { color: onHeroMuted, textTransform: "uppercase" }]}>{t("caseMenu.transactions")}</Text>
               )}
               <View style={styles.heroActions}>
-                <Pressable onLongPress={holdLabel("Add transaction")} onPress={addTransaction} hitSlop={10} accessibilityLabel="Add transaction">
+                <Pressable onLongPress={holdLabel(t("ledger.addTransaction"))} onPress={addTransaction} hitSlop={10} accessibilityLabel={t("ledger.addTransaction")}>
                   <Ionicons name="add-circle-outline" size={26} color={onHero} />
                 </Pressable>
                 <Pressable
-                  onLongPress={holdLabel("Share statement with client")}
+                  onLongPress={holdLabel(t("ledger.shareStatement"))}
                   ref={heroShareButtonRef}
                   onPress={async () => {
                     if (!(await canUseMoneyTools())) return;
@@ -367,7 +370,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
                     });
                   }}
                   hitSlop={10}
-                  accessibilityLabel="Share statement with client"
+                  accessibilityLabel={t("ledger.shareStatement")}
                 >
                   <Ionicons name="share-social-outline" size={24} color={onHero} />
                 </Pressable>
@@ -375,7 +378,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
             </View>
 
             <View style={{ marginTop: spacing.lg }}>
-              <Text style={[typography.caption, { color: onHeroMuted }]}>Client</Text>
+              <Text style={[typography.caption, { color: onHeroMuted }]}>{t("caseForm.client")}</Text>
               <Text style={[typography.title, { color: onHero }]} numberOfLines={1}>
                 {client.full_name}
               </Text>
@@ -392,7 +395,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
               ) : (
                 <View style={styles.metaItem}>
                   <Ionicons name="folder-outline" size={14} color={onHeroMuted} />
-                  <Text style={[typography.caption, { color: onHero }]}>All cases</Text>
+                  <Text style={[typography.caption, { color: onHero }]}>{t("ledger.allCases")}</Text>
                 </View>
               )}
               {client.phone ? (
@@ -423,7 +426,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
             },
           ]}
         >
-          <Text style={[typography.subtitle, { color: colors.textPrimary, marginBottom: spacing.md }]}>Transaction summary</Text>
+          <Text style={[typography.subtitle, { color: colors.textPrimary, marginBottom: spacing.md }]}>{t("ledger.summary")}</Text>
           <View style={styles.donutRow}>
             <DonutChart
               size={164}
@@ -435,32 +438,32 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
                 { value: totals.expenses, color: colors.danger },
               ]}
             >
-              <Text style={[typography.caption, { color: colors.textSecondary }]}>Yet to receive</Text>
+              <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("ledger.yetToReceive")}</Text>
               <Text style={[typography.title, { color: pendingDue > 0 ? colors.warning : colors.success, fontSize: 20 }]}>
                 {formatINR(pendingDue)}
               </Text>
               <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                {billed > 0 ? `${Math.round((totals.received / billed) * 100)}% paid` : "No fees yet"}
+                {billed > 0 ? t("ledger.percentPaid", { percent: Math.round((totals.received / billed) * 100) }) : t("ledger.noFeesYet")}
               </Text>
               {totals.expenses > 0 ? (
                 <Text style={[typography.caption, { color: colors.danger, marginTop: 2 }]}>
-                  Expenses {formatINR(totals.expenses)}
+                  {t("ledger.expensesAmount", { amount: formatINR(totals.expenses) })}
                 </Text>
               ) : null}
             </DonutChart>
             <View style={{ flex: 1, marginLeft: spacing.lg, gap: spacing.md }}>
-              <Legend color={colors.brand} label="Agreed Fees" value={agreedFeeOnly} />
-              <Legend color={colors.success} label="Received" value={totals.received} />
+              <Legend color={colors.brand} label={t("ledger.agreedFees")} value={agreedFeeOnly} />
+              <Legend color={colors.success} label={t("ledger.received")} value={totals.received} />
               <Legend
                 color={colors.warning}
-                label="Pending"
+                label={t("common.pending")}
                 value={pendingDue}
-                note="(Agreed Fees − Received)"
+                note={t("ledger.pendingNote")}
                 action={
                   caseDetail && pendingDue > 0 ? (
                     <Pressable onPress={() => openMarkAsPaid("fee", pendingDue)} disabled={markingPaid !== null} hitSlop={6} style={{ marginTop: 2 }}>
                       <Text style={[typography.label, { color: colors.accent, opacity: markingPaid === "fee" ? 0.5 : 1 }]}>
-                        {markingPaid === "fee" ? "Marking as paid…" : "Mark as paid"}
+                        {markingPaid === "fee" ? t("ledger.markingPaid") : t("ledger.markPaid")}
                       </Text>
                     </Pressable>
                   ) : null
@@ -470,11 +473,11 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
           </View>
           <View style={[styles.cardFooter, { marginTop: spacing.md, paddingTop: spacing.md, borderTopColor: colors.border }]}>
             <View style={{ flex: 1 }}>
-              <Text style={[typography.caption, { color: colors.textSecondary }]}>{hasAgreedFee ? "Agreed Fees" : "Fees"}</Text>
+              <Text style={[typography.caption, { color: colors.textSecondary }]}>{hasAgreedFee ? t("ledger.agreedFees") : t("ledger.fees")}</Text>
               <Text style={[typography.title, { color: colors.brand, fontSize: 22 }]}>{formatINR(agreedFeeOnly)}</Text>
               {!hasAgreedFee ? (
                 <Text style={[typography.caption, { color: colors.textSecondary, fontSize: 11 }]}>
-                  Set the agreed fee when adding a transaction
+                  {t("ledger.setAgreedFee")}
                 </Text>
               ) : null}
             </View>
@@ -482,12 +485,12 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
               <>
                 <View style={{ width: StyleSheet.hairlineWidth, alignSelf: "stretch", backgroundColor: colors.border, marginHorizontal: spacing.md }} />
                 <View style={{ flex: 1 }}>
-                  <Text style={[typography.caption, { color: colors.textSecondary }]}>Expenses</Text>
+                  <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("ledger.expenses")}</Text>
                   <Text style={[typography.title, { color: colors.danger, fontSize: 22 }]}>{formatINR(totals.expenses)}</Text>
                   {caseDetail ? (
                     <Pressable onPress={() => openMarkAsPaid("expense", totals.expenses)} disabled={markingPaid !== null} hitSlop={6} style={{ marginTop: 2 }}>
                       <Text style={[typography.label, { color: colors.accent, opacity: markingPaid === "expense" ? 0.5 : 1 }]}>
-                        {markingPaid === "expense" ? "Marking as reimbursed…" : "Mark as reimbursed"}
+                        {markingPaid === "expense" ? t("ledger.markingReimbursed") : t("ledger.markReimbursed")}
                       </Text>
                     </Pressable>
                   ) : null}
@@ -497,15 +500,15 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
             {!isScreen ? (
               <View style={[styles.cardActions, { gap: spacing.sm }]}>
                 <Pressable
-                  onLongPress={holdLabel("Add transaction")}
+                  onLongPress={holdLabel(t("ledger.addTransaction"))}
                   onPress={addTransaction}
-                  accessibilityLabel="Add transaction"
+                  accessibilityLabel={t("ledger.addTransaction")}
                   style={({ pressed }) => [styles.cardAction, { backgroundColor: colors.brand, opacity: pressed ? 0.85 : 1 }]}
                 >
                   <Ionicons name="add" size={24} color={colors.textInverse} />
                 </Pressable>
                 <Pressable
-                  onLongPress={holdLabel("Share statement with client")}
+                  onLongPress={holdLabel(t("ledger.shareStatement"))}
                   ref={cardShareButtonRef}
                   onPress={async () => {
                     if (!(await canUseMoneyTools())) return;
@@ -514,7 +517,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
                       setSheet("sharePeriod");
                     });
                   }}
-                  accessibilityLabel="Share statement with client"
+                  accessibilityLabel={t("ledger.shareStatement")}
                   style={({ pressed }) => [
                     styles.cardAction,
                     {
@@ -544,14 +547,14 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
             <TextInput
               value={search}
               onChangeText={setSearch}
-              placeholder="Search transactions…"
+              placeholder={t("ledger.search")}
               placeholderTextColor={colors.textSecondary}
               style={[typography.body, { flex: 1, color: colors.textPrimary, paddingVertical: 12, marginLeft: spacing.sm }]}
               clearButtonMode="while-editing"
             />
           </View>
           <Pressable
-            onLongPress={holdLabel("Filter by month")}
+            onLongPress={holdLabel(t("ledger.filterByMonth"))}
             ref={monthFilterButtonRef}
             onPress={() =>
               measureAnchor(monthFilterButtonRef, (anchor) => {
@@ -559,7 +562,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
                 setSheet("month");
               })
             }
-            accessibilityLabel="Filter by month"
+            accessibilityLabel={t("ledger.filterByMonth")}
             style={[
               styles.calendarButton,
               { backgroundColor: month ? colors.brand : colors.surface, borderColor: colors.border, borderRadius: radius.md },
@@ -609,13 +612,13 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
             style={[typography.caption, { color: colors.brand, marginHorizontal: spacing.md, marginTop: spacing.md }]}
             onPress={() => setMonth(null)}
           >
-            Showing {monthLabel(month)} only · Show all
+            {t("ledger.showingOnly", { month: monthLabel(month) })}
           </Text>
         ) : null}
 
         {groups.length === 0 ? (
           <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginTop: spacing.xl }]}>
-            {transactions.length === 0 ? "No transactions recorded yet. Tap + to add one." : "No transactions match."}
+            {transactions.length === 0 ? t("ledger.emptyAll") : t("ledger.emptyMatch")}
           </Text>
         ) : (
           groups.map(([key, items]) => (
@@ -644,12 +647,12 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
         anchor={sheetAnchor}
         title={
           sheet === "sharePeriod"
-            ? "Share statement — what period?"
+            ? t("ledger.sharePeriodTitle")
             : sheet === "shareMonth"
-              ? "Choose a month to share"
+              ? t("ledger.shareMonthTitle")
               : sheet === "shareChannel"
-                ? `Send "${sharePeriod.label}" to ${client.full_name}`
-                : "Filter by month"
+                ? t("ledger.sendTo", { period: sharePeriod.label, client: client.full_name })
+                : t("ledger.filterByMonth")
         }
         actions={
           sheet === "sharePeriod"
@@ -674,7 +677,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
           if (!customFrom || !customTo) return;
           const from = toDateOnly(customFrom)!;
           const to = toDateOnly(customTo)!;
-          const label = `${customFrom.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })} – ${customTo.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}`;
+          const label = `${customFrom.toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" })} – ${customTo.toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" })}`;
           setCustomRangeOpen(false);
           choosePeriod({ label, range: { from, to: to < from ? from : to } });
         }}
@@ -716,16 +719,17 @@ function CustomRangeSheet({
   onConfirm: () => void;
 }) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   return (
     <AppModal visible={visible} transparent animationType="slide" onRequestClose={onCancel}>
       <Pressable style={styles.backdrop} onPress={onCancel}>
         <Pressable
           style={[styles.sheet, { backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.lg }]}
         >
-          <Text style={[typography.subtitle, { color: colors.textPrimary, marginBottom: spacing.md }]}>Custom date range</Text>
-          <DateField label="From" value={from} onChange={onChangeFrom} maximumDate={to ?? new Date()} />
-          <DateField label="To" value={to} onChange={onChangeTo} minimumDate={from ?? undefined} maximumDate={new Date()} />
-          <Button label="Share this range" onPress={onConfirm} disabled={!from || !to} pill />
+          <Text style={[typography.subtitle, { color: colors.textPrimary, marginBottom: spacing.md }]}>{t("ledger.customRangeTitle")}</Text>
+          <DateField label={t("ledger.from")} value={from} onChange={onChangeFrom} maximumDate={to ?? new Date()} />
+          <DateField label={t("ledger.to")} value={to} onChange={onChangeTo} minimumDate={from ?? undefined} maximumDate={new Date()} />
+          <Button label={t("ledger.shareRange")} onPress={onConfirm} disabled={!from || !to} pill />
         </Pressable>
       </Pressable>
     </AppModal>
@@ -753,6 +757,7 @@ function MarkAsPaidSheet({
   onConfirm: () => void;
 }) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const isFee = request?.kind === "fee";
   return (
     <AppModal visible={!!request} transparent animationType="slide" onRequestClose={onCancel}>
@@ -761,20 +766,19 @@ function MarkAsPaidSheet({
           style={[styles.sheet, { backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.lg }]}
         >
           <Text style={[typography.subtitle, { color: colors.textPrimary, marginBottom: spacing.sm }]}>
-            {isFee ? "Mark fees as paid" : "Mark expenses as reimbursed"}
+            {isFee ? t("ledger.markFeesTitle") : t("ledger.markExpensesTitle")}
           </Text>
           <Text style={[typography.caption, { color: colors.textSecondary, marginBottom: spacing.md }]}>
-            Pending: {request ? formatINR(request.pending) : ""}. The full amount is recorded as the total {isFee ? "fee paid" : "reimbursement"}; a
-            smaller amount is recorded as partial.
+            {t(isFee ? "ledger.markFeesNote" : "ledger.markExpensesNote", { amount: request ? formatINR(request.pending) : "" })}
           </Text>
           <TextField
-            label={isFee ? "Amount received" : "Amount reimbursed"}
+            label={isFee ? t("ledger.amountReceived") : t("ledger.amountReimbursed")}
             value={amount}
             onChangeText={onChangeAmount}
             keyboardType="decimal-pad"
             error={error ?? undefined}
           />
-          <Button label={isSaving ? "Saving…" : "Mark as paid"} onPress={onConfirm} disabled={isSaving} pill />
+          <Button label={isSaving ? t("ledger.saving") : t("ledger.markPaid")} onPress={onConfirm} disabled={isSaving} pill />
         </Pressable>
       </Pressable>
     </AppModal>
@@ -812,24 +816,25 @@ async function openReceipt(path: string) {
   try {
     await Linking.openURL(await getReceiptUrl(path));
   } catch (err) {
-    alertMessage("Couldn't open receipt", friendlyErrorMessage(err));
+    alertMessage(tr("ledger.receiptFailed"), friendlyErrorMessage(err));
   }
 }
 
 function TransactionRow({ item, showCase }: { item: ClientTransaction; showCase: boolean }) {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const kind = kindOf(item);
   const isRefund = kind === "expenses" && item.is_refund;
   const tone = kind === "received" || isRefund ? colors.success : kind === "pending" ? colors.warning : colors.danger;
   const icon = kind === "received" || isRefund ? "arrow-down" : kind === "pending" ? "time-outline" : "arrow-up";
   const sign = kind === "received" || isRefund ? "+" : kind === "expenses" ? "−" : "";
-  const status = kind === "received" ? "Received" : kind === "pending" ? "Pending · tap to edit" : isRefund ? "Refund" : "Expense";
+  const status = kind === "received" ? t("ledger.received") : kind === "pending" ? t("ledger.pendingTapEdit") : isRefund ? t("ledger.refund") : t("ledger.expense");
 
   // Pending fees open the edit page; everything else opens read-only details.
   const onPress = () =>
     router.push(kind === "pending" ? `/(app)/transactions/receive?id=${item.id}` : `/(app)/transactions/${item.id}`);
 
-  const date = parseDay(item.transaction_date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const date = parseDay(item.transaction_date).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" });
 
   return (
     <Pressable
@@ -866,10 +871,10 @@ function TransactionRow({ item, showCase }: { item: ClientTransaction; showCase:
         <Text style={[typography.caption, { color: tone, fontSize: 11 }]}>{status}</Text>
         {item.receipt_path ? (
           <Pressable
-            onLongPress={holdLabel("View receipt")}
+            onLongPress={holdLabel(t("ledger.viewReceipt"))}
             onPress={() => openReceipt(item.receipt_path!)}
             hitSlop={8}
-            accessibilityLabel="View receipt"
+            accessibilityLabel={t("ledger.viewReceipt")}
             style={{ marginTop: 2 }}
           >
             <Ionicons name="receipt-outline" size={16} color={colors.brand} />

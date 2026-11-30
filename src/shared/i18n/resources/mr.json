@@ -279,7 +279,10 @@
   "priority": {
     "low": "कमी",
     "medium": "मध्यम",
-    "high": "जास्त"
+    "high": "जास्त",
+    "lowLabel": "कमी प्राधान्य",
+    "mediumLabel": "मध्यम प्राधान्य",
+    "highLabel": "जास्त प्राधान्य"
   },
   "caseForm": {
     "title": "केसचे शीर्षक *",
@@ -311,7 +314,8 @@
     "client": "क्लायंट",
     "courtBench": "न्यायालय आणि खंडपीठ",
     "notesPlaceholder": "उदा. क्लायंटला WhatsApp वर अपडेट हवे आहेत",
-    "create": "केस तयार करा"
+    "create": "केस तयार करा",
+    "titlePlaceholder": "उदा. शर्मा विरुद्ध वर्मा"
   },
   "overview": {
     "change": "बदला ›",
@@ -455,5 +459,9 @@
     "refund": "परतावा",
     "expense": "खर्च",
     "viewReceipt": "पावती पहा"
+  },
+  "select": {
+    "searchOrType": "शोधा किंवा टाइप करा",
+    "search": "शोधा"
   }
 }

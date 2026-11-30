@@ -56,7 +56,7 @@ export function CaseBriefCard({ caseItem, onPress, onEdit, onHearingChanged }: P
         <View style={[styles.inlineRow, { marginTop: spacing.sm }]}>
           <View style={[styles.dot, { backgroundColor: priorityColor }]} />
           <Text style={[typography.body, { color: "rgba(255,255,255,0.72)" }]}>
-            {caseItem.priority.charAt(0).toUpperCase() + caseItem.priority.slice(1)} priority
+            {t(`priority.${caseItem.priority}Label`)}
           </Text>
         </View>
 

@@ -26,5 +26,6 @@ export function codeForLanguageName(name: string): LanguageCode | null {
 }
 
 export function nameForLanguageCode(code: string): string {
-  return SUPPORTED_LANGUAGES.find((l) => l.code === code)?.name ?? "English";
+  // In its own script (मराठी): the row is read by someone using that language.
+  return SUPPORTED_LANGUAGES.find((l) => l.code === code)?.native ?? "English";
 }

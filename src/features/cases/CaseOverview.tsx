@@ -359,7 +359,7 @@ function CaseEditForm({
         <SectionTitle icon="folder-open-outline" title={t("caseForm.case")} />
         <TextField
           label={t("caseForm.title")}
-          placeholder="e.g. Sharma vs. Verma"
+          placeholder={t("caseForm.titlePlaceholder")}
           value={title}
           onChangeText={setTitle}
           onBlur={() => setTouched((t) => ({ ...t, title: true }))}

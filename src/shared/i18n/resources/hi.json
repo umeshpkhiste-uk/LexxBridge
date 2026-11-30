@@ -279,7 +279,10 @@
   "priority": {
     "low": "कम",
     "medium": "मध्यम",
-    "high": "अधिक"
+    "high": "अधिक",
+    "lowLabel": "कम प्राथमिकता",
+    "mediumLabel": "मध्यम प्राथमिकता",
+    "highLabel": "अधिक प्राथमिकता"
   },
   "caseForm": {
     "title": "केस का शीर्षक *",
@@ -311,7 +314,8 @@
     "client": "क्लाइंट",
     "courtBench": "न्यायालय और बेंच",
     "notesPlaceholder": "जैसे क्लाइंट WhatsApp पर अपडेट चाहते हैं",
-    "create": "केस बनाएँ"
+    "create": "केस बनाएँ",
+    "titlePlaceholder": "जैसे शर्मा बनाम वर्मा"
   },
   "overview": {
     "change": "बदलें ›",
@@ -455,5 +459,9 @@
     "refund": "वापसी",
     "expense": "खर्च",
     "viewReceipt": "रसीद देखें"
+  },
+  "select": {
+    "searchOrType": "खोजें या टाइप करें",
+    "search": "खोजें"
   }
 }

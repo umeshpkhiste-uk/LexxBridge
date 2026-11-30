@@ -279,7 +279,10 @@
   "priority": {
     "low": "Low",
     "medium": "Medium",
-    "high": "High"
+    "high": "High",
+    "lowLabel": "Low priority",
+    "mediumLabel": "Medium priority",
+    "highLabel": "High priority"
   },
   "caseForm": {
     "title": "Case title *",
@@ -311,7 +314,8 @@
     "client": "Client",
     "courtBench": "Court & bench",
     "notesPlaceholder": "e.g. Client prefers WhatsApp updates",
-    "create": "Create case"
+    "create": "Create case",
+    "titlePlaceholder": "e.g. Sharma vs. Verma"
   },
   "overview": {
     "change": "Change ›",
@@ -455,5 +459,9 @@
     "refund": "Refund",
     "expense": "Expense",
     "viewReceipt": "View receipt"
+  },
+  "select": {
+    "searchOrType": "Search or type",
+    "search": "Search"
   }
 }

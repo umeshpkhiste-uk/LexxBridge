@@ -181,7 +181,7 @@ export default function NewCaseScreen() {
       <Text style={[typography.subtitle, { color: colors.brand, marginBottom: spacing.sm }]}>{t("caseForm.case")}</Text>
       <TextField
         label={t("caseForm.title")}
-        placeholder="e.g. Sharma vs. Verma"
+        placeholder={t("caseForm.titlePlaceholder")}
         value={title}
         onChangeText={setTitle}
         onBlur={() => setTouched((t) => ({ ...t, title: true }))}

@@ -15,6 +15,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppModal } from "./AppModal";
 import { measureAnchor, type MenuAnchor } from "./menuAnchor";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "./theme";
 
 export type SelectOption<T extends string> = {
@@ -68,6 +69,7 @@ export function SelectField<T extends string>({
   error,
 }: Props<T>) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const fieldRef = useRef<ViewInstance>(null);
@@ -252,7 +254,7 @@ export function SelectField<T extends string>({
                           value={query}
                           onChangeText={setQuery}
                           placeholder={
-                            allowCustom ? "Search or type" : "Search"
+                            allowCustom ? t("select.searchOrType") : t("select.search")
                           }
                           placeholderTextColor={colors.textSecondary}
                           keyboardType={searchKeyboard}

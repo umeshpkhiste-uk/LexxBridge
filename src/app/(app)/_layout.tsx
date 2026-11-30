@@ -54,9 +54,6 @@ export default function AppLayout() {
         <Stack.Screen name="transactions/receive" options={{ presentation: "modal", headerShown: true, title: t("header.editPayment") }} />
         <Stack.Screen name="transactions/[id]" options={{ headerShown: true, title: t("header.paymentDetails") }} />
         <Stack.Screen name="network/[id]" options={{ headerShown: true, title: "" }} />
-        <Stack.Screen name="community/new" options={{ presentation: "modal", headerShown: true, title: t("header.newCommunity") }} />
-        <Stack.Screen name="community/[id]" options={{ headerShown: true, title: "" }} />
-        <Stack.Screen name="community/[id]/members" options={{ headerShown: true, title: t("header.members") }} />
         <Stack.Screen name="subscription" options={{ headerShown: true, title: t("header.subscription") }} />
         <Stack.Screen name="posts/new" options={{ presentation: "modal", headerShown: true, title: t("header.newPost") }} />
         <Stack.Screen name="posts/[id]" options={{ headerShown: true, title: "" }} />

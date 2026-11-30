@@ -4,7 +4,7 @@ import { useGuardedPress } from "@/shared/lib/useGuardedPress";
 import { useTheme } from "@/shared/ui/theme";
 
 /** Compact icon+label pill used for secondary actions across the Network
- * tab's segments (e.g. "Find colleagues", "Start chat", "Create a community"). */
+ * tab's segments (e.g. "Find colleagues", "Start chat"). */
 export function SmallButton({
   icon,
   label,

@@ -49,9 +49,6 @@ import { RemoteImage } from "@/shared/ui/RemoteImage";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
 
-// Community is switched off until users ask for it — its screens
-// (src/app/(app)/community, src/features/community) and tables are kept,
-// so bringing it back is re-adding it here.
 type Segment = "feed" | "connections" | "messages";
 const SEGMENTS: Segment[] = ["feed", "connections", "messages"];
 

@@ -91,7 +91,7 @@ export function SignInForm() {
         )}
       />
 
-      <Link href="/(auth)/forgot-password" style={{ alignSelf: "flex-end", marginBottom: spacing.lg }}>
+      <Link href="/(auth)/forgot-password" style={{ alignSelf: "flex-end", paddingVertical: 12, marginTop: -12, marginBottom: spacing.lg - 12 }}>
         <Text style={[typography.caption, { color: colors.accent, fontWeight: "600" }]}>{t("signIn.forgot")}</Text>
       </Link>
 

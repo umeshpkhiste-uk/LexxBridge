@@ -249,7 +249,9 @@ export default function HomeScreen() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: colors.background }} edges={["top"]}>
       <ScrollView
-        contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.xxl }}
+        // Extra bottom room: the floating + (56 + 16 above the tab bar) must not
+        // permanently cover the last cards or the calendar's last column.
+        contentContainerStyle={{ padding: spacing.lg, paddingTop: spacing.lg, paddingBottom: spacing.xxl + 72 }}
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={colors.brand} />}
       >
@@ -362,7 +364,7 @@ export default function HomeScreen() {
 
         {/* Current cases */}
         <SectionHeader
-          title={search ? t("home.matchingCases") : t("home.casesCount", { count: currentCases.length })}
+          title={search ? t("home.matchingCases") : isLoading ? t("tabs.cases") : t("home.casesCount", { count: currentCases.length })}
           action={{ label: t("common.viewAll"), onPress: () => router.push("/(app)/(tabs)/cases") }}
           colors={colors}
           typography={typography}
@@ -588,7 +590,7 @@ function SectionHeader({
     <View style={[styles.sectionHeader, { marginTop: spacing.xl, marginBottom: spacing.md }]}>
       <Text style={[typography.title, { color: colors.textPrimary }]}>{title}</Text>
       {action ? (
-        <Pressable onPress={action.onPress} hitSlop={8}>
+        <Pressable onPress={action.onPress} hitSlop={8} style={{ minHeight: 44, justifyContent: "center", paddingLeft: 12 }}>
           <Text style={[typography.bodyStrong, { color: colors.textSecondary }]}>{action.label}</Text>
         </Pressable>
       ) : null}

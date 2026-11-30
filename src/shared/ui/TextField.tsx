@@ -57,7 +57,7 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
             onPress={() => setIsRevealed((v) => !v)}
             hitSlop={8}
             accessibilityLabel={isRevealed ? t("field.hidePassword") : t("field.showPassword")}
-            style={{ position: "absolute", right: spacing.md }}
+            style={{ position: "absolute", right: spacing.md - 12, ...TAP_TARGET }}
           >
             <Ionicons name={isRevealed ? "eye-off-outline" : "eye-outline"} size={20} color={colors.textSecondary} />
           </Pressable>
@@ -69,6 +69,9 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
     </View>
   );
 });
+
+// At least 44x44 so the small eye icon is easy to hit.
+const TAP_TARGET = { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" } as const;
 
 const styles = StyleSheet.create({
   input: {

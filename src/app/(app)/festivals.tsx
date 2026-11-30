@@ -65,13 +65,13 @@ export default function FestivalsScreen() {
       </Text>
 
       <View style={styles.header}>
-        <Pressable onLongPress={holdLabel(t("calendar.previousMonth"))} onPress={() => canGoBack && changeMonth(-1)} hitSlop={8} disabled={!canGoBack} accessibilityLabel={t("calendar.previousMonth")}>
+        <Pressable onLongPress={holdLabel(t("calendar.previousMonth"))} onPress={() => canGoBack && changeMonth(-1)} style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }} disabled={!canGoBack} accessibilityLabel={t("calendar.previousMonth")}>
           <Ionicons name="chevron-back" size={22} color={canGoBack ? colors.textPrimary : colors.border} />
         </Pressable>
         <Text style={[typography.title, { color: colors.textPrimary }]}>
           {month.toLocaleDateString(dateLocale(), { month: "long", year: "numeric" })}
         </Text>
-        <Pressable onLongPress={holdLabel(t("calendar.nextMonth"))} onPress={() => canGoForward && changeMonth(1)} hitSlop={8} disabled={!canGoForward} accessibilityLabel={t("calendar.nextMonth")}>
+        <Pressable onLongPress={holdLabel(t("calendar.nextMonth"))} onPress={() => canGoForward && changeMonth(1)} style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }} disabled={!canGoForward} accessibilityLabel={t("calendar.nextMonth")}>
           <Ionicons name="chevron-forward" size={22} color={canGoForward ? colors.textPrimary : colors.border} />
         </Pressable>
       </View>

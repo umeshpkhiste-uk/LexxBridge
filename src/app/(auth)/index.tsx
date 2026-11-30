@@ -259,7 +259,7 @@ export default function WelcomeScreen() {
             </Pressable>
           </View>
 
-          <Link href="/(auth)/sign-up" style={{ marginTop: spacing.md, alignSelf: "center" }}>
+          <Link href="/(auth)/sign-up" style={{ marginTop: spacing.md - 12, paddingVertical: 12, alignSelf: "center" }}>
             <Text style={[typography.caption, { color: colors.textSecondary, textAlign: "center" }]}>
               {t("welcome.noAccount")} <Text style={{ color: colors.accent, fontWeight: "600" }}>{t("welcome.signUp")}</Text>
             </Text>

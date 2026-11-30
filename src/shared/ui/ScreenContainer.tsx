@@ -9,6 +9,9 @@ type Props = PropsWithChildren<{
   style?: ViewStyle;
 }>;
 
+const BELOW_FIELD = 96;
+const TOP_KEEP = 96;
+
 export function ScreenContainer({ children, scroll = false, style }: Props) {
   const { colors, spacing } = useTheme();
   // A navigation header already clears the status bar; adding the top inset
@@ -25,8 +28,12 @@ export function ScreenContainer({ children, scroll = false, style }: Props) {
       // Wait a frame or two for the padding to apply, so the scroll range exists.
       setTimeout(() => {
         TextInput.State.currentlyFocusedInput()?.measureInWindow((_x, y, _w, h) => {
-          const hidden = y + h + spacing.md - e.endCoordinates.screenY;
-          if (hidden > 0) scrollRef.current?.scrollTo({ y: offsetY.current + hidden });
+          // Also bring ~one button's height below the field into view, so the
+          // form's next action (Sign In, Save) isn't left under the keyboard —
+          // but never scroll the field itself up past the top of the screen.
+          const hidden = y + h + spacing.md + BELOW_FIELD - e.endCoordinates.screenY;
+          const scrollBy = Math.min(hidden, y - TOP_KEEP);
+          if (scrollBy > 0) scrollRef.current?.scrollTo({ y: offsetY.current + scrollBy });
         });
       }, 100);
     });

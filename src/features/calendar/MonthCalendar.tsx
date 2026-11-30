@@ -83,11 +83,11 @@ export function MonthCalendar({ visibleMonth, selectedDate, items, onSelectDate,
             <Text style={[typography.body, { color: colors.textSecondary, fontSize: 17 }]}>{weekday}</Text>
           </Text>
         </Pressable>
-        <View style={{ flexDirection: "row", gap: spacing.md }}>
-          <Pressable onLongPress={holdLabel(t("calendar.previousMonth"))} onPress={() => onChangeMonth(-1)} hitSlop={8} accessibilityLabel={t("calendar.previousMonth")}>
+        <View style={{ flexDirection: "row" }}>
+          <Pressable onLongPress={holdLabel(t("calendar.previousMonth"))} onPress={() => onChangeMonth(-1)} style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }} accessibilityLabel={t("calendar.previousMonth")}>
             <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
           </Pressable>
-          <Pressable onLongPress={holdLabel(t("calendar.nextMonth"))} onPress={() => onChangeMonth(1)} hitSlop={8} accessibilityLabel={t("calendar.nextMonth")}>
+          <Pressable onLongPress={holdLabel(t("calendar.nextMonth"))} onPress={() => onChangeMonth(1)} style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }} accessibilityLabel={t("calendar.nextMonth")}>
             <Ionicons name="chevron-forward" size={22} color={colors.textPrimary} />
           </Pressable>
         </View>

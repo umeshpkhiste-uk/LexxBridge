@@ -56,7 +56,7 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
   return (
     <View>
       <View style={styles.header}>
-        <Pressable onLongPress={holdLabel(t("calendar.previousMonth"))} onPress={() => onChangeMonth(-1)} hitSlop={8} accessibilityLabel={t("calendar.previousMonth")}>
+        <Pressable onLongPress={holdLabel(t("calendar.previousMonth"))} onPress={() => onChangeMonth(-1)} style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }} accessibilityLabel={t("calendar.previousMonth")}>
           <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
         </Pressable>
         <Pressable onPress={onToday} accessibilityLabel={t("calendar.goToToday")}>
@@ -64,7 +64,7 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
             {visibleMonth.toLocaleDateString(locale, { month: "long", year: "numeric" })}
           </Text>
         </Pressable>
-        <Pressable onLongPress={holdLabel(t("calendar.nextMonth"))} onPress={() => onChangeMonth(1)} hitSlop={8} accessibilityLabel={t("calendar.nextMonth")}>
+        <Pressable onLongPress={holdLabel(t("calendar.nextMonth"))} onPress={() => onChangeMonth(1)} style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }} accessibilityLabel={t("calendar.nextMonth")}>
           <Ionicons name="chevron-forward" size={22} color={colors.textPrimary} />
         </Pressable>
       </View>

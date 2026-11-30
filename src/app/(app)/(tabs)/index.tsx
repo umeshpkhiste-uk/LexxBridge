@@ -671,7 +671,7 @@ function HearingDayCard({
         <>
           <Text style={[typography.caption, { color: muted, marginTop: spacing.md }]}>
             {time(first.hearing_at)}
-            {first.court ? ` · ${first.court}` : ""}
+            {first.court ? ` · ${dataLabel(first.court)}` : ""}
           </Text>
           <Text style={[typography.bodyStrong, { color: fg, fontSize: 16, marginTop: 2 }]} numberOfLines={2}>
             {first.cases?.title ?? t("common.hearing")}

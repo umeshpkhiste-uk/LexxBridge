@@ -26,7 +26,7 @@ export function CaseBriefCard({ caseItem, onPress, onEdit, onHearingChanged }: P
   const [hearingSheetOpen, setHearingSheetOpen] = useState(false);
   const hasUpcoming = !!caseItem.next_hearing_at && new Date(caseItem.next_hearing_at) >= new Date(new Date().setHours(0, 0, 0, 0));
   const priorityColor = caseItem.priority === "high" ? colors.danger : caseItem.priority === "medium" ? colors.warning : colors.success;
-  const overline = [caseItem.case_type && dataLabel(caseItem.case_type), caseItem.court].filter(Boolean).join("  ·  ");
+  const overline = [caseItem.case_type && dataLabel(caseItem.case_type), caseItem.court && dataLabel(caseItem.court)].filter(Boolean).join("  ·  ");
 
   return (
     <>

@@ -458,7 +458,9 @@
     "pendingTapEdit": "Pending · tap to edit",
     "refund": "Refund",
     "expense": "Expense",
-    "viewReceipt": "View receipt"
+    "viewReceipt": "View receipt",
+    "txnCount_one": "{{count}} transaction",
+    "txnCount_other": "{{count}} transactions"
   },
   "select": {
     "searchOrType": "Search or type",
@@ -1285,5 +1287,18 @@
     "a7": "Tap \"Forgot password?\" on the log in screen, or Profile → Settings → Change password when signed in. We'll email you a reset link — open it on this device.",
     "q8": "Can I get a copy of my data or delete my account?",
     "a8": "Yes. Profile → Settings → Export my data shares a full copy of everything you own. Delete account permanently removes your account and all its records."
+  },
+  "paywall": {
+    "subscribeHint": "{{limit}} Subscribe to the monthly plan for unlimited clients and full use of every feature.",
+    "subscribe": "Subscribe",
+    "limitTitle": "Free plan limit reached",
+    "limitBody": "You've added {{count}} clients — the most the free plan allows.",
+    "notIncludedTitle": "Not included in the free plan",
+    "notIncludedBody": "Payment reminders and fee statements (WhatsApp, email, SMS and PDF) aren't included in the free plan."
+  },
+  "ph": {
+    "phone": "e.g. 98765 43210",
+    "email": "e.g. ramesh@example.com",
+    "caseNumber": "e.g. CS/123/2024 or CNR"
   }
 }

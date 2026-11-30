@@ -212,7 +212,7 @@ export default function NewClientScreen() {
       ) : null}
       <TextField
         label={t("clientForm.phone")}
-        placeholder="e.g. 98765 43210"
+        placeholder={t("ph.phone")}
         value={phone}
         onChangeText={setPhone}
         onBlur={() => {
@@ -226,7 +226,7 @@ export default function NewClientScreen() {
       />
       <TextField
         label={t("signIn.email")}
-        placeholder="e.g. ramesh@example.com"
+        placeholder={t("ph.email")}
         value={email}
         onChangeText={setEmail}
         autoCapitalize="none"

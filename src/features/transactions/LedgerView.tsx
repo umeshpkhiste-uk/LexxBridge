@@ -408,7 +408,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
             </View>
             {caseDetail?.court || caseDetail?.case_type ? (
               <Text style={[typography.caption, { color: onHeroMuted, marginTop: spacing.xs }]} numberOfLines={1}>
-                {[caseDetail.case_type && dataLabel(caseDetail.case_type), caseDetail.court].filter(Boolean).join(" · ")}
+                {[caseDetail.case_type && dataLabel(caseDetail.case_type), caseDetail.court && dataLabel(caseDetail.court)].filter(Boolean).join(" · ")}
               </Text>
             ) : null}
           </View>
@@ -632,7 +632,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
               >
                 <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{monthLabel(key)}</Text>
                 <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                  {items.length} transaction{items.length > 1 ? "s" : ""}
+                  {t("ledger.txnCount", { count: items.length })}
                 </Text>
               </View>
               {items.map((t) => (

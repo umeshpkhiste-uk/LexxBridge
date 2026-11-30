@@ -457,7 +457,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
         />
         <TextField
           label={t("pe.mobile")}
-          placeholder="e.g. 98765 43210"
+          placeholder={t("ph.phone")}
           value={phone}
           onChangeText={setPhone}
           onBlur={() => {

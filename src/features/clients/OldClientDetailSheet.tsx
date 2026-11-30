@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { downloadCaseHandoverPdf } from "@/features/cases/caseHandover";
 import { AppModal } from "@/shared/ui/AppModal";
 import { Badge } from "@/shared/ui/Badge";
+import { dataLabel } from "@/shared/i18n/dataLabels";
 import { useTheme } from "@/shared/ui/theme";
 import { ClientListItem } from "./api";
 import { ClientAvatar } from "./ClientAvatar";
@@ -118,7 +119,7 @@ export function OldClientDetailSheet({ client, onClose }: Props) {
                         <Ionicons name="document-outline" size={16} color={colors.brand} />
                       </Pressable>
                     </View>
-                    {c.court ? <Badge label={c.court} tone="neutral" /> : null}
+                    {c.court ? <Badge label={dataLabel(c.court)} tone="neutral" /> : null}
                     {c.discontinued_at ? (
                       <Text style={[typography.caption, { color: colors.textSecondary }]}>
                         Discontinued {formatDay(c.discontinued_at)}

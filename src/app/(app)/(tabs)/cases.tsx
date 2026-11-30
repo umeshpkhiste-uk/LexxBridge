@@ -22,6 +22,7 @@ import { HomeButton } from "@/shared/ui/HomeButton";
 import { alertMessage } from "@/shared/lib/alert";
 import { ErrorView, LoadingView } from "@/shared/ui/LoadState";
 import { useTranslation } from "react-i18next";
+import { dataLabel } from "@/shared/i18n/dataLabels";
 import { useTheme } from "@/shared/ui/theme";
 import { IMAGE_MAX_SIDE, shrinkImage } from "@/shared/lib/shrinkImage";
 import { holdLabel } from "@/shared/ui/HoldLabel";
@@ -256,7 +257,7 @@ export default function CasesScreen() {
                         {shown.title}
                       </Text>
                       <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-                        {shown.court ? <Badge label={shown.court} tone="neutral" /> : null}
+                        {shown.court ? <Badge label={dataLabel(shown.court)} tone="neutral" /> : null}
                         {more > 0 ? <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("common.moreCount", { count: more })}</Text> : null}
                       </View>
                     </>

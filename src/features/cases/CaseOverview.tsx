@@ -186,7 +186,7 @@ export function CaseOverview({
       {/* Details */}
       <View style={card}>
         <SectionTitle icon="business-outline" title={t("overview.caseDetails")} />
-        <DetailRow label={t("caseForm.court")} value={caseDetail.court} />
+        <DetailRow label={t("caseForm.court")} value={caseDetail.court && dataLabel(caseDetail.court)} />
         <DetailRow label={t("caseForm.bench")} value={caseDetail.bench} />
         <DetailRow label={t("caseForm.type")} value={caseDetail.case_type && dataLabel(caseDetail.case_type)} />
         <DetailRow label={t("caseForm.feeShort")} value={caseDetail.agreed_fee !== null ? formatINR(Number(caseDetail.agreed_fee)) : null} last />
@@ -368,7 +368,7 @@ function CaseEditForm({
         />
         <TextField
           label={t("caseForm.number")}
-          placeholder="e.g. CS/123/2024 or CNR"
+          placeholder={t("ph.caseNumber")}
           value={caseNumber}
           onChangeText={setCaseNumber}
           onBlur={() => {
@@ -391,7 +391,7 @@ function CaseEditForm({
         />
         <TextField
           label={t("caseForm.fee")}
-          placeholder="e.g. 25000"
+          placeholder={t("txn.feePlaceholder")}
           value={agreedFee}
           onChangeText={setAgreedFee}
           onBlur={() => setTouched((t) => ({ ...t, agreedFee: true }))}
@@ -413,7 +413,7 @@ function CaseEditForm({
           label={t("caseForm.court")}
           icon="business-outline"
           value={court || null}
-          options={COURT_OPTIONS.map((c) => ({ value: c, label: c }))}
+          options={COURT_OPTIONS.map((c) => ({ value: c, label: dataLabel(c) }))}
           onChange={setCourt}
           allowCustom
           placeholder={t("caseForm.selectCourt")}

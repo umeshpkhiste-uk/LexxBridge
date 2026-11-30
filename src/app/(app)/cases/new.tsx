@@ -190,7 +190,7 @@ export default function NewCaseScreen() {
       />
       <TextField
         label={t("caseForm.number")}
-        placeholder="e.g. CS/123/2024 or CNR"
+        placeholder={t("ph.caseNumber")}
         value={caseNumber}
         onChangeText={setCaseNumber}
         onBlur={() => {
@@ -213,7 +213,7 @@ export default function NewCaseScreen() {
       />
       <TextField
         label={t("caseForm.fee")}
-        placeholder="e.g. 25000"
+        placeholder={t("txn.feePlaceholder")}
         value={agreedFee}
         onChangeText={setAgreedFee}
         onBlur={() => setTouched((t) => ({ ...t, agreedFee: true }))}
@@ -233,7 +233,7 @@ export default function NewCaseScreen() {
         label={t("caseForm.court")}
         icon="business-outline"
         value={court || null}
-        options={COURT_OPTIONS.map((c) => ({ value: c, label: c }))}
+        options={COURT_OPTIONS.map((c) => ({ value: c, label: dataLabel(c) }))}
         onChange={setCourt}
         allowCustom
         placeholder={t("caseForm.selectCourt")}

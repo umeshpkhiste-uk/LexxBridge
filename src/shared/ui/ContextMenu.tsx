@@ -58,7 +58,12 @@ export function ContextMenu({ visible, anchor, title, actions, onClose }: Props)
   left = Math.min(Math.max(left, MARGIN), Math.max(windowWidth - cardWidth - MARGIN, MARGIN));
 
   const fitsBelow = anchor.y + anchor.height + MARGIN + cardHeight <= windowHeight - insets.bottom - MARGIN;
-  const top = fitsBelow ? anchor.y + anchor.height + MARGIN : Math.max(anchor.y - cardHeight - MARGIN, insets.top + MARGIN);
+  // Above the anchor, pin the menu's bottom edge rather than computing a top
+  // from the measured height: at large text a label can wrap after that
+  // measurement, and the last row was cut off.
+  const vertical = fitsBelow
+    ? { top: anchor.y + anchor.height + MARGIN }
+    : { bottom: windowHeight - anchor.y + MARGIN, maxHeight: anchor.y - insets.top - MARGIN * 2 };
 
   return (
     <Modal visible transparent animationType="none" onRequestClose={onClose}>
@@ -73,7 +78,7 @@ export function ContextMenu({ visible, anchor, title, actions, onClose }: Props)
               maxWidth: Math.min(CARD_MAX_WIDTH, windowWidth - MARGIN * 2),
               opacity: size ? 1 : 0,
               left,
-              top,
+              ...vertical,
             },
           ]}
         >

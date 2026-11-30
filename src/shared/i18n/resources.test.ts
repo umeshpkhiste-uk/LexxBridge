@@ -49,7 +49,7 @@ function sourceFiles(dir: string): string[] {
 it("every t(\"…\") key used in the app exists in en.json", () => {
   const missing = new Set<string>();
   for (const file of sourceFiles(join(__dirname, "../.."))) {
-    for (const match of readFileSync(file, "utf8").matchAll(/\bt\(\s*"([\w.]+)"/g)) {
+    for (const match of readFileSync(file, "utf8").matchAll(/\btr?\(\s*"([\w.]+)"/g)) {
       if (!(match[1] in EN)) missing.add(`${match[1]} (${file.split("/src/")[1]})`);
     }
   }

@@ -3,6 +3,8 @@ import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { alertMessage } from "@/shared/lib/alert";
+import { useTranslation } from "react-i18next";
+import { t as tr } from "@/shared/i18n/instance";
 import { useTheme } from "@/shared/ui/theme";
 import { IMAGE_MAX_SIDE, shrinkImage } from "../lib/shrinkImage";
 import { holdLabel } from "./HoldLabel";
@@ -30,7 +32,7 @@ function mimeFromUri(uri: string): string | null {
 export function ReceiptPicker({
   value,
   onChange,
-  label = "Receipt / payment screenshot (optional)",
+  label,
   allowedMimeTypes,
 }: {
   value: PickedReceipt | null;
@@ -43,12 +45,13 @@ export function ReceiptPicker({
   allowedMimeTypes?: string[];
 }) {
   const { colors, spacing, radius, typography } = useTheme();
+  useTranslation();
 
   const pick = async (source: "camera" | "library") => {
     const permission =
       source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      alertMessage("Permission needed", `Allow ${source === "camera" ? "camera" : "photo"} access in Settings to attach a receipt.`);
+      alertMessage(tr("common.permissionNeeded"), tr(source === "camera" ? "receipt.cameraPermission" : "receipt.photoPermission"));
       return;
     }
     const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.7 };
@@ -58,7 +61,7 @@ export function ReceiptPicker({
 
     const mimeType = normalizeMimeType(asset.mimeType ?? mimeFromUri(asset.uri) ?? "image/jpeg");
     if (allowedMimeTypes && !allowedMimeTypes.includes(mimeType)) {
-      alertMessage("Unsupported format", "Please upload a PNG or JPEG/JPG image, or take a new photo.");
+      alertMessage(tr("receipt.unsupportedTitle"), tr("receipt.unsupported"));
       return;
     }
     const photo = await shrinkImage({ ...asset, mimeType }, IMAGE_MAX_SIDE.receipt);
@@ -67,18 +70,18 @@ export function ReceiptPicker({
 
   return (
     <View style={{ marginBottom: spacing.md }}>
-      <Text style={[typography.label, { color: colors.textSecondary, marginBottom: spacing.xs }]}>{label}</Text>
+      <Text style={[typography.label, { color: colors.textSecondary, marginBottom: spacing.xs }]}>{label ?? tr("receipt.label")}</Text>
       {value ? (
         <View style={[styles.preview, { borderColor: colors.border, borderRadius: radius.lg }]}>
           <Image source={{ uri: value.uri }} style={{ width: "100%", height: 200 }} contentFit="cover" />
           <View style={[styles.previewActions, { padding: spacing.sm, backgroundColor: colors.surface }]}>
-            <Pressable onLongPress={holdLabel("Retake photo")} onPress={() => pick("camera")} style={styles.previewAction} accessibilityLabel="Retake photo">
+            <Pressable onLongPress={holdLabel(tr("receipt.retake"))} onPress={() => pick("camera")} style={styles.previewAction} accessibilityLabel={tr("receipt.retake")}>
               <Ionicons name="camera-outline" size={18} color={colors.brand} />
             </Pressable>
-            <Pressable onLongPress={holdLabel("Choose another image")} onPress={() => pick("library")} style={styles.previewAction} accessibilityLabel="Choose another image">
+            <Pressable onLongPress={holdLabel(tr("receipt.chooseAnother"))} onPress={() => pick("library")} style={styles.previewAction} accessibilityLabel={tr("receipt.chooseAnother")}>
               <Ionicons name="images-outline" size={18} color={colors.brand} />
             </Pressable>
-            <Pressable onLongPress={holdLabel("Remove receipt")} onPress={() => onChange(null)} style={styles.previewAction} accessibilityLabel="Remove receipt">
+            <Pressable onLongPress={holdLabel(tr("receipt.remove"))} onPress={() => onChange(null)} style={styles.previewAction} accessibilityLabel={tr("receipt.remove")}>
               <Ionicons name="trash-outline" size={18} color={colors.danger} />
             </Pressable>
           </View>
@@ -87,21 +90,21 @@ export function ReceiptPicker({
         <View style={{ flexDirection: "row", gap: spacing.sm }}>
           {(
             [
-              { source: "camera", icon: "camera-outline", label: "Take photo" },
-              { source: "library", icon: "cloud-upload-outline", label: "Upload image" },
+              { source: "camera", icon: "camera-outline", label: "receipt.takePhoto" },
+              { source: "library", icon: "cloud-upload-outline", label: "receipt.upload" },
             ] as const
           ).map((b) => (
             <Pressable
               key={b.source}
               onPress={() => pick(b.source)}
-              accessibilityLabel={b.label}
+              accessibilityLabel={tr(b.label)}
               style={({ pressed }) => [
                 styles.pickButton,
                 { borderColor: colors.border, borderRadius: radius.lg, backgroundColor: pressed ? colors.surfaceAlt : colors.surface },
               ]}
             >
               <Ionicons name={b.icon} size={24} color={colors.brand} />
-              <Text style={[typography.label, { color: colors.textPrimary }]}>{b.label}</Text>
+              <Text style={[typography.label, { color: colors.textPrimary }]}>{tr(b.label)}</Text>
             </Pressable>
           ))}
         </View>

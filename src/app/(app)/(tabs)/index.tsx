@@ -35,6 +35,7 @@ import { useAppWidth } from "@/shared/ui/appFrame";
 import { ErrorView, LoadingView } from "@/shared/ui/LoadState";
 import { RemoteImage } from "@/shared/ui/RemoteImage";
 import { dateLocale, t as tr } from "@/shared/i18n/instance";
+import { dataLabel } from "@/shared/i18n/dataLabels";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
 
@@ -655,7 +656,7 @@ function HearingDayCard({
                 {time(h.hearing_at)} · {h.cases?.title ?? t("common.hearing")}
               </Text>
               <Text style={[typography.caption, { color: muted }]} numberOfLines={1}>
-                {[h.cases?.clients?.full_name, h.cases?.case_type].filter(Boolean).join(" · ") || "—"}
+                {[h.cases?.clients?.full_name, h.cases?.case_type && dataLabel(h.cases.case_type)].filter(Boolean).join(" · ") || "—"}
               </Text>
             </View>
           ))}
@@ -687,7 +688,7 @@ function HearingDayCard({
           <View style={[styles.detailRow, { marginTop: 4 }]}>
             <Ionicons name="pricetag-outline" size={14} color={muted} />
             <Text style={[typography.caption, { color: muted, flexShrink: 1 }]} numberOfLines={1}>
-              {first.cases?.case_type ?? t("home.caseTypeNotSet")}
+              {first.cases?.case_type ? dataLabel(first.cases.case_type) : t("home.caseTypeNotSet")}
             </Text>
           </View>
         </>
@@ -739,7 +740,7 @@ function CaseCard({
       <View style={styles.cardTop}>
         {item.case_type ? (
           <Text style={[typography.label, styles.overline, { color: colors.accent, flex: 1 }]} numberOfLines={1}>
-            {item.case_type.toUpperCase()}
+            {dataLabel(item.case_type).toUpperCase()}
           </Text>
         ) : (
           <View style={{ flex: 1 }} />

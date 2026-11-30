@@ -462,6 +462,46 @@
   },
   "select": {
     "searchOrType": "शोधा किंवा टाइप करा",
-    "search": "शोधा"
+    "search": "शोधा",
+    "notSelected": "निवडलेले नाही"
+  },
+  "txn": {
+    "validFee": "वैध एकूण फी टाका",
+    "enterReceived": "मिळालेली रक्कम टाका",
+    "enterAmount": "रक्कम टाका",
+    "amountInvalid": "रक्कम: वैध रक्कम टाका",
+    "income": "उत्पन्न",
+    "expense": "खर्च",
+    "refundReceived": "परतावा मिळाला",
+    "category": "प्रकार",
+    "feesFor": "ठरलेली एकूण फी (₹) · {{case}}",
+    "feePlaceholder": "उदा. 25000",
+    "newTotal": "नवीन एकूण फी",
+    "cancelEditFee": "एकूण फी बदलणे रद्द करा",
+    "feeLocked": "एकूण फी {{amount}}, लॉक आहे",
+    "editFee": "एकूण फी बदला",
+    "feeHintNew": "या केसची पूर्ण फी. थकबाकी = एकूण फी − मिळालेली रक्कम.",
+    "feeHintEditing": "हे बदलल्यास केसची एकूण फी बदलेल.",
+    "feeHintLocked": "लॉक आहे. बदलण्यासाठी पेन्सिल दाबा, उदा. फी वाढल्यास.",
+    "amountReceived": "मिळालेली रक्कम (₹)",
+    "amountRefunded": "परत मिळालेली रक्कम (₹)",
+    "amount": "रक्कम (₹)",
+    "amountPlaceholder": "उदा. 5000",
+    "paymentMethod": "पेमेंटची पद्धत",
+    "selectPaymentMethod": "पेमेंटची पद्धत निवडा (ऐच्छिक)",
+    "notesPlaceholder": "उदा. UPI ने भरले, पावती WhatsApp वर पाठवली",
+    "save": "व्यवहार सेव्ह करा"
+  },
+  "receipt": {
+    "label": "पावती / पेमेंट स्क्रीनशॉट (ऐच्छिक)",
+    "cameraPermission": "पावती जोडण्यासाठी सेटिंग्जमध्ये कॅमेऱ्याला परवानगी द्या.",
+    "photoPermission": "पावती जोडण्यासाठी सेटिंग्जमध्ये फोटोंना परवानगी द्या.",
+    "unsupportedTitle": "हा फॉरमॅट चालत नाही",
+    "unsupported": "कृपया PNG किंवा JPEG/JPG इमेज अपलोड करा, किंवा नवीन फोटो घ्या.",
+    "retake": "पुन्हा फोटो घ्या",
+    "chooseAnother": "दुसरी इमेज निवडा",
+    "remove": "पावती काढा",
+    "takePhoto": "फोटो घ्या",
+    "upload": "इमेज अपलोड करा"
   }
 }

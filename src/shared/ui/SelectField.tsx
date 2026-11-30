@@ -137,7 +137,7 @@ export function SelectField<T extends string>({
         disabled={disabled}
         accessibilityRole="button"
         accessibilityState={{ disabled: !!disabled }}
-        accessibilityLabel={`${label}: ${selected?.label ?? "not selected"}`}
+        accessibilityLabel={`${label}: ${selected?.label ?? t("select.notSelected")}`}
         style={[
           styles.field,
           {

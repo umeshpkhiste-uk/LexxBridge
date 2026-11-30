@@ -462,6 +462,46 @@
   },
   "select": {
     "searchOrType": "खोजें या टाइप करें",
-    "search": "खोजें"
+    "search": "खोजें",
+    "notSelected": "नहीं चुना गया"
+  },
+  "txn": {
+    "validFee": "मान्य कुल फ़ीस दर्ज करें",
+    "enterReceived": "प्राप्त राशि दर्ज करें",
+    "enterAmount": "राशि दर्ज करें",
+    "amountInvalid": "राशि: मान्य राशि दर्ज करें",
+    "income": "आय",
+    "expense": "खर्च",
+    "refundReceived": "वापसी मिली",
+    "category": "श्रेणी",
+    "feesFor": "तय कुल फ़ीस (₹) · {{case}}",
+    "feePlaceholder": "जैसे 25000",
+    "newTotal": "नई कुल फ़ीस",
+    "cancelEditFee": "कुल फ़ीस बदलना रद्द करें",
+    "feeLocked": "कुल फ़ीस {{amount}}, लॉक है",
+    "editFee": "कुल फ़ीस बदलें",
+    "feeHintNew": "इस केस की पूरी फ़ीस। बकाया = कुल फ़ीस − प्राप्त राशि।",
+    "feeHintEditing": "इसे बदलने से केस की कुल फ़ीस बदल जाएगी।",
+    "feeHintLocked": "लॉक है। बदलने के लिए पेंसिल दबाएँ, जैसे फ़ीस बढ़ने पर।",
+    "amountReceived": "प्राप्त राशि (₹)",
+    "amountRefunded": "वापस मिली राशि (₹)",
+    "amount": "राशि (₹)",
+    "amountPlaceholder": "जैसे 5000",
+    "paymentMethod": "भुगतान का तरीका",
+    "selectPaymentMethod": "भुगतान का तरीका चुनें (वैकल्पिक)",
+    "notesPlaceholder": "जैसे UPI से भुगतान, रसीद WhatsApp पर भेजी",
+    "save": "लेन-देन सेव करें"
+  },
+  "receipt": {
+    "label": "रसीद / भुगतान स्क्रीनशॉट (वैकल्पिक)",
+    "cameraPermission": "रसीद जोड़ने के लिए सेटिंग्स में कैमरा की अनुमति दें।",
+    "photoPermission": "रसीद जोड़ने के लिए सेटिंग्स में फ़ोटो की अनुमति दें।",
+    "unsupportedTitle": "यह फ़ॉर्मेट समर्थित नहीं है",
+    "unsupported": "कृपया PNG या JPEG/JPG इमेज अपलोड करें, या नई फ़ोटो लें।",
+    "retake": "फिर से फ़ोटो लें",
+    "chooseAnother": "दूसरी इमेज चुनें",
+    "remove": "रसीद हटाएँ",
+    "takePhoto": "फ़ोटो लें",
+    "upload": "इमेज अपलोड करें"
   }
 }

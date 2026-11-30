@@ -462,6 +462,46 @@
   },
   "select": {
     "searchOrType": "Search or type",
-    "search": "Search"
+    "search": "Search",
+    "notSelected": "not selected"
+  },
+  "txn": {
+    "validFee": "Enter a valid total fee",
+    "enterReceived": "Enter the amount received",
+    "enterAmount": "Enter the amount",
+    "amountInvalid": "Amount: enter a valid amount",
+    "income": "Income",
+    "expense": "Expense",
+    "refundReceived": "Refund received",
+    "category": "Category",
+    "feesFor": "Total fees agreed (₹) · {{case}}",
+    "feePlaceholder": "e.g. 25000",
+    "newTotal": "New total fees",
+    "cancelEditFee": "Cancel editing total fees",
+    "feeLocked": "Total fees {{amount}}, locked",
+    "editFee": "Edit total fees",
+    "feeHintNew": "The full fee for this case. Pending = total fees − amount received.",
+    "feeHintEditing": "Changing this updates the case's total fees.",
+    "feeHintLocked": "Locked. Tap the pencil to change it, for example if the fee goes up.",
+    "amountReceived": "Amount received (₹)",
+    "amountRefunded": "Amount refunded (₹)",
+    "amount": "Amount (₹)",
+    "amountPlaceholder": "e.g. 5000",
+    "paymentMethod": "Payment method",
+    "selectPaymentMethod": "Select payment method (optional)",
+    "notesPlaceholder": "e.g. Paid via UPI, receipt shared on WhatsApp",
+    "save": "Save transaction"
+  },
+  "receipt": {
+    "label": "Receipt / payment screenshot (optional)",
+    "cameraPermission": "Allow camera access in Settings to attach a receipt.",
+    "photoPermission": "Allow photo access in Settings to attach a receipt.",
+    "unsupportedTitle": "Unsupported format",
+    "unsupported": "Please upload a PNG or JPEG/JPG image, or take a new photo.",
+    "retake": "Retake photo",
+    "chooseAnother": "Choose another image",
+    "remove": "Remove receipt",
+    "takePhoto": "Take photo",
+    "upload": "Upload image"
   }
 }

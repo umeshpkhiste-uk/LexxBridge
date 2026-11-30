@@ -13,6 +13,8 @@ import { SelectField } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
 import { formatINR } from "@/shared/lib/format";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
+import { useTranslation } from "react-i18next";
+import { dataLabel } from "@/shared/i18n/dataLabels";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
 
@@ -29,6 +31,7 @@ const PAYMENT_ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
 export default function NewTransactionScreen() {
   const { caseId, clientId } = useLocalSearchParams<{ caseId?: string; clientId?: string }>();
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
 
   const [type, setType] = useState<TransactionType>("income");
   const [isRefund, setIsRefund] = useState(false);
@@ -49,9 +52,9 @@ export default function NewTransactionScreen() {
   const selectedCase = cases.find((c) => c.id === selectedCaseId) ?? null;
   const currentFee = selectedCase?.agreed_fee === null || selectedCase?.agreed_fee === undefined ? null : Number(selectedCase.agreed_fee);
   const amountFormatError =
-    touched.amount && amount.trim() && (Number.isNaN(Number(amount)) || Number(amount) <= 0) ? "Enter a valid amount" : null;
+    touched.amount && amount.trim() && (Number.isNaN(Number(amount)) || Number(amount) <= 0) ? t("caseForm.validAmount") : null;
   const feeFormatError =
-    touched.fee && feeDraft.trim() && (Number.isNaN(Number(feeDraft)) || Number(feeDraft) < 0) ? "Enter a valid total fee" : null;
+    touched.fee && feeDraft.trim() && (Number.isNaN(Number(feeDraft)) || Number(feeDraft) < 0) ? t("txn.validFee") : null;
 
   // The client's cases: to pick which case a payment is for, and to read and
   // update that case's agreed total fees.
@@ -87,18 +90,18 @@ export default function NewTransactionScreen() {
     const feeEditing = type === "income" && !!selectedCase && (isEditingFee || currentFee === null) && feeDraft.trim() !== "";
     const feeValue = feeEditing ? Number(feeDraft) : null;
     if (feeEditing && (Number.isNaN(feeValue) || (feeValue ?? 0) < 0)) {
-      setError("Total fees agreed: enter a valid amount");
+      setError(t("caseForm.feeInvalid"));
       return;
     }
     const feeChanged = feeEditing && feeValue !== currentFee;
     const amountValue = Number(amount);
     const hasAmount = amount.trim() !== "";
     if (!hasAmount && !feeChanged) {
-      setError(type === "income" ? "Enter the amount received" : "Enter the amount");
+      setError(type === "income" ? t("txn.enterReceived") : t("txn.enterAmount"));
       return;
     }
     if (hasAmount && (Number.isNaN(amountValue) || amountValue <= 0)) {
-      setError("Amount: enter a valid amount");
+      setError(t("txn.amountInvalid"));
       return;
     }
     setError(null);
@@ -132,8 +135,8 @@ export default function NewTransactionScreen() {
     <ScreenContainer scroll>
       <SegmentedControl
         segments={[
-          { key: "income", label: "Income" },
-          { key: "expense", label: "Expense" },
+          { key: "income", label: t("txn.income") },
+          { key: "expense", label: t("txn.expense") },
         ]}
         value={type}
         onChange={(key) => handleTypeChange(key as TransactionType)}
@@ -142,8 +145,8 @@ export default function NewTransactionScreen() {
       {type === "expense" ? (
         <SegmentedControl
           segments={[
-            { key: "expense", label: "Expense" },
-            { key: "refund", label: "Refund received" },
+            { key: "expense", label: t("txn.expense") },
+            { key: "refund", label: t("txn.refundReceived") },
           ]}
           value={isRefund ? "refund" : "expense"}
           onChange={(key) => setIsRefund(key === "refund")}
@@ -151,16 +154,16 @@ export default function NewTransactionScreen() {
       ) : null}
 
       <SelectField
-        label="Category"
+        label={t("txn.category")}
         icon="pricetag-outline"
         value={category}
-        options={categories.map((c) => ({ value: c, label: c }))}
+        options={categories.map((c) => ({ value: c, label: dataLabel(c) }))}
         onChange={setCategory}
       />
 
       {!caseId && cases.length > 1 ? (
         <SelectField
-          label="Case"
+          label={t("caseForm.case")}
           icon="briefcase-outline"
           value={selectedCaseId}
           options={cases.map((c) => ({ value: c.id, label: c.title }))}
@@ -171,7 +174,7 @@ export default function NewTransactionScreen() {
       {type === "income" && selectedCase ? (
         <View style={{ marginBottom: spacing.md }}>
           <Text style={[typography.label, { color: colors.textSecondary, marginBottom: spacing.xs }]}>
-            Total fees agreed (₹){cases.length > 1 && !caseId ? "" : ` · ${selectedCase.title}`}
+            {cases.length > 1 && !caseId ? t("caseForm.fee") : t("txn.feesFor", { case: selectedCase.title })}
           </Text>
           {isEditingFee || currentFee === null ? (
             <View
@@ -185,14 +188,14 @@ export default function NewTransactionScreen() {
                 value={feeDraft}
                 onChangeText={setFeeDraft}
                 onBlur={() => setTouched((t) => ({ ...t, fee: true }))}
-                placeholder={currentFee === null ? "e.g. 25000" : "New total fees"}
+                placeholder={currentFee === null ? t("txn.feePlaceholder") : t("txn.newTotal")}
                 placeholderTextColor={colors.textSecondary}
                 keyboardType="decimal-pad"
                 autoFocus={isEditingFee}
                 style={[typography.body, { flex: 1, color: colors.textPrimary, height: 52 }]}
               />
               {isEditingFee ? (
-                <Pressable onLongPress={holdLabel("Cancel editing total fees")} onPress={() => setIsEditingFee(false)} hitSlop={10} accessibilityLabel="Cancel editing total fees">
+                <Pressable onLongPress={holdLabel(t("txn.cancelEditFee"))} onPress={() => setIsEditingFee(false)} hitSlop={10} accessibilityLabel={t("txn.cancelEditFee")}>
                   <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
                 </Pressable>
               ) : null}
@@ -206,28 +209,28 @@ export default function NewTransactionScreen() {
                 styles.feeRow,
                 { borderColor: colors.border, borderRadius: radius.lg, backgroundColor: colors.surfaceAlt, paddingHorizontal: spacing.md },
               ]}
-              accessibilityLabel={`Total fees ${formatINR(currentFee)}, locked`}
+              accessibilityLabel={t("txn.feeLocked", { amount: formatINR(currentFee) })}
             >
               <Ionicons name="lock-closed-outline" size={18} color={colors.textSecondary} />
               <Text style={[typography.bodyStrong, { flex: 1, color: colors.textSecondary }]}>{formatINR(currentFee)}</Text>
-              <Pressable onLongPress={holdLabel("Edit total fees")} onPress={startEditingFee} hitSlop={10} style={styles.feeEdit} accessibilityLabel="Edit total fees">
+              <Pressable onLongPress={holdLabel(t("txn.editFee"))} onPress={startEditingFee} hitSlop={10} style={styles.feeEdit} accessibilityLabel={t("txn.editFee")}>
                 <Ionicons name="create-outline" size={20} color={colors.brand} />
               </Pressable>
             </View>
           ) : null}
           <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 4 }]}>
             {currentFee === null
-              ? "The full fee for this case. Pending = total fees − amount received."
+              ? t("txn.feeHintNew")
               : isEditingFee
-                ? "Changing this updates the case's total fees."
-                : "Locked. Tap the pencil to change it, for example if the fee goes up."}
+                ? t("txn.feeHintEditing")
+                : t("txn.feeHintLocked")}
           </Text>
         </View>
       ) : null}
 
       <TextField
-        label={type === "income" ? "Amount received (₹)" : isRefund ? "Amount refunded (₹)" : "Amount (₹)"}
-        placeholder="e.g. 5000"
+        label={type === "income" ? t("txn.amountReceived") : isRefund ? t("txn.amountRefunded") : t("txn.amount")}
+        placeholder={t("txn.amountPlaceholder")}
         value={amount}
         onChangeText={setAmount}
         onBlur={() => setTouched((t) => ({ ...t, amount: true }))}
@@ -236,21 +239,21 @@ export default function NewTransactionScreen() {
       />
 
       <SelectField
-        label="Payment method"
+        label={t("txn.paymentMethod")}
         icon="wallet-outline"
-        placeholder="Select payment method (optional)"
+        placeholder={t("txn.selectPaymentMethod")}
         value={paymentMethod}
-        options={PAYMENT_METHODS.map((m) => ({ value: m, label: m, icon: PAYMENT_ICONS[m] }))}
+        options={PAYMENT_METHODS.map((m) => ({ value: m, label: dataLabel(m), icon: PAYMENT_ICONS[m] }))}
         onChange={setPaymentMethod}
       />
 
       <ReceiptPicker value={receipt} onChange={setReceipt} />
 
-      <TextField label="Notes" placeholder="e.g. Paid via UPI, receipt shared on WhatsApp" value={notes} onChangeText={setNotes} multiline />
+      <TextField label={t("clientForm.notes")} placeholder={t("txn.notesPlaceholder")} value={notes} onChangeText={setNotes} multiline />
 
       {error ? <ErrorNotice message={error} style={{ marginBottom: spacing.md }} /> : null}
 
-      <Button label="Save transaction" onPress={handleSave} loading={isSubmitting} pill />
+      <Button label={t("txn.save")} onPress={handleSave} loading={isSubmitting} pill />
     </ScreenContainer>
   );
 }

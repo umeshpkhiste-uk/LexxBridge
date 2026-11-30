@@ -14,6 +14,7 @@ import { SelectField } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
 import { LoadState } from "@/shared/ui/LoadState";
 import { useTranslation } from "react-i18next";
+import { dataLabel } from "@/shared/i18n/dataLabels";
 import { useTheme } from "@/shared/ui/theme";
 
 const PRIORITIES: CasePriority[] = ["low", "medium", "high"];
@@ -204,7 +205,7 @@ export default function NewCaseScreen() {
         label={t("caseForm.type")}
         icon="folder-outline"
         value={caseType || null}
-        options={CASE_TYPE_OPTIONS.map((c) => ({ value: c, label: c }))}
+        options={CASE_TYPE_OPTIONS.map((c) => ({ value: c, label: dataLabel(c) }))}
         onChange={setCaseType}
         allowCustom
         searchable

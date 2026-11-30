@@ -18,6 +18,7 @@ import { ErrorNotice } from "@/shared/ui/ErrorNotice";
 import { SelectField } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
 import { LoadState } from "@/shared/ui/LoadState";
+import { dataLabel } from "@/shared/i18n/dataLabels";
 import { useTheme } from "@/shared/ui/theme";
 import { CaseDetail, CasePriority, clearCaseDiscontinued, deleteCase, updateCase } from "./api";
 import { holdLabel } from "@/shared/ui/HoldLabel";
@@ -187,7 +188,7 @@ export function CaseOverview({
         <SectionTitle icon="business-outline" title={t("overview.caseDetails")} />
         <DetailRow label={t("caseForm.court")} value={caseDetail.court} />
         <DetailRow label={t("caseForm.bench")} value={caseDetail.bench} />
-        <DetailRow label={t("caseForm.type")} value={caseDetail.case_type} />
+        <DetailRow label={t("caseForm.type")} value={caseDetail.case_type && dataLabel(caseDetail.case_type)} />
         <DetailRow label={t("caseForm.feeShort")} value={caseDetail.agreed_fee !== null ? formatINR(Number(caseDetail.agreed_fee)) : null} last />
       </View>
 
@@ -382,7 +383,7 @@ function CaseEditForm({
           label={t("caseForm.type")}
           icon="folder-outline"
           value={caseType || null}
-          options={CASE_TYPE_OPTIONS.map((c) => ({ value: c, label: c }))}
+          options={CASE_TYPE_OPTIONS.map((c) => ({ value: c, label: dataLabel(c) }))}
           onChange={setCaseType}
           allowCustom
           searchable

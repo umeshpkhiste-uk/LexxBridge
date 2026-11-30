@@ -20,6 +20,7 @@ import { alertMessage } from "@/shared/lib/alert";
 import { LoadState } from "@/shared/ui/LoadState";
 import { useTranslation } from "react-i18next";
 import { dateLocale, t as tr } from "@/shared/i18n/instance";
+import { dataLabel } from "@/shared/i18n/dataLabels";
 import { useTheme } from "@/shared/ui/theme";
 import { ClientTransaction, createTransaction, getReceiptUrl, listTransactionsForCase, listTransactionsForClient } from "./api";
 import { computeFeeTotals } from "./feeTotals";
@@ -407,7 +408,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
             </View>
             {caseDetail?.court || caseDetail?.case_type ? (
               <Text style={[typography.caption, { color: onHeroMuted, marginTop: spacing.xs }]} numberOfLines={1}>
-                {[caseDetail.case_type, caseDetail.court].filter(Boolean).join(" · ")}
+                {[caseDetail.case_type && dataLabel(caseDetail.case_type), caseDetail.court].filter(Boolean).join(" · ")}
               </Text>
             ) : null}
           </View>
@@ -854,12 +855,12 @@ function TransactionRow({ item, showCase }: { item: ClientTransaction; showCase:
       </View>
       <View style={{ flex: 1, marginHorizontal: spacing.md }}>
         <Text style={[typography.bodyStrong, { color: colors.textPrimary }]} numberOfLines={1}>
-          {item.category}
+          {dataLabel(item.category)}
           {showCase && item.cases?.title ? ` · ${item.cases.title}` : ""}
         </Text>
         <Text style={[typography.caption, { color: colors.textSecondary }]} numberOfLines={1}>
           {date}
-          {item.payment_method ? ` · ${item.payment_method}` : ""}
+          {item.payment_method ? ` · ${dataLabel(item.payment_method)}` : ""}
           {item.reference_number ? ` · ${item.reference_number}` : ""}
         </Text>
       </View>

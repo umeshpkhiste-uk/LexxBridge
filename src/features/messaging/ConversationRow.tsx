@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { Avatar, withAdvPrefix } from "@/features/network/NetworkCards";
 import { PinIcon } from "@/shared/ui/PinIcon";
 import { useTheme } from "@/shared/ui/theme";
@@ -30,6 +31,7 @@ export function ConversationRow({
   onDelete?: () => void;
 }) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const last = conversation.lastMessage;
   const unread = conversation.unreadCount;
   const isMine = !!last && last.sender_id === myId;
@@ -52,7 +54,7 @@ export function ConversationRow({
         },
       ]}
       accessibilityState={{ selected }}
-      accessibilityLabel={`Chat with ${conversation.otherParty.full_name}${pinned ? ", pinned" : ""}${unread ? `, ${unread} unread` : ""}`}
+      accessibilityLabel={`${t("chat.rowLabel", { name: conversation.otherParty.full_name })}${pinned ? t("chat.rowPinned") : ""}${unread ? t("chat.rowUnread", { count: unread }) : ""}`}
     >
       <Avatar name={conversation.otherParty.full_name} photoUrl={conversation.otherParty.profile_photo_url} size={50} userId={conversation.otherParty.id} />
       <View style={{ flex: 1, gap: 2 }}>
@@ -64,10 +66,10 @@ export function ConversationRow({
             <View style={{ flexDirection: "row", gap: 6 }}>
               <RowIconButton
                 icon={<PinIcon size={16} color={colors.brand} off={pinned} cutoutColor={colors.surfaceAlt} />}
-                accessibilityLabel={pinned ? "Unpin chat" : "Pin chat"}
+                accessibilityLabel={pinned ? t("chat.unpin") : t("chat.pin")}
                 onPress={() => onPin?.()}
               />
-              <RowIconButton icon="trash-outline" accessibilityLabel="Delete chat" color={colors.danger} onPress={() => onDelete?.()} />
+              <RowIconButton icon="trash-outline" accessibilityLabel={t("net.deleteChat")} color={colors.danger} onPress={() => onDelete?.()} />
             </View>
           ) : null}
         </View>
@@ -92,7 +94,7 @@ export function ConversationRow({
             ]}
             numberOfLines={1}
           >
-            {last?.is_undecryptable ? "Message is encrypted and can not see on this device" : last ? messagePreview(last) : "Tap to start chatting"}
+            {last?.is_undecryptable ? t("chat.encrypted") : last ? messagePreview(last) : t("chat.tapToStart")}
           </Text>
           {unread ? (
             <View style={[styles.badge, { backgroundColor: colors.success }]}>
@@ -110,9 +112,9 @@ export function ConversationRow({
       {selected ? null : (
         <View style={{ flexDirection: "row", gap: 6 }}>
           {phone ? (
-            <RowIconButton icon="call-outline" accessibilityLabel="Call" onPress={() => Linking.openURL(`tel:${phone}`)} />
+            <RowIconButton icon="call-outline" accessibilityLabel={t("net.call")} onPress={() => Linking.openURL(`tel:${phone}`)} />
           ) : null}
-          <RowIconButton icon="chatbubble-ellipses-outline" accessibilityLabel="Message" onPress={onPress} />
+          <RowIconButton icon="chatbubble-ellipses-outline" accessibilityLabel={t("net.message")} onPress={onPress} />
         </View>
       )}
     </Pressable>

@@ -48,6 +48,7 @@ import { AppModal } from "@/shared/ui/AppModal";
 import { anchorFromEvent, ContextMenu, measureAnchor, MenuAnchor } from "@/shared/ui/ContextMenu";
 import { LoadState } from "@/shared/ui/LoadState";
 import { RemoteImage } from "@/shared/ui/RemoteImage";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/shared/ui/theme";
 import { IMAGE_MAX_SIDE, shrinkImage } from "@/shared/lib/shrinkImage";
 import { holdLabel } from "@/shared/ui/HoldLabel";
@@ -60,7 +61,7 @@ function isWithinEditWindow(createdAt: string) {
   return Date.now() - new Date(createdAt).getTime() < EDIT_WINDOW_MS;
 }
 
-/** "Delete for everyone" only stays offered to the sender for 24 hours
+/** t("chat.deleteForEveryone") only stays offered to the sender for 24 hours
  * after sending — past that it disappears from the menu entirely. The
  * message itself is never auto-deleted; only this option expires. */
 function isWithinDeleteForEveryoneWindow(createdAt: string) {
@@ -71,6 +72,7 @@ function isWithinDeleteForEveryoneWindow(createdAt: string) {
 export default function ChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const { session } = useAuth();
@@ -217,7 +219,7 @@ export default function ChatScreen() {
       upsert({ ...target, content: text, edited_at: new Date().toISOString() });
       editMessage(id, target.id, text).catch((err) => {
         upsert(target);
-        alertMessage("Couldn't edit message", friendlyErrorMessage(err));
+        alertMessage(t("chat.editFailed"), friendlyErrorMessage(err));
       });
       return;
     }
@@ -250,7 +252,7 @@ export default function ChatScreen() {
     signalTyping("");
     listRef.current?.scrollToOffset({ offset: 0, animated: true });
     queueMessage(id, temp, file).catch((err) => {
-      alertMessage("Couldn't send message", friendlyErrorMessage(err));
+      alertMessage(t("chat.sendFailed"), friendlyErrorMessage(err));
     });
   };
 
@@ -269,7 +271,7 @@ export default function ChatScreen() {
 
   const retry = (message: ChatMessage) => {
     retryMessage(id, message.id)?.catch((err) => {
-      alertMessage("Couldn't send message", friendlyErrorMessage(err));
+      alertMessage(t("chat.sendFailed"), friendlyErrorMessage(err));
     });
   };
 
@@ -277,7 +279,7 @@ export default function ChatScreen() {
     const permission =
       source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      alertMessage("Permission needed", `Allow ${source === "camera" ? "camera" : "photo"} access in Settings to share photos.`);
+      alertMessage(t("common.permissionNeeded"), t(source === "camera" ? "chat.cameraPermission" : "chat.photoPermission"));
       return;
     }
     const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], quality: 0.7 };
@@ -302,7 +304,7 @@ export default function ChatScreen() {
     const file = result.canceled ? null : result.assets?.[0];
     if (!file) return;
     if (file.size && file.size > 25 * 1024 * 1024) {
-      alertMessage("File too large", "You can share files up to 25 MB.");
+      alertMessage(t("chat.fileTooLarge"), t("chat.fileLimit"));
       return;
     }
     setAttachment({
@@ -319,15 +321,15 @@ export default function ChatScreen() {
     try {
       await Linking.openURL(await getAttachmentUrl(message.attachment_path));
     } catch (err) {
-      alertMessage("Couldn't open file", friendlyErrorMessage(err));
+      alertMessage(t("chat.openFileFailed"), friendlyErrorMessage(err));
     }
   };
 
   const confirmDelete = (message: ChatMessage) =>
-    confirmAlert("Delete message?", "It will be deleted for everyone in this chat.", [
-      { text: "Cancel", style: "cancel" },
+    confirmAlert(t("chat.deleteTitle"), t("chat.deleteBody"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete for everyone",
+        text: t("chat.deleteForEveryone"),
         style: "destructive",
         onPress: async () => {
           upsert({ ...message, is_deleted: true, content: "[deleted]", attachment_path: null, attachment_kind: null });
@@ -335,7 +337,7 @@ export default function ChatScreen() {
             await deleteMessage(message);
           } catch (err) {
             upsert(message);
-            alertMessage("Couldn't delete message", friendlyErrorMessage(err));
+            alertMessage(t("chat.deleteFailed"), friendlyErrorMessage(err));
           }
         },
       },
@@ -343,8 +345,8 @@ export default function ChatScreen() {
 
   const explainUndecryptable = (message: ChatMessage) =>
     alertMessage(
-      "Message unavailable",
-      `${message.content} This can happen after reinstalling the app or signing in on a new device. You can keep chatting as normal — new messages aren't affected.`
+      t("chat.unavailable"),
+      `${message.content} ${t("chat.unavailableBody")}`
     );
 
   const scrollToMessage = (messageId: string) => {
@@ -362,7 +364,7 @@ export default function ChatScreen() {
     const actions: SheetAction[] = [];
     if (isSaved) {
       actions.push({
-        label: "Reply",
+        label: t("chat.reply"),
         icon: "arrow-undo-outline",
         onPress: () => {
           setEditing(null);
@@ -372,11 +374,11 @@ export default function ChatScreen() {
       });
     }
     if (message.content) {
-      actions.push({ label: "Copy", icon: "copy-outline", onPress: () => Clipboard.setStringAsync(message.content) });
+      actions.push({ label: t("chat.copy"), icon: "copy-outline", onPress: () => Clipboard.setStringAsync(message.content) });
     }
     if (isMine && isSaved && message.content && isWithinEditWindow(message.created_at)) {
       actions.push({
-        label: "Edit",
+        label: t("chat.edit"),
         icon: "create-outline",
         onPress: () => {
           setReplyTo(null);
@@ -388,21 +390,21 @@ export default function ChatScreen() {
       });
     }
     if (isMine && isSaved && isWithinDeleteForEveryoneWindow(message.created_at)) {
-      actions.push({ label: "Delete for everyone", icon: "trash-outline", onPress: () => confirmDelete(message) });
+      actions.push({ label: t("chat.deleteForEveryone"), icon: "trash-outline", onPress: () => confirmDelete(message) });
     }
     if (message.localStatus === "failed" || message.localStatus === "offline") {
-      actions.push({ label: "Retry", icon: "refresh-outline", onPress: () => retry(message) });
-      actions.push({ label: "Discard", icon: "close-circle-outline", onPress: () => discardMessage(id, message.id) });
+      actions.push({ label: t("chat.retry"), icon: "refresh-outline", onPress: () => retry(message) });
+      actions.push({ label: t("chat.discard"), icon: "close-circle-outline", onPress: () => discardMessage(id, message.id) });
     }
     return actions;
   };
 
   const handleBlock = () => {
     if (!partner) return;
-    confirmAlert(`Block ${withAdvPrefix(partner.full_name)}?`, "They won't be able to message or connect with you.", [
-      { text: "Cancel", style: "cancel" },
+    confirmAlert(t("chat.blockTitle", { name: withAdvPrefix(partner.full_name) }), t("chat.blockBody"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Block",
+        text: t("chat.block"),
         style: "destructive",
         onPress: async () => {
           await blockAdvocate(partner.id);
@@ -441,21 +443,21 @@ export default function ChatScreen() {
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
             {partner?.phone ? (
               <Pressable
-                onLongPress={holdLabel(`Call ${withAdvPrefix(partner.full_name)}`)}
+                onLongPress={holdLabel(t("chat.call", { name: withAdvPrefix(partner.full_name) }))}
                 onPress={() => Linking.openURL(`tel:${partner.phone}`)}
                 hitSlop={10}
-                accessibilityLabel={`Call ${withAdvPrefix(partner.full_name)}`}
+                accessibilityLabel={t("chat.call", { name: withAdvPrefix(partner.full_name) })}
                 style={{ padding: 6 }}
               >
                 <Ionicons name="call-outline" size={20} color={colors.textPrimary} />
               </Pressable>
             ) : null}
             <Pressable
-              onLongPress={holdLabel("Chat options")}
+              onLongPress={holdLabel(t("chat.options"))}
               ref={chatMenuButtonRef}
               onPress={() => measureAnchor(chatMenuButtonRef, setChatMenu)}
               hitSlop={10}
-              accessibilityLabel="Chat options"
+              accessibilityLabel={t("chat.options")}
               style={{ paddingRight: spacing.sm }}
             >
               <Ionicons name="ellipsis-vertical" size={20} color={colors.textPrimary} />
@@ -512,7 +514,7 @@ export default function ChatScreen() {
               isMine={message.sender_id === myId}
               replyTo={quoted}
               replyToIsMine={quoted?.sender_id === myId}
-              partnerName={partner?.full_name ?? "Advocate"}
+              partnerName={partner?.full_name ?? t("post.advocate")}
               onLongPress={(e) => setMenu({ anchor: anchorFromEvent(e), title: messagePreview(message).slice(0, 60), actions: messageActions(message) })}
               onPressReply={() => quoted && scrollToMessage(quoted.id)}
               onOpenImage={setViewerUri}
@@ -536,10 +538,10 @@ export default function ChatScreen() {
 
       {showJump ? (
         <Pressable
-          onLongPress={holdLabel("Scroll to latest")}
+          onLongPress={holdLabel(t("chat.scrollLatest"))}
           onPress={() => listRef.current?.scrollToOffset({ offset: 0, animated: true })}
           style={[styles.jump, { backgroundColor: colors.surface, borderColor: colors.border }]}
-          accessibilityLabel="Scroll to latest"
+          accessibilityLabel={t("chat.scrollLatest")}
         >
           <Ionicons name="chevron-down" size={20} color={colors.brand} />
         </Pressable>
@@ -554,19 +556,19 @@ export default function ChatScreen() {
           <View style={{ flex: 1 }}>
             <Text style={[typography.caption, { color: editing ? colors.brand : colors.accent, fontWeight: "700" }]}>
               {editing
-                ? "Edit message"
+                ? t("chat.editMessage")
                 : replyTo
-                  ? `Replying to ${replyTo.sender_id === myId ? "yourself" : (partner?.full_name ?? "")}`
+                  ? replyTo.sender_id === myId ? t("chat.replyingToSelf") : t("chat.replyingTo", { name: partner?.full_name ?? "" })
                   : attachment?.kind === "image"
-                    ? "Photo"
-                    : "File"}
+                    ? t("chat.photo")
+                    : t("chat.file")}
             </Text>
             <Text style={[typography.caption, { color: colors.textSecondary }]} numberOfLines={1}>
               {editing ? messagePreview(editing) : replyTo ? messagePreview(replyTo) : `${attachment?.name ?? ""} · add a caption (optional)`}
             </Text>
           </View>
           <Pressable
-            onLongPress={holdLabel("Cancel")}
+            onLongPress={holdLabel(t("common.cancel"))}
             onPress={() => {
               if (editing) {
                 setEditing(null);
@@ -575,7 +577,7 @@ export default function ChatScreen() {
               else setAttachment(null);
             }}
             hitSlop={10}
-            accessibilityLabel="Cancel"
+            accessibilityLabel={t("common.cancel")}
           >
             <Ionicons name="close" size={20} color={colors.textSecondary} />
           </Pressable>
@@ -587,11 +589,11 @@ export default function ChatScreen() {
         <View style={[styles.inputPill, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {!editing ? (
             <Pressable
-              onLongPress={holdLabel("Attach")}
+              onLongPress={holdLabel(t("chat.attach"))}
               ref={attachButtonRef}
               onPress={() => measureAnchor(attachButtonRef, setAttachMenu)}
               hitSlop={8}
-              accessibilityLabel="Attach"
+              accessibilityLabel={t("chat.attach")}
               style={styles.inputIcon}
             >
               <Ionicons name="attach" size={24} color={colors.textSecondary} style={{ transform: [{ rotate: "45deg" }] }} />
@@ -602,23 +604,23 @@ export default function ChatScreen() {
             value={draft}
             onChangeText={onChangeDraft}
             onKeyPress={onComposerKeyPress}
-            placeholder={attachment ? "Add a caption" : "Message"}
+            placeholder={attachment ? t("chat.addCaption") : t("net.message")}
             placeholderTextColor={colors.textSecondary}
             multiline
             maxLength={2000}
             style={[typography.body, styles.input, { color: colors.textPrimary }]}
           />
           {!editing && !draft ? (
-            <Pressable onLongPress={holdLabel("Take photo")} onPress={() => pickImage("camera")} hitSlop={8} accessibilityLabel="Take photo" style={styles.inputIcon}>
+            <Pressable onLongPress={holdLabel(t("receipt.takePhoto"))} onPress={() => pickImage("camera")} hitSlop={8} accessibilityLabel={t("receipt.takePhoto")} style={styles.inputIcon}>
               <Ionicons name="camera-outline" size={22} color={colors.textSecondary} />
             </Pressable>
           ) : null}
         </View>
         <Pressable
-          onLongPress={holdLabel(editing ? "Save edit" : "Send")}
+          onLongPress={holdLabel(editing ? t("chat.saveEdit") : t("chat.send"))}
           onPress={handleSend}
           disabled={!canSend}
-          accessibilityLabel={editing ? "Save edit" : "Send"}
+          accessibilityLabel={editing ? t("chat.saveEdit") : t("chat.send")}
           style={[styles.send, { backgroundColor: canSend ? colors.brand : colors.surfaceAlt }]}
         >
           <Ionicons name={editing ? "checkmark" : "send"} size={20} color={canSend ? colors.textInverse : colors.textSecondary} />
@@ -635,12 +637,12 @@ export default function ChatScreen() {
       <ContextMenu
         visible={!!attachMenu}
         anchor={attachMenu}
-        title="Share"
+        title={t("chat.share")}
         actions={[
           // iOS can't present a picker while the sheet is still animating closed.
-          { label: "Photo from gallery", icon: "image-outline", onPress: () => setTimeout(() => pickImage("library"), 400) },
-          { label: "Camera", icon: "camera-outline", onPress: () => setTimeout(() => pickImage("camera"), 400) },
-          { label: "Document", icon: "document-outline", onPress: () => setTimeout(pickDocument, 400) },
+          { label: t("chat.fromGallery"), icon: "image-outline", onPress: () => setTimeout(() => pickImage("library"), 400) },
+          { label: t("chat.camera"), icon: "camera-outline", onPress: () => setTimeout(() => pickImage("camera"), 400) },
+          { label: t("chat.document"), icon: "document-outline", onPress: () => setTimeout(pickDocument, 400) },
         ]}
         onClose={() => setAttachMenu(null)}
       />
@@ -648,19 +650,19 @@ export default function ChatScreen() {
         visible={!!chatMenu}
         anchor={chatMenu}
         actions={[
-          ...(partner ? [{ label: "View profile", icon: "person-outline" as const, onPress: () => router.push(`/(app)/network/${partner.id}`) }] : []),
+          ...(partner ? [{ label: t("post.viewProfile"), icon: "person-outline" as const, onPress: () => router.push(`/(app)/network/${partner.id}`) }] : []),
           {
-            label: "Report conversation",
+            label: t("chat.reportConversation"),
             icon: "flag-outline",
             onPress: () => router.push(`/(app)/reports/new?targetType=conversation&targetId=${id}&label=conversation`),
           },
-          { label: "Block", icon: "ban-outline", onPress: handleBlock },
+          { label: t("chat.block"), icon: "ban-outline", onPress: handleBlock },
         ]}
         onClose={() => setChatMenu(null)}
       />
 
       <AppModal visible={!!viewerUri} transparent animationType="fade" onRequestClose={() => setViewerUri(null)}>
-        <Pressable style={styles.viewer} onPress={() => setViewerUri(null)} accessibilityLabel="Close photo">
+        <Pressable style={styles.viewer} onPress={() => setViewerUri(null)} accessibilityLabel={t("chat.closePhoto")}>
           {viewerUri ? <RemoteImage uri={viewerUri} style={{ width: "100%", height: "80%" }} contentFit="contain" /> : null}
           <View style={[styles.viewerClose, { top: insets.top + 12 }]}>
             <Ionicons name="close" size={28} color="#FFFFFF" />

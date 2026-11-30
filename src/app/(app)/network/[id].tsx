@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { blockAdvocate, isBlocked, unblockAdvocate } from "@/features/blocking/api";
 import { getOrCreateConversation } from "@/features/messaging/api";
 import {
@@ -30,6 +31,7 @@ import { useTheme } from "@/shared/ui/theme";
 export default function PublicProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const { session } = useAuth();
   const isMe = !!session && session.user.id === id;
 
@@ -96,7 +98,7 @@ export default function PublicProfileScreen() {
       setFollowing(!following);
       getNetworkStats(id).then(setStats).catch(() => {});
     } catch (err) {
-      alertMessage("Couldn't update", friendlyErrorMessage(err));
+      alertMessage(t("profileView.updateFailed"), friendlyErrorMessage(err));
     } finally {
       isActingRef.current = false;
       setIsActing(false);
@@ -111,7 +113,7 @@ export default function PublicProfileScreen() {
       await sendConnectionRequest(id);
       load();
     } catch (err) {
-      alertMessage("Couldn't update", friendlyErrorMessage(err));
+      alertMessage(t("profileView.updateFailed"), friendlyErrorMessage(err));
     } finally {
       isActingRef.current = false;
       setIsActing(false);
@@ -126,7 +128,7 @@ export default function PublicProfileScreen() {
       await respondToConnection(connection.connectionId, true);
       load();
     } catch (err) {
-      alertMessage("Couldn't update", friendlyErrorMessage(err));
+      alertMessage(t("profileView.updateFailed"), friendlyErrorMessage(err));
     } finally {
       isActingRef.current = false;
       setIsActing(false);
@@ -141,7 +143,7 @@ export default function PublicProfileScreen() {
       await removeConnection(connection.connectionId);
       load();
     } catch (err) {
-      alertMessage("Couldn't update", friendlyErrorMessage(err));
+      alertMessage(t("profileView.updateFailed"), friendlyErrorMessage(err));
     } finally {
       isActingRef.current = false;
       setIsActing(false);
@@ -156,7 +158,7 @@ export default function PublicProfileScreen() {
       const conversationId = await getOrCreateConversation(id);
       router.push(`/(app)/messages/${conversationId}`);
     } catch (err) {
-      alertMessage("Couldn't start conversation", friendlyErrorMessage(err));
+      alertMessage(t("profileView.startFailed"), friendlyErrorMessage(err));
     } finally {
       isActingRef.current = false;
       setIsActing(false);
@@ -165,12 +167,12 @@ export default function PublicProfileScreen() {
 
   const handleToggleBlock = () => {
     confirmAlert(
-      blocked ? "Unblock this advocate" : "Block this advocate",
-      blocked ? "They'll be able to follow, connect, and message you again." : "They won't be able to follow, connect, or message you.",
+      blocked ? t("profileView.unblockTitle") : t("profileView.blockTitle"),
+      blocked ? t("profileView.unblockBody") : t("profileView.blockBody"),
       [
-        { text: "Cancel", style: "cancel" },
+        { text: t("common.cancel"), style: "cancel" },
         {
-          text: blocked ? "Unblock" : "Block",
+          text: blocked ? t("profileView.unblock") : t("chat.block"),
           style: blocked ? "default" : "destructive",
           onPress: async () => {
             if (isActingRef.current) return;
@@ -181,7 +183,7 @@ export default function PublicProfileScreen() {
               else await blockAdvocate(id);
               load();
             } catch (err) {
-              alertMessage("Couldn't update", friendlyErrorMessage(err));
+              alertMessage(t("profileView.updateFailed"), friendlyErrorMessage(err));
             } finally {
               isActingRef.current = false;
               setIsActing(false);
@@ -208,7 +210,7 @@ export default function PublicProfileScreen() {
     return (
       <ScreenContainer style={{ alignItems: "center", justifyContent: "center" }}>
         <Ionicons name="lock-closed-outline" size={32} color={colors.textSecondary} />
-        <Text style={[typography.subtitle, { color: colors.textPrimary, marginTop: spacing.sm }]}>Profile not available</Text>
+        <Text style={[typography.subtitle, { color: colors.textPrimary, marginTop: spacing.sm }]}>{t("profileView.notAvailable")}</Text>
         <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginTop: spacing.xs }]}>
           This advocate&apos;s profile is private or no longer on LexxBridge.
         </Text>
@@ -219,17 +221,17 @@ export default function PublicProfileScreen() {
   const connectStatus = connection.status === "accepted" ? "accepted" : connection.status === "pending_sent" ? "pending" : "none";
   const primaryAction =
     connection.status === "pending_received"
-      ? { label: "Accept connection request", onPress: handleAccept, status: "none" as const }
+      ? { label: t("profileView.acceptRequest"), onPress: handleAccept, status: "none" as const }
       : connection.status === "none" || connection.status === "rejected"
         ? { label: undefined, onPress: handleConnect, status: "none" as const }
         : connection.status === "pending_sent"
-          ? { label: "Requested · tap to cancel", onPress: handleRemoveOrCancel, status: "pending" as const }
-          : { label: "Connected", onPress: handleRemoveOrCancel, status: "accepted" as const };
+          ? { label: t("profileView.requestedCancel"), onPress: handleRemoveOrCancel, status: "pending" as const }
+          : { label: t("net.connected"), onPress: handleRemoveOrCancel, status: "accepted" as const };
 
   const confirmRemove = () =>
-    confirmAlert("Remove connection", `Remove ${profile.full_name} from your connections?`, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Remove", style: "destructive", onPress: handleRemoveOrCancel },
+    confirmAlert(t("profileView.removeConnection"), t("profileView.removeBody", { name: profile.full_name }), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("profileView.remove"), style: "destructive", onPress: handleRemoveOrCancel },
     ]);
   const mutual = mutualLabel(mutualCount);
 
@@ -251,9 +253,9 @@ export default function PublicProfileScreen() {
 
         {stats ? (
           <View style={[styles.stats, { borderColor: colors.border, marginTop: spacing.lg, paddingVertical: spacing.md }]}>
-            <StatBlock label="Followers" value={stats.followers_count} colors={colors} typography={typography} />
-            <StatBlock label="Following" value={stats.following_count} colors={colors} typography={typography} />
-            <StatBlock label="Connections" value={stats.connections_count} colors={colors} typography={typography} />
+            <StatBlock label={t("profileView.followers")} value={stats.followers_count} colors={colors} typography={typography} />
+            <StatBlock label={t("profileView.following")} value={stats.following_count} colors={colors} typography={typography} />
+            <StatBlock label={t("net.connections")} value={stats.connections_count} colors={colors} typography={typography} />
           </View>
         ) : null}
 
@@ -270,38 +272,38 @@ export default function PublicProfileScreen() {
           <View style={[styles.secondaryRow, { gap: spacing.sm, marginTop: spacing.sm }]}>
             <SecondaryButton
               icon={following ? "checkmark" : "add"}
-              label={following ? "Following" : "Follow"}
+              label={following ? t("profileView.following") : t("profileView.follow")}
               onPress={handleToggleFollow}
             />
             {connectStatus === "accepted" ? (
-              <SecondaryButton icon="chatbubble-ellipses-outline" label="Message" onPress={handleMessage} />
+              <SecondaryButton icon="chatbubble-ellipses-outline" label={t("net.message")} onPress={handleMessage} />
             ) : null}
           </View>
         </View>
       </View>
 
       {profile.about ? (
-        <Section title="About">
+        <Section title={t("profileView.about")}>
           <Text style={[typography.body, { color: colors.textPrimary, lineHeight: 22 }]}>{profile.about}</Text>
         </Section>
       ) : null}
       {profile.practice_areas.length > 0 ? (
-        <Section title="Practice areas">
+        <Section title={t("profileView.practiceAreas")}>
           <Tags items={profile.practice_areas} />
         </Section>
       ) : null}
       {profile.courts.length > 0 ? (
-        <Section title="Courts">
+        <Section title={t("profileView.courts")}>
           <Tags items={profile.courts} />
         </Section>
       ) : null}
       {profile.languages.length > 0 ? (
-        <Section title="Languages">
+        <Section title={t("profileView.languages")}>
           <Tags items={profile.languages} />
         </Section>
       ) : null}
       {profile.website ? (
-        <Section title="Website">
+        <Section title={t("profileView.website")}>
           <Text
             style={[typography.body, { color: colors.brand }]}
             onPress={() => Linking.openURL(/^https?:\/\//.test(profile.website!) ? profile.website! : `https://${profile.website}`)}
@@ -313,10 +315,10 @@ export default function PublicProfileScreen() {
 
       <View style={{ flexDirection: "row", justifyContent: "center", gap: spacing.lg, marginTop: spacing.lg, marginBottom: spacing.lg }}>
         <Text style={[typography.caption, { color: colors.textSecondary }]} onPress={handleReport}>
-          Report
+          {t("profileView.report")}
         </Text>
         <Text style={[typography.caption, { color: colors.danger }]} onPress={handleToggleBlock}>
-          {blocked ? "Unblock" : "Block"}
+          {blocked ? t("profileView.unblock") : t("chat.block")}
         </Text>
       </View>
     </ScreenContainer>

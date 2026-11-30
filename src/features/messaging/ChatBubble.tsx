@@ -1,6 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, GestureResponderEvent, Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { t as tr } from "@/shared/i18n/instance";
 import { ImageRetry, RemoteImage } from "@/shared/ui/RemoteImage";
 import { useTheme } from "@/shared/ui/theme";
 import { getAttachmentUrl, Message } from "./api";
@@ -27,7 +29,7 @@ type Props = {
 const READ_BLUE = "#53BDEB";
 
 /** One WhatsApp-style bubble: optional reply quote, photo or file, text,
- * then "edited", the time and (for your own messages) delivery ticks. */
+ * then t("chat.edited"), the time and (for your own messages) delivery ticks. */
 export function ChatBubble({
   message,
   isMine,
@@ -42,6 +44,7 @@ export function ChatBubble({
   onExplainUndecryptable,
 }: Props) {
   const { colors, typography } = useTheme();
+  const { t } = useTranslation();
   const fg = isMine ? colors.textInverse : colors.textPrimary;
   const muted = isMine ? "rgba(255,255,255,0.72)" : colors.textSecondary;
 
@@ -51,7 +54,7 @@ export function ChatBubble({
         <View style={[styles.bubble, bubbleShape(isMine), { backgroundColor: isMine ? colors.brand : colors.surface, borderColor: colors.border, borderWidth: isMine ? 0 : StyleSheet.hairlineWidth }]}>
           <View style={styles.inline}>
             <Ionicons name="ban-outline" size={14} color={muted} />
-            <Text style={[typography.body, { color: muted, fontStyle: "italic" }]}>This message was deleted</Text>
+            <Text style={[typography.body, { color: muted, fontStyle: "italic" }]}>{t("chat.deleted")}</Text>
           </View>
           <Text style={[styles.meta, { color: muted, alignSelf: "flex-end" }]}>{bubbleTime(message.created_at)}</Text>
         </View>
@@ -68,12 +71,12 @@ export function ChatBubble({
       <Pressable
         onPress={onExplainUndecryptable}
         style={[styles.systemRow, { alignSelf: isMine ? "flex-end" : "flex-start" }]}
-        accessibilityLabel={`${message.content}. Tap to learn more.`}
+        accessibilityLabel={t("chat.tapToLearn", { text: message.content })}
       >
         <View style={[styles.systemPill, { backgroundColor: colors.surfaceAlt }]}>
           <Ionicons name="lock-closed-outline" size={12} color={colors.textSecondary} />
           <Text style={[typography.caption, { color: colors.textSecondary, fontStyle: "italic" }]} numberOfLines={1}>
-            Message is encrypted and can not see on this device
+            {t("chat.encrypted")}
           </Text>
           <Text style={[styles.meta, { color: colors.textSecondary }]}>{bubbleTime(message.created_at)}</Text>
         </View>
@@ -104,7 +107,7 @@ export function ChatBubble({
             style={[styles.quote, { backgroundColor: isMine ? "rgba(255,255,255,0.14)" : colors.surfaceAlt, borderLeftColor: colors.accent }]}
           >
             <Text style={[typography.caption, { color: isMine ? "#FFDEA5" : colors.accent, fontWeight: "700" }]}>
-              {replyToIsMine ? "You" : partnerName}
+              {replyToIsMine ? t("chat.you") : partnerName}
             </Text>
             <Text style={[typography.caption, { color: muted }]} numberOfLines={2}>
               {replyTo.attachment_kind === "image" ? "📷 " : replyTo.attachment_kind === "file" ? "📄 " : ""}
@@ -127,7 +130,7 @@ export function ChatBubble({
             </View>
             <View style={{ flex: 1 }}>
               <Text style={[typography.bodyStrong, { color: fg }]} numberOfLines={2}>
-                {message.attachment_name ?? "File"}
+                {message.attachment_name ?? t("chat.file")}
               </Text>
               <Text style={[typography.caption, { color: muted }]}>
                 {[fileSizeLabel(message.attachment_size), message.attachment_mime?.split("/").pop()?.toUpperCase()].filter(Boolean).join(" · ")}
@@ -140,15 +143,15 @@ export function ChatBubble({
         {message.content ? <Text style={[typography.body, { color: fg }]}>{message.content}</Text> : null}
 
         <View style={[styles.inline, { alignSelf: "flex-end", marginTop: 2 }]}>
-          {message.edited_at ? <Text style={[styles.meta, { color: muted }]}>edited</Text> : null}
+          {message.edited_at ? <Text style={[styles.meta, { color: muted }]}>{t("chat.edited")}</Text> : null}
           <Text style={[styles.meta, { color: muted }]}>{bubbleTime(message.created_at)}</Text>
           {isMine ? <Ticks message={message} muted={muted} /> : null}
         </View>
         {message.localStatus === "failed" ? (
-          <Text style={[typography.caption, { color: "#FFB4AB", marginTop: 2 }]}>Not sent · tap to retry</Text>
+          <Text style={[typography.caption, { color: "#FFB4AB", marginTop: 2 }]}>{t("chat.notSent")}</Text>
         ) : null}
         {message.localStatus === "offline" ? (
-          <Text style={[typography.caption, { color: muted, marginTop: 2 }]}>You&apos;re offline · will send automatically</Text>
+          <Text style={[typography.caption, { color: muted, marginTop: 2 }]}>{t("chat.offline")}</Text>
         ) : null}
       </Pressable>
     </View>
@@ -159,8 +162,8 @@ function Ticks({ message, muted }: { message: ChatMessage; muted: string }) {
   if (message.localStatus === "sending") return <Ionicons name="time-outline" size={13} color={muted} />;
   if (message.localStatus === "offline") return <Ionicons name="cloud-offline-outline" size={13} color={muted} />;
   if (message.localStatus === "failed") return <Ionicons name="alert-circle" size={14} color="#FFB4AB" />;
-  if (message.read_at) return <Ionicons name="checkmark-done" size={16} color={READ_BLUE} accessibilityLabel="Read" />;
-  return <Ionicons name="checkmark" size={15} color={muted} accessibilityLabel="Sent" />;
+  if (message.read_at) return <Ionicons name="checkmark-done" size={16} color={READ_BLUE} accessibilityLabel={tr("chat.read")} />;
+  return <Ionicons name="checkmark" size={15} color={muted} accessibilityLabel={tr("chat.sent")} />;
 }
 
 function ChatImage({
@@ -194,7 +197,7 @@ function ChatImage({
 
   return (
     // A nested Pressable with its own onPress claims the touch responder,
-    // so the outer bubble's onLongPress (the "Delete for everyone" menu)
+    // so the outer bubble's onLongPress (the t("chat.deleteForEveryone") menu)
     // never fired for a touch starting on the image — it needs its own
     // long-press here, matching the rest of the bubble's 500ms.
     <Pressable onPress={() => uri && onOpen(uri)} onLongPress={onLongPress} delayLongPress={500} style={styles.image}>

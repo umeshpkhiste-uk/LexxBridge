@@ -10,7 +10,6 @@ export type VerificationRequest = {
   bar_registration_number: string;
   bar_council_state: string;
   status: VerificationStatus;
-  admin_notes: string | null;
   created_at: string;
 };
 
@@ -34,7 +33,7 @@ export async function getMyVerification(): Promise<MyVerification> {
     supabase.from("advocate_profiles").select("verification_status, verification_notes").eq("id", userData.user.id).single(),
     supabase
       .from("verification_requests")
-      .select("id, bar_registration_number, bar_council_state, status, admin_notes, created_at")
+      .select("id, bar_registration_number, bar_council_state, status, created_at")
       .eq("advocate_id", userData.user.id)
       .order("created_at", { ascending: false }),
   ]);

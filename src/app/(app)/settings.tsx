@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { dateLocale } from "@/shared/i18n/instance";
 import { Platform, ScrollView, Share } from "react-native";
 import { exportMyData } from "@/features/account/api";
-import { isCurrentUserAdmin } from "@/features/admin/api";
 import { getAppLockMethod } from "@/features/applock/appLock";
 import { LockMethod } from "@/features/applock/rules";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -35,7 +34,6 @@ export default function SettingsScreen() {
   const [themePref, setThemePref] = useState<ThemePreference>("system");
   const [biometric, setBiometric] = useState({ available: false, label: t("set.biometrics"), enabled: false });
   const [lockMethod, setLockMethod] = useState<LockMethod | null>(null);
-  const [isAdmin, setIsAdmin] = useState(false);
 
   const [phoneLogin, setPhoneLogin] = useState(false);
   const [consent, setConsent] = useState<{ accepted_at: string } | null>(null);
@@ -44,7 +42,6 @@ export default function SettingsScreen() {
   useEffect(() => {
     getThemePreference().then(setThemePref).catch(() => {});
     getEnabledProviders().then((p) => setPhoneLogin(p.phone));
-    isCurrentUserAdmin().then(setIsAdmin).catch(() => {});
     getMyLatestConsent().then(setConsent).catch(() => {});
   }, []);
 
@@ -239,16 +236,6 @@ export default function SettingsScreen() {
         />
       </SettingsGroup>
 
-      {isAdmin ? (
-        <SettingsGroup title={t("header.admin")}>
-          <SettingsRow
-            icon="shield-checkmark-outline"
-            label={t("set.adminPanel")}
-            subtitle={t("set.adminSubtitle")}
-            onPress={() => router.push("/(app)/admin")}
-          />
-        </SettingsGroup>
-      ) : null}
     </ScrollView>
   );
 }

@@ -127,7 +127,7 @@ export default function AdminScreen() {
   };
 
   const handleViewVerificationDocument = (request: AdminVerificationRequest) => {
-    getVerificationDocumentUrl(request.document_storage_path)
+    getVerificationDocumentUrl(request.id)
       .then((url) => Linking.openURL(url))
       .catch((err) => alertMessage("Couldn't open document", friendlyErrorMessage(err)));
   };

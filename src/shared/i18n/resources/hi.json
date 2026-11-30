@@ -655,8 +655,6 @@
     "deletingAccount": "आपका खाता हटाया जा रहा है…",
     "givenOn": "{{date}} को दी गई",
     "stopProcessing": "अपने डेटा की सारी प्रोसेसिंग रोकें",
-    "adminPanel": "एडमिन पैनल",
-    "adminSubtitle": "उपयोगकर्ता सूची, ब्लॉक करना, रिपोर्ट",
     "biometrics": "बायोमेट्रिक"
   },
   "calc": {

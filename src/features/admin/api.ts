@@ -82,7 +82,7 @@ export type AdminVerificationRequest = {
   bar_council_state: string;
   document_storage_path: string;
   status: "unverified" | "pending" | "verified" | "rejected" | "expired";
-  admin_notes: string | null;
+  review_notes: string | null;
   reviewed_at: string | null;
   created_at: string;
 };
@@ -110,10 +110,13 @@ export async function setVerificationStatus(
   if (error) throw new Error(error.message);
 }
 
-/** Short-lived signed URL so an admin can view a submitted ID/certificate
- * photo — mirrors getDocumentSignedUrl in features/documents/api.ts. */
-export async function getVerificationDocumentUrl(storagePath: string): Promise<string> {
-  const { data, error } = await supabase.storage.from("verification-documents").createSignedUrl(storagePath, 60 * 5);
-  if (error) throw new Error(error.message);
-  return data.signedUrl;
+/** Short-lived link to a submitted ID/certificate photo. Signed by the
+ * admin-verification-url Edge Function after it checks the caller is an
+ * admin, so the storage bucket needs no admin read rule. */
+export async function getVerificationDocumentUrl(requestId: string): Promise<string> {
+  const { data, error } = await supabase.functions.invoke<{ url: string }>("admin-verification-url", {
+    body: { request_id: requestId },
+  });
+  if (error || !data?.url) throw new Error(error?.message ?? "Couldn't open document");
+  return data.url;
 }

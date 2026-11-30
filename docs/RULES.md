@@ -55,9 +55,11 @@ what must always hold.
 
 - Never commit `.env`, API keys, or service-role credentials. Secrets live only as Edge Function
   environment variables or Supabase Vault entries, set via the dashboard.
-- Service-role access (which bypasses RLS) is confined to the four narrowly-scoped Edge Functions
-  that already use it (`send-push`, `send-feedback`, `send-account-notice`, `razorpay-webhook`) —
-  never shipped to a client, never added to a fifth function without the same scrutiny.
+- Service-role access (which bypasses RLS) is confined to the five narrowly-scoped Edge Functions
+  that already use it (`send-push`, `send-feedback`, `send-account-notice`, `razorpay-webhook`,
+  `admin-verification-url`) — never shipped to a client, never added to a sixth function without
+  the same scrutiny. `admin-verification-url` first checks the caller is in `admins` with the
+  caller's own JWT, then only signs a 5-minute link to one verification document.
   `razorpay-webhook` writes only `public.subscriptions`, and only after verifying Razorpay's
   signature; the user-facing `razorpay-subscription` acts as the caller, never the service role.
 

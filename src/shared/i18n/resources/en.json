@@ -655,8 +655,6 @@
     "deletingAccount": "Deleting your account…",
     "givenOn": "Given on {{date}}",
     "stopProcessing": "Stop all processing of your data",
-    "adminPanel": "Admin panel",
-    "adminSubtitle": "User directory, blocking, reports",
     "biometrics": "Biometrics"
   },
   "calc": {

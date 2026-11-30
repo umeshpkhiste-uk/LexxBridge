@@ -3,6 +3,7 @@ import "./webCryptoPolyfill";
 import { createClient } from "@supabase/supabase-js";
 import { AppState, Platform } from "react-native";
 import { LargeSecureStore } from "./largeSecureStore";
+import { createCircuitBreaker } from "./circuitBreaker";
 
 // expo-secure-store has no server-side/web implementation, so the encrypted
 // keychain-backed adapter is native-only. Phase 1 targets Android/iOS
@@ -55,12 +56,30 @@ function withTimeout(promise: Promise<Response>, ms: number): Promise<Response> 
   });
 }
 
+// When Supabase is down, fail fast instead of making every screen wait out
+// its own 20 s timeout: 3 failures in a row pause requests for 15 s.
+const breaker = createCircuitBreaker({ threshold: 3, cooldownMs: 15_000 });
+
+async function guardedFetch(input: RequestInfo | URL, init: RequestInit | undefined, timeoutMs: number): Promise<Response> {
+  // Same wording as a timeout, so friendlyErrorMessage shows the network message.
+  if (!breaker.canRequest()) throw new Error("The request timed out. Check your connection and try again.");
+  try {
+    const response = await withTimeout(fetch(input, init), timeoutMs);
+    if (response.status >= 502 && response.status <= 504) breaker.recordFailure();
+    else breaker.recordSuccess();
+    return response;
+  } catch (err) {
+    breaker.recordFailure();
+    throw err;
+  }
+}
+
 async function fetchWithJwtSkewRetry(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
   const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
   const timeoutMs = url.includes("/storage/v1/") ? STORAGE_TIMEOUT_MS : API_TIMEOUT_MS;
 
   for (let attempt = 0; ; attempt++) {
-    const response = await withTimeout(fetch(input, init), timeoutMs);
+    const response = await guardedFetch(input, init, timeoutMs);
     if (response.status !== 401 || attempt >= JWT_SKEW_RETRIES) return response;
 
     const body = await response.clone().text();

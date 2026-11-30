@@ -4,6 +4,8 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, FlatList, KeyboardAvoidingView, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
+import { useTranslation } from "react-i18next";
+import { t as tr } from "@/shared/i18n/instance";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   Community,
@@ -32,7 +34,7 @@ function timeLabel(iso: string) {
 }
 
 function preview(message: CommunityMessage): string {
-  if (message.is_deleted) return "This message was deleted";
+  if (message.is_deleted) return tr("chat.deleted");
   return message.content;
 }
 
@@ -42,6 +44,7 @@ function preview(message: CommunityMessage): string {
 export default function CommunityChatScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
 
@@ -97,7 +100,7 @@ export default function CommunityChatScreen() {
   const byId = useMemo(() => new Map(messages.map((m) => [m.id, m])), [messages]);
   const isCreator = community ? community.creator_id === myId : false;
 
-  const senderName = (senderId: string) => (senderId === myId ? "You" : (memberById.get(senderId)?.full_name ?? "Advocate"));
+  const senderName = (senderId: string) => (senderId === myId ? t("chat.you") : (memberById.get(senderId)?.full_name ?? t("post.advocate")));
 
   const cancelContext = () => {
     setReplyTo(null);
@@ -138,7 +141,7 @@ export default function CommunityChatScreen() {
     const isMine = message.sender_id === myId;
     const actions: SheetAction[] = [
       {
-        label: "Reply",
+        label: t("chat.reply"),
         icon: "arrow-undo-outline",
         onPress: () => {
           setEditing(null);
@@ -146,11 +149,11 @@ export default function CommunityChatScreen() {
           inputRef.current?.focus();
         },
       },
-      { label: "Copy", icon: "copy-outline", onPress: () => Clipboard.setStringAsync(message.content) },
+      { label: t("chat.copy"), icon: "copy-outline", onPress: () => Clipboard.setStringAsync(message.content) },
     ];
     if (isMine) {
       actions.push({
-        label: "Edit",
+        label: t("chat.edit"),
         icon: "create-outline",
         onPress: () => {
           setReplyTo(null);
@@ -160,14 +163,14 @@ export default function CommunityChatScreen() {
         },
       });
       actions.push({
-        label: "Delete for everyone",
+        label: t("chat.deleteForEveryone"),
         icon: "trash-outline",
         destructive: true,
         onPress: () =>
-          confirmAlert("Delete message?", "This removes it for everyone in the community.", [
-            { text: "Cancel", style: "cancel" },
+          confirmAlert(t("chat.deleteTitle"), t("community.deleteBody"), [
+            { text: t("common.cancel"), style: "cancel" },
             {
-              text: "Delete",
+              text: t("common.delete"),
               style: "destructive",
               onPress: async () => {
                 const previous = messages;
@@ -191,7 +194,7 @@ export default function CommunityChatScreen() {
   if (!isLoaded) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.background }}>
-        <Stack.Screen options={{ title: community?.name ?? "Community" }} />
+        <Stack.Screen options={{ title: community?.name ?? t("community.title") }} />
         <LoadState
           error={error}
           onRetry={() => {
@@ -207,10 +210,10 @@ export default function CommunityChatScreen() {
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: colors.background }} behavior="padding" keyboardVerticalOffset={headerHeight}>
       <Stack.Screen
         options={{
-          title: community?.name ?? "Community",
+          title: community?.name ?? t("community.title"),
           headerRight: isCreator
             ? () => (
-                <Pressable onLongPress={holdLabel("Manage members")} onPress={() => router.push(`/(app)/community/${id}/members`)} hitSlop={10} accessibilityLabel="Manage members">
+                <Pressable onLongPress={holdLabel(t("community.manageMembers"))} onPress={() => router.push(`/(app)/community/${id}/members`)} hitSlop={10} accessibilityLabel={t("community.manageMembers")}>
                   <Ionicons name="people-outline" size={22} color={colors.brand} />
                 </Pressable>
               )
@@ -235,7 +238,7 @@ export default function CommunityChatScreen() {
             return (
               <View style={{ alignItems: isMine ? "flex-end" : "flex-start" }}>
                 <View style={[styles.bubble, { backgroundColor: colors.surfaceAlt, borderRadius: radius.lg }]}>
-                  <Text style={[typography.body, { color: colors.textSecondary, fontStyle: "italic" }]}>This message was deleted</Text>
+                  <Text style={[typography.body, { color: colors.textSecondary, fontStyle: "italic" }]}>{t("chat.deleted")}</Text>
                 </View>
               </View>
             );
@@ -273,7 +276,7 @@ export default function CommunityChatScreen() {
                 </Text>
                 <View style={[styles.inline, { alignSelf: "flex-end" }]}>
                   {item.edited_at ? (
-                    <Text style={[typography.caption, { color: isMine ? colors.textInverse : colors.textSecondary, opacity: 0.8 }]}>edited</Text>
+                    <Text style={[typography.caption, { color: isMine ? colors.textInverse : colors.textSecondary, opacity: 0.8 }]}>{t("chat.edited")}</Text>
                   ) : null}
                   <Text style={[typography.caption, { color: isMine ? colors.textInverse : colors.textSecondary, opacity: 0.8 }]}>
                     {timeLabel(item.created_at)}
@@ -285,7 +288,7 @@ export default function CommunityChatScreen() {
         }}
         ListEmptyComponent={
           <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginTop: spacing.xl }]}>
-            No messages yet — say hello to the group.
+            {t("community.noMessages")}
           </Text>
         }
       />
@@ -295,13 +298,13 @@ export default function CommunityChatScreen() {
           <View style={[styles.contextRail, { backgroundColor: editing ? colors.brand : colors.accent }]} />
           <View style={{ flex: 1 }}>
             <Text style={[typography.caption, { color: editing ? colors.brand : colors.accent, fontWeight: "700" }]}>
-              {editing ? "Edit message" : `Replying to ${senderName(replyTo!.sender_id)}`}
+              {editing ? t("chat.editMessage") : t("chat.replyingTo", { name: senderName(replyTo!.sender_id) })}
             </Text>
             <Text style={[typography.caption, { color: colors.textSecondary }]} numberOfLines={1}>
               {preview(editing ?? replyTo!)}
             </Text>
           </View>
-          <Pressable onLongPress={holdLabel("Cancel")} onPress={cancelContext} hitSlop={10} accessibilityLabel="Cancel">
+          <Pressable onLongPress={holdLabel(t("common.cancel"))} onPress={cancelContext} hitSlop={10} accessibilityLabel={t("common.cancel")}>
             <Ionicons name="close" size={20} color={colors.textSecondary} />
           </Pressable>
         </View>
@@ -313,7 +316,7 @@ export default function CommunityChatScreen() {
             ref={inputRef}
             value={draft}
             onChangeText={setDraft}
-            placeholder="Message the community…"
+            placeholder={t("community.messagePlaceholder")}
             placeholderTextColor={colors.textSecondary}
             multiline
             maxLength={2000}
@@ -321,10 +324,10 @@ export default function CommunityChatScreen() {
           />
         </View>
         <Pressable
-          onLongPress={holdLabel(editing ? "Save edit" : "Send")}
+          onLongPress={holdLabel(editing ? t("chat.saveEdit") : t("chat.send"))}
           onPress={send}
           disabled={isSending || !canSend}
-          accessibilityLabel={editing ? "Save edit" : "Send"}
+          accessibilityLabel={editing ? t("chat.saveEdit") : t("chat.send")}
           style={[styles.send, { backgroundColor: canSend ? colors.brand : colors.surfaceAlt }]}
         >
           {isSending ? (

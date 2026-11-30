@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { SmallButton } from "@/features/network/SmallButton";
 import { Badge } from "@/shared/ui/Badge";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
@@ -9,10 +10,11 @@ import { LoadState } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
 import { CommunitySummary, listMyCommunities } from "./api";
 
-/** "Community" segment of the Network tab: the advocate's own community (if
+/** t("community.title") segment of the Network tab: the advocate's own community (if
  * they created one) plus any others they've been added to as a member. */
 export function CommunityTab() {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [summaries, setSummaries] = useState<CommunitySummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -55,11 +57,11 @@ export function CommunityTab() {
           <View style={[styles.emptyIcon, { backgroundColor: colors.surfaceAlt }]}>
             <Ionicons name="people-circle-outline" size={32} color={colors.brand} />
           </View>
-          <Text style={[typography.subtitle, { color: colors.textPrimary }]}>No community yet</Text>
+          <Text style={[typography.subtitle, { color: colors.textPrimary }]}>{t("community.none")}</Text>
           <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center" }]}>
-            {"Create a private group with advocates you're already connected with — up to 50 members."}
+            {t("community.noneBody")}
           </Text>
-          <SmallButton icon="add-circle-outline" label="Create a community" filled onPress={() => router.push("/(app)/community/new")} />
+          <SmallButton icon="add-circle-outline" label={t("community.create")} filled onPress={() => router.push("/(app)/community/new")} />
         </View>
       ) : (
         <>
@@ -83,13 +85,13 @@ export function CommunityTab() {
                   {memberCount} member{memberCount === 1 ? "" : "s"}
                 </Text>
               </View>
-              <Badge label={isCreator ? "Creator" : "Member"} tone={isCreator ? "brand" : "neutral"} />
+              <Badge label={isCreator ? t("community.creator") : t("community.member")} tone={isCreator ? "brand" : "neutral"} />
             </Pressable>
           ))}
 
           {!ownsOne ? (
             <View style={{ alignItems: "center", marginTop: spacing.sm }}>
-              <SmallButton icon="add-circle-outline" label="Create a community" filled onPress={() => router.push("/(app)/community/new")} />
+              <SmallButton icon="add-circle-outline" label={t("community.create")} filled onPress={() => router.push("/(app)/community/new")} />
             </View>
           ) : null}
         </>

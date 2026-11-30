@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
+import { useTranslation } from "react-i18next";
 import { ReportTargetType, submitReport } from "@/features/reports/api";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { Button } from "@/shared/ui/Button";
@@ -16,18 +17,19 @@ export default function NewReportScreen() {
     label?: string;
   }>();
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [reason, setReason] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [reasonTouched, setReasonTouched] = useState(false);
 
-  const reasonError = reasonTouched && !reason.trim() ? "Tell us what's wrong" : null;
+  const reasonError = reasonTouched && !reason.trim() ? t("report.whatsWrong") : null;
 
   const handleSubmit = async () => {
     setReasonTouched(true);
     if (!reason.trim()) {
-      setError("Tell us what's wrong");
+      setError(t("report.whatsWrong"));
       return;
     }
     setError(null);
@@ -46,12 +48,12 @@ export default function NewReportScreen() {
     return (
       <ScreenContainer style={{ alignItems: "center", justifyContent: "center" }}>
         <Text style={[typography.title, { color: colors.textPrimary, marginBottom: spacing.sm, textAlign: "center" }]}>
-          Report submitted
+          {t("report.submitted")}
         </Text>
         <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginBottom: spacing.lg }]}>
-          Thanks — we&apos;ll review it.
+          {t("report.thanks")}
         </Text>
-        <Button label="Done" onPress={() => router.back()} />
+        <Button label={t("set.done")} onPress={() => router.back()} />
       </ScreenContainer>
     );
   }
@@ -59,15 +61,15 @@ export default function NewReportScreen() {
   return (
     <ScreenContainer scroll>
       <Text style={[typography.title, { color: colors.textPrimary, marginBottom: spacing.xs }]}>
-        Report {label ?? targetType}
+        {t("report.title", { what: label ?? targetType })}
       </Text>
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-        Tell us what&apos;s wrong. Reports are reviewed by LexxBridge.
+        {t("report.intro")}
       </Text>
 
       <TextField
-        label="Reason *"
-        placeholder="e.g. This post contains misleading legal advice"
+        label={t("report.reason")}
+        placeholder={t("report.reasonPh")}
         value={reason}
         onChangeText={setReason}
         onBlur={() => setReasonTouched(true)}
@@ -79,7 +81,7 @@ export default function NewReportScreen() {
 
       {error ? <ErrorNotice message={error} style={{ marginBottom: spacing.md }} /> : null}
 
-      <Button label="Submit report" onPress={handleSubmit} loading={isSubmitting} />
+      <Button label={t("report.submit")} onPress={handleSubmit} loading={isSubmitting} />
     </ScreenContainer>
   );
 }

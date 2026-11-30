@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import {
   addCommunityMember,
   Community,
@@ -26,6 +27,7 @@ import { holdLabel } from "@/shared/ui/HoldLabel";
 export default function CommunityMembersScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
 
   const [community, setCommunity] = useState<Community | null>(null);
   const [myId, setMyId] = useState<string | null>(null);
@@ -71,7 +73,7 @@ export default function CommunityMembersScreen() {
       await addCommunityMember(community.id, advocateId);
       load();
     } catch (err) {
-      alertMessage("Couldn't add member", friendlyErrorMessage(err));
+      alertMessage(t("community.addFailed"), friendlyErrorMessage(err));
     } finally {
       actingRef.current = false;
       setBusyId(null);
@@ -80,10 +82,10 @@ export default function CommunityMembersScreen() {
 
   const removeMember = (member: CommunityMember) => {
     if (!community || actingRef.current) return;
-    confirmAlert(`Remove ${member.full_name}?`, "They'll lose access to this community's chat.", [
-      { text: "Cancel", style: "cancel" },
+    confirmAlert(t("community.removeTitle", { name: member.full_name }), t("community.removeBody"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Remove",
+        text: t("profileView.remove"),
         style: "destructive",
         onPress: async () => {
           if (actingRef.current) return;
@@ -93,7 +95,7 @@ export default function CommunityMembersScreen() {
             await removeCommunityMember(community.id, member.id);
             load();
           } catch (err) {
-            alertMessage("Couldn't remove member", friendlyErrorMessage(err));
+            alertMessage(t("community.removeFailed"), friendlyErrorMessage(err));
           } finally {
             actingRef.current = false;
             setBusyId(null);
@@ -106,7 +108,7 @@ export default function CommunityMembersScreen() {
   if (isLoading || error) {
     return (
       <ScreenContainer style={{ alignItems: "center", justifyContent: "center" }}>
-        <Stack.Screen options={{ title: "Members" }} />
+        <Stack.Screen options={{ title: t("header.members") }} />
         <LoadState error={error} onRetry={load} />
       </ScreenContainer>
     );
@@ -114,7 +116,7 @@ export default function CommunityMembersScreen() {
 
   return (
     <ScreenContainer scroll>
-      <Stack.Screen options={{ title: "Members" }} />
+      <Stack.Screen options={{ title: t("header.members") }} />
 
       <Text style={[typography.label, { color: colors.textSecondary, marginBottom: spacing.sm }]}>
         {members.length}/{MAX_COMMUNITY_MEMBERS + 1} members
@@ -128,7 +130,7 @@ export default function CommunityMembersScreen() {
             {m.isCreator ? " · Creator" : ""}
           </Text>
           {isCreator && !m.isCreator ? (
-            <Pressable onLongPress={holdLabel(`Remove ${m.full_name}`)} onPress={() => removeMember(m)} disabled={busyId === m.id} hitSlop={10} accessibilityLabel={`Remove ${m.full_name}`}>
+            <Pressable onLongPress={holdLabel(t("community.removeMember", { name: m.full_name }))} onPress={() => removeMember(m)} disabled={busyId === m.id} hitSlop={10} accessibilityLabel={t("community.removeMember", { name: m.full_name })}>
               {busyId === m.id ? <ActivityIndicator size="small" color={colors.danger} /> : <Ionicons name="close-circle-outline" size={22} color={colors.danger} />}
             </Pressable>
           ) : null}
@@ -138,7 +140,7 @@ export default function CommunityMembersScreen() {
       {isCreator && members.length < MAX_COMMUNITY_MEMBERS + 1 && addable.length > 0 ? (
         <>
           <Text style={[typography.label, { color: colors.textSecondary, marginTop: spacing.xl, marginBottom: spacing.sm }]}>
-            Add from your connections
+            {t("community.addFromConnections")}
           </Text>
           {addable.map((c) => (
             <View key={c.id} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md, paddingVertical: spacing.sm }}>
@@ -147,11 +149,11 @@ export default function CommunityMembersScreen() {
                 {c.otherParty.full_name}
               </Text>
               <Pressable
-                onLongPress={holdLabel(`Add ${c.otherParty.full_name}`)}
+                onLongPress={holdLabel(t("community.add", { name: c.otherParty.full_name }))}
                 onPress={() => addMember(c.otherParty.id)}
                 disabled={busyId === c.otherParty.id}
                 hitSlop={10}
-                accessibilityLabel={`Add ${c.otherParty.full_name}`}
+                accessibilityLabel={t("community.add", { name: c.otherParty.full_name })}
               >
                 {busyId === c.otherParty.id ? (
                   <ActivityIndicator size="small" color={colors.brand} />

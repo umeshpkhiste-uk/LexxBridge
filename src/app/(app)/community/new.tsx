@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { addCommunityMember, createCommunity, MAX_COMMUNITY_MEMBERS } from "@/features/community/api";
 import { ConnectionRow, listMyConnections } from "@/features/network/api";
 import { Avatar } from "@/features/network/NetworkCards";
@@ -17,6 +18,7 @@ import { useTheme } from "@/shared/ui/theme";
  * from accepted connections only (max 50). */
 export default function NewCommunityScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [connections, setConnections] = useState<ConnectionRow[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [name, setName] = useState("");
@@ -50,7 +52,7 @@ export default function NewCommunityScreen() {
 
   const handleCreate = async () => {
     if (!name.trim()) {
-      setError("Community name is required");
+      setError(t("community.nameRequired"));
       return;
     }
     setError(null);
@@ -69,17 +71,17 @@ export default function NewCommunityScreen() {
 
   return (
     <ScreenContainer scroll>
-      <TextField label="Community name *" placeholder="e.g. Delhi High Court Bar" value={name} onChangeText={setName} />
+      <TextField label={t("community.name")} placeholder={t("community.namePh")} value={name} onChangeText={setName} />
 
       <Text style={[typography.label, { color: colors.textSecondary, marginBottom: spacing.xs }]}>
-        Members ({selected.size}/{MAX_COMMUNITY_MEMBERS}) — from your accepted connections
+        {t("community.membersFrom", { selected: selected.size, max: MAX_COMMUNITY_MEMBERS })}
       </Text>
 
       {isLoading || loadError ? (
         <LoadState error={loadError} onRetry={retryLoad} style={{ marginTop: spacing.md }} />
       ) : connections.length === 0 ? (
         <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.sm }]}>
-          {"You don't have any accepted connections yet — connect with colleagues first, then come back to add them here."}
+          {t("community.noConnections")}
         </Text>
       ) : (
         <View style={{ marginTop: spacing.sm, marginBottom: spacing.lg }}>
@@ -116,7 +118,7 @@ export default function NewCommunityScreen() {
 
       {error ? <ErrorNotice message={error} style={{ marginBottom: spacing.md }} /> : null}
 
-      <Button label="Create community" onPress={handleCreate} loading={isSubmitting} />
+      <Button label={t("community.createButton")} onPress={handleCreate} loading={isSubmitting} />
     </ScreenContainer>
   );
 }

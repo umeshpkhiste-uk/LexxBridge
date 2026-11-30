@@ -1,6 +1,8 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { dateLocale } from "@/shared/i18n/instance";
 import { supabase } from "@/shared/lib/supabase";
 import { addComment, deletePost, FeedPost, getPost, getPublicImageUrl, listComments, PostComment, toggleLike } from "@/features/posts/api";
 import { Button } from "@/shared/ui/Button";
@@ -17,6 +19,7 @@ import { Ionicons } from "@expo/vector-icons";
 export default function PostDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
 
   const [post, setPost] = useState<FeedPost | null>(null);
   const [comments, setComments] = useState<PostComment[] | null>(null);
@@ -52,7 +55,7 @@ export default function PostDetailScreen() {
       await toggleLike(post.id, post.liked_by_me);
     } catch (err) {
       setPost(post);
-      alertMessage("Couldn't update", friendlyErrorMessage(err));
+      alertMessage(t("profileView.updateFailed"), friendlyErrorMessage(err));
     }
   };
 
@@ -64,24 +67,24 @@ export default function PostDetailScreen() {
       setCommentText("");
       load();
     } catch (err) {
-      alertMessage("Couldn't post comment", friendlyErrorMessage(err));
+      alertMessage(t("post.commentFailed"), friendlyErrorMessage(err));
     } finally {
       setIsSubmittingComment(false);
     }
   };
 
   const handleDeletePost = () => {
-    confirmAlert("Delete post", "This can't be undone.", [
-      { text: "Cancel", style: "cancel" },
+    confirmAlert(t("post.delete"), t("post.cantUndo"), [
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Delete",
+        text: t("common.delete"),
         style: "destructive",
         onPress: async () => {
           try {
             if (post) await deletePost(post);
             router.back();
           } catch (err) {
-            alertMessage("Couldn't delete post", friendlyErrorMessage(err));
+            alertMessage(t("post.deleteFailed"), friendlyErrorMessage(err));
           }
         },
       },
@@ -91,7 +94,7 @@ export default function PostDetailScreen() {
   if (isLoading || error || !post) {
     return (
       <ScreenContainer>
-        <LoadState error={isLoading ? null : (error ?? "This post isn't available.")} onRetry={load} />
+        <LoadState error={isLoading ? null : (error ?? t("postView.unavailable"))} onRetry={load} />
       </ScreenContainer>
     );
   }
@@ -100,21 +103,21 @@ export default function PostDetailScreen() {
     <ScreenContainer scroll>
       <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
         <View>
-          <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{post.author?.full_name ?? "Advocate"}</Text>
+          <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{post.author?.full_name ?? t("post.advocate")}</Text>
           <Text style={[typography.caption, { color: colors.textSecondary, marginBottom: spacing.sm }]}>
-            {new Date(post.created_at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" })}
+            {new Date(post.created_at).toLocaleString(dateLocale(), { timeZone: "Asia/Kolkata" })}
           </Text>
         </View>
         {myId === post.author_id ? (
           <Text style={[typography.caption, { color: colors.danger }]} onPress={handleDeletePost}>
-            Delete
+            {t("common.delete")}
           </Text>
         ) : (
           <Text
             style={[typography.caption, { color: colors.textSecondary }]}
             onPress={() => router.push(`/(app)/reports/new?targetType=post&targetId=${post.id}&label=post`)}
           >
-            Report
+            {t("profileView.report")}
           </Text>
         )}
       </View>
@@ -144,8 +147,8 @@ export default function PostDetailScreen() {
         Comments ({comments?.length ?? 0})
       </Text>
 
-      <TextField label="" placeholder="Write a comment" value={commentText} onChangeText={setCommentText} style={{ marginBottom: spacing.sm }} />
-      <Button label="Comment" variant="secondary" onPress={handleAddComment} loading={isSubmittingComment} />
+      <TextField label="" placeholder={t("postView.writeComment")} value={commentText} onChangeText={setCommentText} style={{ marginBottom: spacing.sm }} />
+      <Button label={t("postView.comment")} variant="secondary" onPress={handleAddComment} loading={isSubmittingComment} />
 
       <View style={{ height: spacing.md }} />
 
@@ -161,7 +164,7 @@ export default function PostDetailScreen() {
             marginBottom: spacing.sm,
           }}
         >
-          <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{c.author?.full_name ?? "Advocate"}</Text>
+          <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{c.author?.full_name ?? t("post.advocate")}</Text>
           <Text style={[typography.body, { color: colors.textSecondary }]}>{c.content}</Text>
         </View>
       ))}

@@ -6,6 +6,7 @@ import { router } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useState } from "react";
 import { Alert, Image, Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { createPost, MAX_ATTACHMENT_BYTES, MAX_VIDEO_BYTES, PickedFile } from "@/features/posts/api";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { Button } from "@/shared/ui/Button";
@@ -19,6 +20,7 @@ import { holdLabel } from "@/shared/ui/HoldLabel";
 
 export default function NewPostScreen() {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [content, setContent] = useState("");
   const [image, setImage] = useState<{ uri: string; mimeType?: string } | null>(null);
   const [video, setVideo] = useState<{ uri: string; mimeType?: string; size?: number } | null>(null);
@@ -27,7 +29,7 @@ export default function NewPostScreen() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [contentTouched, setContentTouched] = useState(false);
 
-  const contentError = contentTouched && !content.trim() ? "Write something to post" : null;
+  const contentError = contentTouched && !content.trim() ? t("newPost.writeSomething") : null;
 
   // A post's files are separate from its one photo/video — e.g. a slide
   // deck or a spreadsheet shared alongside an update.
@@ -36,7 +38,7 @@ export default function NewPostScreen() {
     if (result.canceled) return;
     const tooLarge = result.assets.find((a) => a.size && a.size > MAX_ATTACHMENT_BYTES);
     if (tooLarge) {
-      alertMessage("File too large", `${tooLarge.name} is over the 20 MB attachment limit.`);
+      alertMessage(t("chat.fileTooLarge"), t("newPost.fileTooLarge", { name: tooLarge.name }));
       return;
     }
     setFiles((prev) => [...prev, ...result.assets.map((a) => ({ uri: a.uri, name: a.name, mimeType: a.mimeType, size: a.size }))]);
@@ -51,11 +53,11 @@ export default function NewPostScreen() {
       source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
       Alert.alert(
-        source === "camera" ? "Camera access needed" : "Photo access needed",
+        source === "camera" ? t("newPost.cameraNeeded") : t("newPost.photoNeeded"),
         source === "camera"
-          ? "Allow camera access in Settings to take a photo for your post."
-          : "Allow photo library access in Settings to attach an image.",
-        permission.canAskAgain ? [{ text: "OK" }] : [{ text: "Cancel", style: "cancel" }, { text: "Open Settings", onPress: () => Linking.openSettings() }],
+          ? t("newPost.cameraBody")
+          : t("newPost.photoBody"),
+        permission.canAskAgain ? [{ text: t("common.ok") }] : [{ text: t("common.cancel"), style: "cancel" }, { text: t("newPost.openSettings"), onPress: () => Linking.openSettings() }],
       );
       return;
     }
@@ -75,9 +77,9 @@ export default function NewPostScreen() {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
       Alert.alert(
-        "Photo access needed",
-        "Allow photo library access in Settings to attach a video.",
-        permission.canAskAgain ? [{ text: "OK" }] : [{ text: "Cancel", style: "cancel" }, { text: "Open Settings", onPress: () => Linking.openSettings() }],
+        t("newPost.photoNeeded"),
+        t("newPost.videoBody"),
+        permission.canAskAgain ? [{ text: t("common.ok") }] : [{ text: t("common.cancel"), style: "cancel" }, { text: t("newPost.openSettings"), onPress: () => Linking.openSettings() }],
       );
       return;
     }
@@ -90,7 +92,7 @@ export default function NewPostScreen() {
       size = info.exists ? info.size : undefined;
     }
     if (size && size > MAX_VIDEO_BYTES) {
-      alertMessage("Video too large", `This video is ${(size / 1024 / 1024).toFixed(0)} MB. Please choose a video under 50 MB, or trim it first.`);
+      alertMessage(t("newPost.videoTooLarge"), t("newPost.videoTooLargeBody", { size: (size / 1024 / 1024).toFixed(0) }));
       return;
     }
     setVideo({ uri: asset.uri, mimeType: asset.mimeType ?? "video/mp4", size });
@@ -101,7 +103,7 @@ export default function NewPostScreen() {
   const handlePost = async () => {
     setContentTouched(true);
     if (!content.trim()) {
-      setError("Write something to post");
+      setError(t("newPost.writeSomething"));
       return;
     }
     setError(null);
@@ -119,8 +121,8 @@ export default function NewPostScreen() {
   return (
     <ScreenContainer scroll>
       <TextField
-        label="Share a professional update"
-        placeholder="e.g. Successfully argued for a stay order in the High Court today"
+        label={t("newPost.shareUpdate")}
+        placeholder={t("newPost.placeholder")}
         value={content}
         onChangeText={setContent}
         onBlur={() => setContentTouched(true)}
@@ -135,12 +137,12 @@ export default function NewPostScreen() {
           <LocalVideoPreview uri={video.uri} />
           <View style={[styles.previewActions, { padding: spacing.sm, backgroundColor: colors.surface }]}>
             <Text style={[typography.caption, { color: colors.textSecondary, alignSelf: "center" }]}>
-              {video.size ? `${(video.size / 1024 / 1024).toFixed(1)} MB` : "Video"}
+              {video.size ? `${(video.size / 1024 / 1024).toFixed(1)} MB` : t("newPost.video")}
             </Text>
-            <Pressable onLongPress={holdLabel("Choose another video")} onPress={pickVideo} style={styles.previewAction} accessibilityLabel="Choose another video">
+            <Pressable onLongPress={holdLabel(t("newPost.chooseVideo"))} onPress={pickVideo} style={styles.previewAction} accessibilityLabel={t("newPost.chooseVideo")}>
               <Ionicons name="videocam-outline" size={18} color={colors.brand} />
             </Pressable>
-            <Pressable onLongPress={holdLabel("Remove video")} onPress={() => setVideo(null)} style={styles.previewAction} accessibilityLabel="Remove video">
+            <Pressable onLongPress={holdLabel(t("newPost.removeVideo"))} onPress={() => setVideo(null)} style={styles.previewAction} accessibilityLabel={t("newPost.removeVideo")}>
               <Ionicons name="trash-outline" size={18} color={colors.danger} />
             </Pressable>
           </View>
@@ -149,13 +151,13 @@ export default function NewPostScreen() {
         <View style={[styles.preview, { borderColor: colors.border, borderRadius: radius.lg, marginBottom: spacing.md }]}>
           <Image source={{ uri: image.uri }} style={{ width: "100%", height: 200 }} resizeMode="cover" />
           <View style={[styles.previewActions, { padding: spacing.sm, backgroundColor: colors.surface }]}>
-            <Pressable onLongPress={holdLabel("Retake photo")} onPress={() => pickImage("camera")} style={styles.previewAction} accessibilityLabel="Retake photo">
+            <Pressable onLongPress={holdLabel(t("receipt.retake"))} onPress={() => pickImage("camera")} style={styles.previewAction} accessibilityLabel={t("receipt.retake")}>
               <Ionicons name="camera-outline" size={18} color={colors.brand} />
             </Pressable>
-            <Pressable onLongPress={holdLabel("Choose another image")} onPress={() => pickImage("library")} style={styles.previewAction} accessibilityLabel="Choose another image">
+            <Pressable onLongPress={holdLabel(t("receipt.chooseAnother"))} onPress={() => pickImage("library")} style={styles.previewAction} accessibilityLabel={t("receipt.chooseAnother")}>
               <Ionicons name="images-outline" size={18} color={colors.brand} />
             </Pressable>
-            <Pressable onLongPress={holdLabel("Remove image")} onPress={() => setImage(null)} style={styles.previewAction} accessibilityLabel="Remove image">
+            <Pressable onLongPress={holdLabel(t("newPost.removeImage"))} onPress={() => setImage(null)} style={styles.previewAction} accessibilityLabel={t("newPost.removeImage")}>
               <Ionicons name="trash-outline" size={18} color={colors.danger} />
             </Pressable>
           </View>
@@ -164,9 +166,9 @@ export default function NewPostScreen() {
         <View style={{ flexDirection: "row", gap: spacing.sm, marginBottom: spacing.md }}>
           {(
             [
-              { source: "library", icon: "image-outline", label: "Upload image" },
-              { source: "camera", icon: "camera-outline", label: "Take photo" },
-              { source: "video", icon: "videocam-outline", label: "Upload video" },
+              { source: "library", icon: "image-outline", label: t("receipt.upload") },
+              { source: "camera", icon: "camera-outline", label: t("receipt.takePhoto") },
+              { source: "video", icon: "videocam-outline", label: t("newPost.uploadVideo") },
             ] as const
           ).map((b) => (
             <Pressable
@@ -193,14 +195,14 @@ export default function NewPostScreen() {
 
       <Pressable
         onPress={pickFiles}
-        accessibilityLabel="Attach files"
+        accessibilityLabel={t("newPost.attachFiles")}
         style={({ pressed }) => [
           styles.attachRow,
           { borderColor: colors.border, borderRadius: radius.sm, backgroundColor: pressed ? colors.surfaceAlt : colors.surface, marginBottom: spacing.md },
         ]}
       >
         <Ionicons name="attach-outline" size={20} color={colors.brand} />
-        <Text style={[typography.label, { color: colors.textPrimary }]}>Attach files (PDF, slides, spreadsheets…)</Text>
+        <Text style={[typography.label, { color: colors.textPrimary }]}>{t("newPost.attachFilesHint")}</Text>
       </Pressable>
 
       {files.length ? (
@@ -214,7 +216,7 @@ export default function NewPostScreen() {
               <Text style={[typography.label, { color: colors.textPrimary, flex: 1 }]} numberOfLines={1}>
                 {f.name}
               </Text>
-              <Pressable onLongPress={holdLabel(`Remove ${f.name}`)} onPress={() => removeFile(f.uri)} hitSlop={8} accessibilityLabel={`Remove ${f.name}`}>
+              <Pressable onLongPress={holdLabel(t("newPost.removeFile", { name: f.name }))} onPress={() => removeFile(f.uri)} hitSlop={8} accessibilityLabel={t("newPost.removeFile", { name: f.name })}>
                 <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
               </Pressable>
             </View>
@@ -224,7 +226,7 @@ export default function NewPostScreen() {
 
       {error ? <ErrorNotice message={error} style={{ marginBottom: spacing.md }} /> : null}
 
-      <Button label={isSubmitting && video ? "Uploading video…" : "Post"} onPress={handlePost} loading={isSubmitting} pill />
+      <Button label={isSubmitting && video ? t("newPost.uploadingVideo") : t("newPost.post")} onPress={handlePost} loading={isSubmitting} pill />
     </ScreenContainer>
   );
 }

@@ -5,7 +5,6 @@ import {
   AdminProfileRow,
   AdminReportRow,
   AdminVerificationRequest,
-  blockUser,
   getVerificationDocumentUrl,
   isCurrentUserAdmin,
   listProfiles,
@@ -13,7 +12,6 @@ import {
   listVerificationRequests,
   setReportStatus,
   setVerificationStatus,
-  unblockUser,
 } from "@/features/admin/api";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
@@ -91,34 +89,6 @@ export default function AdminScreen() {
       load();
     }, [load]),
   );
-
-  const handleToggleBlock = (profile: AdminProfileRow) => {
-    confirmAlert(
-      profile.is_blocked ? "Unblock this user" : "Block this user",
-      profile.is_blocked
-        ? `${profile.full_name} will be able to send and receive connection requests, follows, and messages again.`
-        : `${profile.full_name} won't be able to send or receive connection requests, follows, or messages with anyone on the network.`,
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: profile.is_blocked ? "Unblock" : "Block",
-          style: profile.is_blocked ? "default" : "destructive",
-          onPress: async () => {
-            setActingId(profile.id);
-            try {
-              if (profile.is_blocked) await unblockUser(profile.id);
-              else await blockUser(profile.id);
-              load();
-            } catch (err) {
-              alertMessage("Couldn't update", friendlyErrorMessage(err));
-            } finally {
-              setActingId(null);
-            }
-          },
-        },
-      ],
-    );
-  };
 
   const handleDismissReport = (report: AdminReportRow) => {
     setReportStatus(report.id, "dismissed")
@@ -308,21 +278,12 @@ export default function AdminScreen() {
           visibleProfiles.map((profile) => (
             <SettingsRow
               key={profile.id}
-              icon={profile.is_blocked ? "ban-outline" : "person-outline"}
-              avatarUri={profile.is_blocked ? null : profile.profile_photo_url}
+              icon="person-outline"
+              avatarUri={profile.profile_photo_url}
               label={profile.full_name}
               subtitle={[[profile.city, profile.state].filter(Boolean).join(", ") || profile.verification_status, profile.email]
                 .filter(Boolean)
                 .join(" · ")}
-              onPress={() => handleToggleBlock(profile)}
-              destructive={profile.is_blocked}
-              right={
-                actingId === profile.id ? (
-                  <ActivityIndicator color={colors.brand} />
-                ) : (
-                  <Badge label={profile.is_blocked ? "Unblock" : "Block"} tone={profile.is_blocked ? "success" : "danger"} />
-                )
-              }
             />
           ))
         )}

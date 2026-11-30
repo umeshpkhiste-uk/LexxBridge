@@ -50,10 +50,9 @@ verified vs. still open, [`SECURITY_CHECKLIST.md`](SECURITY_CHECKLIST.md). The s
   pair (reinstall, new device, cleared storage) permanently loses the ability to decrypt its own
   past messages. The app surfaces this explicitly rather than hiding it.
 - **Admin is a separate, additive entity.** Admin privileges (`public.admins`, `public.is_admin()`)
-  and the moderation block list (`public.blocked_users`) are modeled as their own tables — an
-  ordinary user's own data access never routes through admin-related logic. The one deliberate
-  exception is a single lean check (`is_blocked_by_admin()`) inside the connect/follow/message
-  policies, so a platform-level block can actually stop new contact between two accounts.
+  live in their own table, and an ordinary user's data access never routes through admin-related
+  logic. Admin accounts have no advocate profile (0087), so the public profile view needs no admin
+  filter. Platform-level blocking was removed (0088); advocates can still block each other.
 - **Secrets are never committed.** `.env` is gitignored (only `.env.example`, with placeholders,
   is tracked); the Supabase service-role key and third-party API keys (e.g. Resend) live only in
   Supabase Edge Function environment variables / secrets, never in source.

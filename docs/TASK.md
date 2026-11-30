@@ -28,7 +28,7 @@ a flagged gap in another doc before this file consolidated them.
 | `connections_only` profile visibility | Currently treated identically to `public` in `public_advocate_profiles` — no live effect yet since no UI sets it, but needs tightening to require an accepted connection before that visibility tier is exposed | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
 | Calendar week/month views | Only the day-agenda view is built | [`PRD.md`](PRD.md) §5 |
 | Admin verification workflow UI | `verification_status` enum exists in the schema; no screen for an admin to review/approve one | [`PRD.md`](PRD.md) §5, §7 |
-| Admin panel: content moderation beyond reports, system analytics, subscription management | Directory, blocking, and report review are shipped; the rest of spec §36 is not | [`PRD.md`](PRD.md) §5 |
+| Admin panel: content moderation beyond reports, system analytics, subscription management | Directory and report review are shipped (admin blocking removed in 0088); the rest of spec §36 is not | [`PRD.md`](PRD.md) §5 |
 | Global omnibox search | Each feature area (clients/cases/network) has its own scoped search; no single search spanning all of them | [`PRD.md`](PRD.md) §5 |
 | No MFA on any account, including admin | Not built; no current plan blocker specifically for TOTP | [`SECURITY_CHECKLIST.md`](SECURITY_CHECKLIST.md), [`AUTH.md`](AUTH.md) |
 | No dedicated "change email" screen | The Supabase template and the `email_changed` notice trigger are both ready; nothing in the app calls `supabase.auth.updateUser({ email })` yet | [`AUTH.md`](AUTH.md) |

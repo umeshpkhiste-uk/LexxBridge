@@ -24,8 +24,6 @@ export type AdminProfileRow = {
   state: string | null;
   profile_photo_url: string | null;
   verification_status: "unverified" | "pending" | "verified" | "rejected" | "expired";
-  is_blocked: boolean;
-  blocked_reason: string | null;
   created_at: string;
 };
 
@@ -37,20 +35,6 @@ export async function listProfiles(search?: string): Promise<AdminProfileRow[]> 
   const { data, error } = await supabase.rpc("admin_list_profiles", { search: search?.trim() || null });
   if (error) throw new Error(error.message);
   return data;
-}
-
-/** Blocking lives in its own `blocked_users` table (see
- * supabase/migrations/0048_decouple_admin.sql), not a flag on
- * advocate_profiles — admin is a separate entity, not mixed into the
- * user's own data. */
-export async function blockUser(targetId: string, reason?: string): Promise<void> {
-  const { error } = await supabase.rpc("admin_block_user", { target_id: targetId, block_reason: reason?.trim() || null });
-  if (error) throw new Error(error.message);
-}
-
-export async function unblockUser(targetId: string): Promise<void> {
-  const { error } = await supabase.rpc("admin_unblock_user", { target_id: targetId });
-  if (error) throw new Error(error.message);
 }
 
 export type AdminReportRow = {

@@ -80,7 +80,7 @@ read and write only their own clients/cases/documents/transactions — full deta
 
 **Admin access is narrow and separate.** The one admin account can see the user directory and
 abuse reports (for moderation — "keep an eye out for conflicts and bad behavior") through
-dedicated functions, and can block a user. It cannot read private practice data (clients, cases,
+dedicated functions. It cannot read private practice data (clients, cases,
 documents, financial records) — that boundary holds for admin exactly as it does for every other
 advocate. See `SECURITY.md`'s security model section.
 

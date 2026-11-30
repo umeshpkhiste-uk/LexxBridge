@@ -25,11 +25,12 @@ what must always hold.
 ## Architecture invariants
 
 - **Admin is a separate entity, with zero dependencies baked into normal user flows.** It lives in
-  its own `admins` / `blocked_users` tables and its own `SECURITY DEFINER` RPC functions
+  its own `admins` table and its own `SECURITY DEFINER` RPC functions
   (`admin_*`). No ordinary-user table gains an "admin approval" column, no ordinary-user flow
   branches on admin state, and no extra permissive RLS policy is added to a table every normal
   user already reads just to give admin a side door — see `docs/ARCHITECTURE.md` and
-  `docs/SECURITY_CHECKLIST.md`.
+  `docs/SECURITY_CHECKLIST.md`. Admin accounts have no `advocate_profiles` row (0087), and there
+  is no platform-level blocking (removed in 0088); only advocate-to-advocate `blocks` exist.
 - **Admin never gains access to private practice data** (clients, cases, documents, financial
   records). The isolation between any two advocates holds for admin too, with no exception.
 - **Practice management and the professional network never share a join.** A client/case/document

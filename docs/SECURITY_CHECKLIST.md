@@ -45,12 +45,8 @@ test call — not an assumption. Re-run this before any production release.
       not available from this repo) feeding a custom sessions table, or direct `auth.sessions`
       access via a `SECURITY DEFINER` function — not attempted here since this session has no
       Supabase DB connection to verify the live schema against before writing that SQL.*
-- [ ] **Admin blocking a user doesn't revoke their session.** `admin_block_user` only inserts into
-      `blocked_users`, gating specific RLS policies (connections/follows/messages) — a blocked
-      user's existing access token keeps working elsewhere until it expires. *Next step: a
-      `SECURITY DEFINER` function revoking the target's sessions, callable from the admin screen —
-      deferred for the same reason as above (no live DB connection this session to verify
-      `auth.sessions`/`auth.refresh_tokens` against before writing migration SQL).*
+- [x] ~~Admin blocking a user doesn't revoke their session.~~ Admin blocking was removed entirely
+      (0088), so this no longer applies.
 
 ## Database & Row Level Security
 
@@ -60,8 +56,7 @@ test call — not an assumption. Re-run this before any production release.
 - [x] `public_advocate_profiles` / `advocate_network_stats`'s `security_invoker = false` is
       documented as intentional (not a bug to "fix")
 - [x] Every `SECURITY DEFINER` function performs its own internal authorization check, not just
-      relying on who's allowed to call it (verified for all `admin_*`, `is_admin`,
-      `is_blocked_by_admin`)
+      relying on who's allowed to call it (verified for all `admin_*` and `is_admin`)
 - [x] No "multiple permissive policies" performance/security smell — confirmed via Supabase
       advisor after the admin feature was decoupled (`0048_decouple_admin.sql`)
 
@@ -114,12 +109,13 @@ test call — not an assumption. Re-run this before any production release.
 
 ## Admin & privileged access
 
-- [x] Admin is a separate entity (`admins`, `blocked_users` tables) — not a column on the user
+- [x] Admin is a separate entity (`admins` table, no advocate profile) — not a column on the user
       table, not extra RLS policies on tables every ordinary user reads
 - [x] Admin cannot read any advocate's private practice data (clients/cases/documents/financials)
       — the same isolation that holds between any two advocates holds for admin too
-- [x] Admin actions now write to `audit_logs` — `admin_block_user`, `admin_unblock_user`, and
-      `admin_set_report_status` all call `log_audit_event()`, applied via the Supabase SQL editor
+- [x] Admin actions write to `audit_logs` — `admin_set_report_status` and
+      `admin_set_verification_status` call `log_audit_event()` (the block functions that also did
+      were removed in 0088), applied via the Supabase SQL editor
       and confirmed live (verified each function's source actually contains the call, not just
       that the editor reported no error)
 - [x] Admin login itself follows the same password policy as every other account (see

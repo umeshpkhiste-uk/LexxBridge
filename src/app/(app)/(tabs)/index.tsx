@@ -175,6 +175,10 @@ export default function HomeScreen() {
 
   const upcomingDays = useMemo(() => groupByDay(upcoming).slice(0, UPCOMING_DAY_LIMIT), [upcoming]);
   const cardWidth = (width - spacing.lg * 2 - spacing.md) / 2;
+  // Measured, not derived from the window: on the web a scrollbar narrows the
+  // column, and two window-sized cards no longer fit side by side.
+  const [gridWidth, setGridWidth] = useState(0);
+  const caseCardWidth = gridWidth ? Math.floor((gridWidth - spacing.md) / 2) : cardWidth;
 
   const openCalendar = (dateIso?: string) =>
     router.push(dateIso ? `/(app)/(tabs)/calendar?date=${toDateParam(dateIso)}` : "/(app)/(tabs)/calendar");
@@ -387,14 +391,14 @@ export default function HomeScreen() {
             </Text>
           </Pressable>
         ) : (
-          <View style={[styles.grid, { gap: spacing.md }]}>
+          <View style={[styles.grid, { gap: spacing.md }]} onLayout={(e) => setGridWidth(e.nativeEvent.layout.width)}>
             {currentCases.map((c, index) => (
               <CaseCard
                 key={c.id}
                 item={c}
                 pending={pendingByCase[c.id] ?? 0}
                 highlighted={index === 0 && !search}
-                width={cardWidth}
+                width={caseCardWidth}
                 onOpenCalendar={openCalendar}
                 onMenu={(anchor) => {
                   setMenuAnchor(anchor);

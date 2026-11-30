@@ -69,7 +69,8 @@ export const TextField = forwardRef<TextInputInstance, Props>(function TextField
 
 const styles = StyleSheet.create({
   input: {
-    height: 48,
+    // min, not fixed: at large accessibility text a fixed 48 clipped the text.
+    minHeight: 48,
     borderWidth: StyleSheet.hairlineWidth * 2,
   },
   multiline: {

@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import * as DocumentPicker from "expo-document-picker";
 import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { NextHearingSheet } from "@/features/hearings/NextHearingSheet";
 import { CaseDocument, deleteDocument, getDocumentSignedUrl, listDocumentsForCase, uploadDocument } from "@/features/documents/api";
 import { CASE_TYPE_OPTIONS } from "@/shared/data/caseTypes";
@@ -57,6 +57,9 @@ export function CaseOverview({
   setIsEditing: (editing: boolean) => void;
 }) {
   const { colors, spacing, radius, typography } = useTheme();
+  // At large accessibility text the "Change ›" link squeezed the date into
+  // mid-word breaks ("Tomorro/w"): put it under the date instead.
+  const stackLink = useWindowDimensions().fontScale > 1.3;
   const [documents, setDocuments] = useState<CaseDocument[] | null>(null);
   const [documentsError, setDocumentsError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
@@ -141,6 +144,7 @@ export function CaseOverview({
   }
 
   const hasUpcoming = !!caseDetail.next_hearing_at && new Date(caseDetail.next_hearing_at) >= new Date(new Date().setHours(0, 0, 0, 0));
+  const hearingLink = <Text style={[typography.label, { color: colors.brand }]}>{hasUpcoming ? "Change ›" : "Schedule ›"}</Text>;
   const card = [styles.card, { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md }];
 
   return (
@@ -160,8 +164,9 @@ export function CaseOverview({
             <Text style={[typography.bodyStrong, { color: hasUpcoming ? colors.textPrimary : colors.textSecondary }]}>
               {hasUpcoming ? formatHearingDate(caseDetail.next_hearing_at!) : "Not scheduled"}
             </Text>
+            {stackLink ? hearingLink : null}
           </View>
-          <Text style={[typography.label, { color: colors.brand }]}>{hasUpcoming ? "Change ›" : "Schedule ›"}</Text>
+          {stackLink ? null : hearingLink}
         </Pressable>
         {hearingSheetOpen ? (
           <NextHearingSheet

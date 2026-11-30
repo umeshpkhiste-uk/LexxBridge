@@ -59,8 +59,8 @@ To add it:
 
 - Supabase's free tier has no point-in-time recovery; daily backups start
   on the Pro plan. If you stay on Free, your only backup is manual (Supabase
-  Dashboard → Database → Backups → on-demand, or `pg_dump` via the CLI).
-  This is a plan choice for you to make, not something I can provision.
+  Dashboard → Database → Backups → on-demand, or `bash scripts/backup-db.sh`).
+  Restore testing and full rebuild steps: [`DISASTER_RECOVERY.md`](DISASTER_RECOVERY.md).
 - Separately, spec §35's user-facing data export is implemented for real:
   Profile → "Export my data" bundles every row an advocate owns (profile,
   clients, cases, hearings, meetings, communications, tasks, transactions,

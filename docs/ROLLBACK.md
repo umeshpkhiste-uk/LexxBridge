@@ -100,7 +100,8 @@ git checkout HEAD -- supabase/functions/<name>   # back to current files afterwa
   message or a note *before* editing, so it can be pasted back.
 - **Lost or corrupted data**: restore from a backup. On the Free plan there are no automatic
   backups — only manual ones (Dashboard → Database → Backups, or `pg_dump`); see
-  [`DEPLOYMENT.md`](DEPLOYMENT.md) §5. A restore replaces the whole database, so anything written
+  [`DEPLOYMENT.md`](DEPLOYMENT.md) §5 and [`DISASTER_RECOVERY.md`](DISASTER_RECOVERY.md) (backup
+  script, restore steps, rebuilding everything). A restore replaces the whole database, so anything written
   after the backup is lost.
 
 ## 7. Afterwards

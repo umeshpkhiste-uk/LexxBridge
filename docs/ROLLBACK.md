@@ -109,4 +109,15 @@ git checkout HEAD -- supabase/functions/<name>   # back to current files afterwa
 1. Confirm `/api/health` returns `"status":"ok"`, then sign in and try the broken flow.
 2. If personal data was exposed, follow [`BREACH_RESPONSE.md`](BREACH_RESPONSE.md) — it has legal
    deadlines.
-3. Write down what broke, why, and what would have caught it earlier.
+3. Within a week, write a short blameless postmortem in `docs/postmortems/YYYY-MM-DD-<topic>.md`:
+
+   ```markdown
+   # <date>: <what users saw>
+   - Impact: who was affected, for how long
+   - Timeline: first report → found the cause → fixed → confirmed (with times)
+   - Cause: what actually broke, and why it was possible
+   - What helped / what slowed us down
+   - Follow-ups: each with an owner, tracked in docs/TASK.md
+   ```
+
+   Blameless means it describes what the system allowed, not who made the mistake.

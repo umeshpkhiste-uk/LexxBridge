@@ -58,6 +58,7 @@ Supabase project ref: `ujrosfflqevkytburevc` (used throughout migrations/Edge Fu
   steps, notice templates, and the SQL for the incident register and notifying affected users.
 - `SUBSCRIPTIONS.md` — the 7-day trial, the free plan's 5-client limit, the Razorpay monthly
   plan (web), and how to set up and test it.
+- `CHANGELOG.md` — user-visible changes per release; add a line under Unreleased with each change.
 - `DISASTER_RECOVERY.md` — backup script, quarterly restore test, rebuilding everything (database,
   functions, secrets, DNS) after a loss, and the drill log.
 - `ROLLBACK.md` — what to do when a release breaks: Vercel instant rollback, undo SQL for recent

@@ -1,0 +1,31 @@
+# Changelog
+
+What changed for users in each release. Newest first. Add a line under **Unreleased** with every
+user-visible change; when a phone build ships, rename it to the version and date
+(`app.json` → `expo.version`).
+
+## Unreleased
+
+### Added
+- Hindi and Marathi across the app; it follows the phone's language.
+- Monthly subscription (Razorpay, web) and the free plan's 5-client limit.
+- Sign in with an SMS code for verified mobile numbers (off until an SMS provider is set up).
+- Quick actions menu from the + button; today marked in the calendars.
+- Loading, slow-network, error and crash screens.
+- Refund & Cancellation Policy.
+
+### Changed
+- Admin is reached only through its link; admin accounts have no profile; admin blocking removed.
+- Photos are resized and compressed before upload.
+- Failed phone notifications are retried for 5 minutes.
+- Screens fail fast while the server is down instead of each waiting 20 seconds.
+
+### Fixed
+- Sign-in spinner that never stopped on iPhone.
+- Calendar weeks wrapping after 6 days.
+- Text clipped at large accessibility sizes; small tap targets.
+- Home case cards dropping to one column on the web.
+
+## 1.0.0
+
+First release. Earlier history is in `git log`.

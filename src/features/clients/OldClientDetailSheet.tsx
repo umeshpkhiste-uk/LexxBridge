@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { downloadCaseHandoverPdf } from "@/features/cases/caseHandover";
 import { AppModal } from "@/shared/ui/AppModal";
@@ -16,10 +17,11 @@ function formatDay(dateStr: string) {
 }
 
 /** Full detail popup for an "old" client (every case discontinued) — contact
- * info, both notes fields, and a per-case "Download case summary" report.
+ * info, both notes fields, and a per-case t("caseMenu.downloadSummary") report.
  * Opened in place of the normal navigate-to-case behaviour for old clients. */
 export function OldClientDetailSheet({ client, onClose }: Props) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
 
   return (
@@ -42,9 +44,9 @@ export function OldClientDetailSheet({ client, onClose }: Props) {
               <Text style={[typography.subtitle, { color: colors.textPrimary }]} numberOfLines={1}>
                 {client.full_name}
               </Text>
-              <Text style={[typography.caption, { color: colors.textSecondary }]}>Old client</Text>
+              <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("old.title")}</Text>
             </View>
-            <Pressable onLongPress={holdLabel("Close")} onPress={onClose} hitSlop={10} accessibilityLabel="Close">
+            <Pressable onLongPress={holdLabel(t("common.close"))} onPress={onClose} hitSlop={10} accessibilityLabel={t("common.close")}>
               <Ionicons name="close" size={24} color={colors.textSecondary} />
             </Pressable>
           </View>
@@ -75,7 +77,7 @@ export function OldClientDetailSheet({ client, onClose }: Props) {
 
             {client.notes ? (
               <View>
-                <Text style={[typography.caption, { color: colors.textSecondary }]}>Notes</Text>
+                <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("clientForm.notes")}</Text>
                 <Text style={[typography.body, { color: colors.textPrimary }]}>{client.notes}</Text>
               </View>
             ) : null}
@@ -84,14 +86,14 @@ export function OldClientDetailSheet({ client, onClose }: Props) {
               <View>
                 <View style={[styles.row, { marginBottom: 2 }]}>
                   <Ionicons name="lock-closed-outline" size={14} color={colors.textSecondary} />
-                  <Text style={[typography.caption, { color: colors.textSecondary }]}>Private notes</Text>
+                  <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("old.privateNotes")}</Text>
                 </View>
                 <Text style={[typography.body, { color: colors.textPrimary }]}>{client.private_notes}</Text>
               </View>
             ) : null}
 
             <View>
-              <Text style={[typography.subtitle, { color: colors.textPrimary, marginBottom: spacing.sm }]}>Past cases</Text>
+              <Text style={[typography.subtitle, { color: colors.textPrimary, marginBottom: spacing.sm }]}>{t("old.pastCases")}</Text>
               <View style={{ gap: spacing.sm }}>
                 {client.cases.map((c) => (
                   <View key={c.id} style={{ backgroundColor: colors.background, borderRadius: radius.md, padding: spacing.sm, gap: 4 }}>
@@ -100,10 +102,10 @@ export function OldClientDetailSheet({ client, onClose }: Props) {
                         {c.title}
                       </Text>
                       <Pressable
-                        onLongPress={holdLabel(`Download case summary for ${c.title}`)}
+                        onLongPress={holdLabel(t("old.downloadFor", { title: c.title }))}
                         onPress={() => downloadCaseHandoverPdf(c.id)}
                         hitSlop={8}
-                        accessibilityLabel={`Download case summary for ${c.title}`}
+                        accessibilityLabel={t("old.downloadFor", { title: c.title })}
                         style={({ pressed }) => ({
                           width: 32,
                           height: 32,

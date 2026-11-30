@@ -2,11 +2,12 @@ import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { COURT_OPTIONS } from "@/shared/data/courts";
 import { BAR_COUNCILS, INDIA_STATES, STATE_NAMES } from "@/shared/data/indiaLocations";
 import { SUPPORTED_LANGUAGES } from "@/shared/i18n/languages";
 import { alertMessage } from "@/shared/lib/alert";
-import { friendlyErrorMessage } from "@/shared/lib/errors";
+import { friendlyErrorMessage, localizeMessage } from "@/shared/lib/errors";
 import { isSameState, lookupPincode, PincodeOption, pincodesForCity } from "@/shared/lib/pincode";
 import {
   enrolmentError,
@@ -48,10 +49,10 @@ const PRACTICE_AREA_IDEAS = [
 // they've listed here.
 const LANGUAGE_IDEAS = SUPPORTED_LANGUAGES.map((l) => l.name);
 const GENDERS: { key: Gender; label: string }[] = [
-  { key: "male", label: "Male" },
-  { key: "female", label: "Female" },
-  { key: "other", label: "Other" },
-  { key: "prefer_not_to_say", label: "Prefer not to say" },
+  { key: "male", label: "gender.male" },
+  { key: "female", label: "gender.female" },
+  { key: "other", label: "gender.other" },
+  { key: "prefer_not_to_say", label: "gender.none" },
 ];
 
 type Props = {
@@ -67,6 +68,7 @@ type Props = {
 
 export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, onSaved, onSecondary, extraOnSave }: Props) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
 
   const [photoUrl, setPhotoUrl] = useState(profile.profile_photo_url);
   const [isUploading, setIsUploading] = useState(false);
@@ -99,8 +101,8 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
   const [pinResult, setPinResult] = useState<{ key: string; options: PincodeOption[] } | null>(null);
   const [pinWarning, setPinWarning] = useState<string | null>(null);
 
-  const fullNameError = touched.fullName && !fullName.trim() ? "Full name is required" : null;
-  const yearsError = touched.years && years.trim() && !/^\d{1,2}$/.test(years.trim()) ? "Enter a number between 0 and 99" : null;
+  const fullNameError = touched.fullName && !fullName.trim() ? t("pe.nameRequired") : null;
+  const yearsError = touched.years && years.trim() && !/^\d{1,2}$/.test(years.trim()) ? t("pe.years0to99") : null;
   const phoneError = touched.phone ? mobileError(phone) : null;
   const enrolError = touched.enrolment ? enrolmentError(enrolment) : null;
   const upiIdErrorText = touched.upiId ? upiIdError(upiId) : null;
@@ -143,15 +145,15 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
     if (pincodeError(next) || pinOptions.some((o) => o.pincode === next)) return;
     // Typed-in PIN: check it belongs to the chosen state (warn, don't block).
     const place = await lookupPincode(next);
-    if (!place) setPinWarning("Couldn't verify this PIN code — please double-check it.");
+    if (!place) setPinWarning(t("pe.pinUnverified"));
     else if (state && !isSameState(place.state, state))
-      setPinWarning(`This PIN code is in ${place.district}, ${place.state}, not ${state}.`);
+      setPinWarning(t("pe.pinMismatch", { district: place.district, state: place.state, selected: state }));
   };
 
   const pickPhoto = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      alertMessage("Photo access needed", "Allow photo library access to choose a profile photo.");
+      alertMessage("Photo access needed", t("pe.photoBody"));
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
@@ -161,7 +163,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
       const photo = await shrinkImage(result.assets[0], IMAGE_MAX_SIDE.avatar);
       setPhotoUrl(await uploadProfilePhoto(photo.uri, photo.mimeType));
     } catch (err) {
-      alertMessage("Couldn't upload photo", friendlyErrorMessage(err));
+      alertMessage(t("pe.uploadFailed"), friendlyErrorMessage(err));
     } finally {
       setIsUploading(false);
     }
@@ -174,12 +176,12 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
     const dobValue = toDateOnly(dob);
     const pin = pincode.trim();
     setTouched({ fullName: true, years: true, phone: true, enrolment: true, upiId: true });
-    if (!fullName.trim()) return setError("Full name is required");
-    if (years.trim() && !/^\d{1,2}$/.test(years.trim())) return setError("Years of practice: enter a number between 0 and 99");
-    if (mobileError(phone)) return setError(`Mobile number: ${mobileError(phone)}`);
-    if (enrolmentError(enrolment)) return setError(`Enrolment no.: ${enrolmentError(enrolment)}`);
-    if (pincodeError(pin)) return setError(`PIN code: ${pincodeError(pin)}`);
-    if (upiIdError(upiId)) return setError(`UPI ID: ${upiIdError(upiId)}`);
+    if (!fullName.trim()) return setError(t("pe.nameRequired"));
+    if (years.trim() && !/^\d{1,2}$/.test(years.trim())) return setError(t("pe.yearsInvalid"));
+    if (mobileError(phone)) return setError(t("pe.fieldError", { field: t("pe.mobile"), error: localizeMessage(mobileError(phone)!) }));
+    if (enrolmentError(enrolment)) return setError(t("pe.fieldError", { field: t("pe.enrolment"), error: localizeMessage(enrolmentError(enrolment)!) }));
+    if (pincodeError(pin)) return setError(t("pe.fieldError", { field: "PIN", error: localizeMessage(pincodeError(pin)!) }));
+    if (upiIdError(upiId)) return setError(t("pe.fieldError", { field: "UPI ID", error: localizeMessage(upiIdError(upiId)!) }));
     const phoneValue = phone.trim() ? normalizeIndianMobile(phone) : null;
     const enrolmentValue = enrolment.trim() ? normalizeEnrolment(enrolment) : null;
     const upiIdValue = upiId.trim() ? normalizeUpiId(upiId) : null;
@@ -244,7 +246,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
     <View style={{ gap: spacing.md }}>
       {/* Identity */}
       <View style={card}>
-        {title("person-circle-outline", "Identity", "How you appear to colleagues on the network.")}
+        {title("person-circle-outline", t("pe.identity"), t("pe.identityHint"))}
         <Pressable onPress={pickPhoto} style={[styles.photoRow, { gap: spacing.md, marginBottom: spacing.md }]}>
           <View>
             {photoUrl ? (
@@ -263,13 +265,13 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
             </View>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[typography.bodyStrong, { color: colors.brand }]}>{photoUrl ? "Change photo" : "Add a profile photo"}</Text>
-            <Text style={[typography.caption, { color: colors.textSecondary }]}>A clear, professional headshot works best.</Text>
+            <Text style={[typography.bodyStrong, { color: colors.brand }]}>{photoUrl ? "Change photo" : t("pe.addPhoto")}</Text>
+            <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("pe.photoTip")}</Text>
           </View>
         </Pressable>
         <TextField
-          label="Full name *"
-          placeholder="e.g. Ramesh Kumar"
+          label={t("pe.fullName")}
+          placeholder={t("clientForm.namePlaceholder")}
           value={fullName}
           onChangeText={setFullName}
           onBlur={() => setTouched((t) => ({ ...t, fullName: true }))}
@@ -277,13 +279,13 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
           error={fullNameError ?? undefined}
         />
         <TextField
-          label="Professional headline"
+          label={t("pe.headline")}
           placeholder="e.g. Advocate-on-Record | Commercial Disputes & Arbitration"
           value={headline}
           onChangeText={setHeadline}
         />
         <TextField
-          label="About"
+          label={t("profileView.about")}
           placeholder="e.g. 10+ years practicing civil and property law before the Bombay High Court"
           value={about}
           onChangeText={setAbout}
@@ -294,30 +296,30 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
 
       {/* Practice */}
       <View style={card}>
-        {title("scale-outline", "Practice & Jurisdiction")}
+        {title("scale-outline", t("pe.practice"))}
         <SelectField
-          label="State"
+          label={t("pe.state")}
           icon="map-outline"
-          placeholder="Select state"
+          placeholder={t("pe.selectState")}
           value={state || null}
           options={STATE_NAMES.map((n) => ({ value: n, label: n }))}
           onChange={chooseState}
           searchable
         />
         <SelectField
-          label="City"
+          label={t("pe.city")}
           icon="business-outline"
-          placeholder={state ? "Select city" : "Select a state first"}
+          placeholder={state ? t("pe.selectCity") : t("pe.stateFirst")}
           value={city || null}
           options={cityOptions}
           onChange={chooseCity}
           searchable
           allowCustom
           disabled={!state}
-          hint={state ? "Not listed? Search and pick “Use …” to add your town." : undefined}
+          hint={state ? t("pe.notListed") : undefined}
         />
         <TextField
-          label="Years of practice"
+          label={t("pe.years")}
           placeholder="e.g. 12"
           value={years}
           onChangeText={setYears}
@@ -327,30 +329,30 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
           error={yearsError ?? undefined}
         />
         <TagInput
-          label="Practice areas"
+          label={t("profileView.practiceAreas")}
           values={practiceAreas}
           onChange={setPracticeAreas}
-          placeholder="Add a practice area"
+          placeholder={t("pe.addArea")}
           suggestions={PRACTICE_AREA_IDEAS}
         />
         <TagInput
-          label="Courts & tribunals (first is your primary court)"
+          label={t("pe.courts")}
           values={courts}
           onChange={setCourts}
-          placeholder="Add a court"
+          placeholder={t("pe.addCourt")}
           suggestions={COURT_OPTIONS}
         />
-        <TagInput label="Languages" values={languages} onChange={setLanguages} placeholder="Add a language" suggestions={LANGUAGE_IDEAS} />
+        <TagInput label={t("profileView.languages")} values={languages} onChange={setLanguages} placeholder={t("pe.addLanguage")} suggestions={LANGUAGE_IDEAS} />
       </View>
 
       {/* Credentials */}
       <View style={card}>
-        {title("school-outline", "Credentials & Associations", "Your enrolment number stays private.")}
+        {title("school-outline", t("pe.credentials"), t("pe.enrolmentPrivate"))}
         <View style={styles.twoCol}>
           <View style={{ flex: 1 }}>
             <SelectField
-              label="Bar Council"
-              placeholder="Select"
+              label={t("pe.barCouncil")}
+              placeholder={t("pe.select")}
               value={barCouncil || null}
               options={BAR_COUNCILS.map((b) => ({ value: b, label: b }))}
               onChange={setBarCouncil}
@@ -359,7 +361,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
           </View>
           <View style={{ flex: 1 }}>
             <TextField
-              label="Enrolment no."
+              label={t("pe.enrolment")}
               placeholder="e.g. MAH/1234/2015"
               value={enrolment}
               onChangeText={setEnrolment}
@@ -376,7 +378,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
           </View>
         </View>
 
-        <Text style={[typography.label, { color: colors.textSecondary, marginBottom: spacing.xs }]}>Education</Text>
+        <Text style={[typography.label, { color: colors.textSecondary, marginBottom: spacing.xs }]}>{t("pe.education")}</Text>
         {education.map((entry, i) => (
           <View
             key={i}
@@ -386,15 +388,15 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
               <TextInput
                 value={entry.degree}
                 onChangeText={(v) => updateEducation(i, { degree: v })}
-                placeholder="Degree, e.g. LL.M (Commercial Law)"
+                placeholder={t("pe.degree")}
                 placeholderTextColor={colors.textSecondary}
                 style={[typography.bodyStrong, { flex: 1, color: colors.textPrimary, paddingVertical: 6 }]}
               />
               <Pressable
-                onLongPress={holdLabel("Remove qualification")}
+                onLongPress={holdLabel(t("pe.removeQual"))}
                 onPress={() => setEducation((list) => list.filter((_, idx) => idx !== i))}
                 hitSlop={8}
-                accessibilityLabel="Remove qualification"
+                accessibilityLabel={t("pe.removeQual")}
               >
                 <Ionicons name="trash-outline" size={18} color={colors.danger} />
               </Pressable>
@@ -419,7 +421,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
               <TextInput
                 value={entry.note ?? ""}
                 onChangeText={(v) => updateEducation(i, { note: v })}
-                placeholder="Honours / note (optional)"
+                placeholder={t("pe.honours")}
                 placeholderTextColor={colors.textSecondary}
                 style={[typography.body, { flex: 1, color: colors.textPrimary, paddingVertical: 6 }]}
               />
@@ -431,11 +433,11 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
           style={[styles.addRow, { borderColor: colors.border, borderRadius: radius.md, marginBottom: spacing.md }]}
         >
           <Ionicons name="add" size={18} color={colors.brand} />
-          <Text style={[typography.label, { color: colors.brand }]}>Add qualification</Text>
+          <Text style={[typography.label, { color: colors.brand }]}>{t("pe.addQual")}</Text>
         </Pressable>
 
         <TagInput
-          label="Bar memberships"
+          label={t("pe.barMemberships")}
           values={memberships}
           onChange={setMemberships}
           placeholder="e.g. Bombay Bar Association – Life Member"
@@ -444,9 +446,9 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
 
       {/* Chambers & contact */}
       <View style={card}>
-        {title("home-outline", "Chambers & Contact", "Private — only you can see these.")}
+        {title("home-outline", t("pe.chambers"), t("pe.privateOnlyYou"))}
         <TextField
-          label="Court chambers / office address"
+          label={t("pe.chambersAddress")}
           placeholder="e.g. Chamber No. 12, District Court Complex, Pune"
           value={chamber}
           onChangeText={setChamber}
@@ -454,7 +456,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
           style={{ minHeight: 64, paddingTop: spacing.sm, textAlignVertical: "top" }}
         />
         <TextField
-          label="Mobile number"
+          label={t("pe.mobile")}
           placeholder="e.g. 98765 43210"
           value={phone}
           onChangeText={setPhone}
@@ -468,7 +470,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
           maxLength={16}
           error={phoneError ?? undefined}
         />
-        <TextField label="Email ID (login)" value={email ?? ""} editable={false} style={{ opacity: 0.6 }} />
+        <TextField label={t("pe.loginEmail")} value={email ?? ""} editable={false} style={{ opacity: 0.6 }} />
         <TextField
           label="UPI ID"
           placeholder="e.g. yourname@okaxis"
@@ -486,19 +488,19 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
 
       {/* Personal */}
       <View style={card}>
-        {title("id-card-outline", "Personal Details", "Private — never shown on your public profile.")}
-        <DateField label="Date of birth" value={dob} onChange={setDob} maximumDate={new Date()} placeholder="Not added" optional />
+        {title("id-card-outline", t("pe.personal"), t("pe.neverPublic"))}
+        <DateField label={t("pe.dob")} value={dob} onChange={setDob} maximumDate={new Date()} placeholder={t("pe.notAdded")} optional />
         <SelectField<Gender>
-          label="Gender"
+          label={t("pe.gender")}
           icon="person-outline"
-          placeholder="Select gender (optional)"
+          placeholder={t("pe.selectGender")}
           value={gender}
-          options={GENDERS.map((g) => ({ value: g.key, label: g.label }))}
+          options={GENDERS.map((g) => ({ value: g.key, label: t(g.label) }))}
           onChange={setGender}
         />
         <TextField
-          label="Home address"
-          placeholder="e.g. 12, MG Road, Pune, Maharashtra"
+          label={t("pe.homeAddress")}
+          placeholder={t("clientForm.addressPlaceholder")}
           value={addressLine}
           onChangeText={setAddressLine}
           multiline
@@ -507,7 +509,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
         <SelectField
           label="PIN code"
           icon="location-outline"
-          placeholder={city ? "Select PIN code" : "Select your city first (or type a PIN)"}
+          placeholder={city ? t("pe.selectPin") : t("pe.cityFirst")}
           value={pincode || null}
           options={pinOptions.map((o) => ({ value: o.pincode, label: o.label }))}
           onChange={choosePincode}
@@ -516,7 +518,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
           searchKeyboard="number-pad"
           loading={pinLoading}
           error={pincodeError(pincode) ?? pinWarning}
-          hint={city ? `PIN codes in ${city}. Not listed? Type yours in the search box.` : undefined}
+          hint={city ? t("pe.pinsIn", { city }) : undefined}
         />
       </View>
 

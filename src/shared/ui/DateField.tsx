@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import DateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import { useState } from "react";
 import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "./theme";
 import { holdLabel } from "./HoldLabel";
@@ -36,6 +37,7 @@ function format(value: Date, mode: Mode) {
  */
 export function DateField({ label, value, onChange, mode = "date", placeholder, minimumDate, maximumDate, optional, error }: Props) {
   const { colors, spacing, radius, typography, scheme } = useTheme();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const [sheetOpen, setSheetOpen] = useState(false);
   const [draft, setDraft] = useState<Date>(value ?? new Date());
@@ -102,10 +104,10 @@ export function DateField({ label, value, onChange, mode = "date", placeholder, 
       >
         <Ionicons name={mode === "time" ? "time-outline" : "calendar-outline"} size={20} color={colors.brand} />
         <Text style={[typography.body, { flex: 1, color: value ? colors.textPrimary : colors.textSecondary }]}>
-          {value ? format(value, mode) : (placeholder ?? (mode === "time" ? "Select time" : "Select date"))}
+          {value ? format(value, mode) : (placeholder ?? (mode === "time" ? t("date.selectTime") : t("date.selectDate")))}
         </Text>
         {optional && value ? (
-          <Pressable onLongPress={holdLabel(`Clear ${label}`)} onPress={() => onChange(null)} hitSlop={10} accessibilityLabel={`Clear ${label}`}>
+          <Pressable onLongPress={holdLabel(t("date.clear", { label }))} onPress={() => onChange(null)} hitSlop={10} accessibilityLabel={t("date.clear", { label })}>
             <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
           </Pressable>
         ) : (
@@ -125,12 +127,12 @@ export function DateField({ label, value, onChange, mode = "date", placeholder, 
             >
               <View style={[styles.sheetHeader, { borderBottomColor: colors.border, paddingHorizontal: spacing.md }]}>
                 <Pressable onPress={() => setSheetOpen(false)} hitSlop={8}>
-                  <Text style={[typography.body, { color: colors.textSecondary }]}>Cancel</Text>
+                  <Text style={[typography.body, { color: colors.textSecondary }]}>{t("common.cancel")}</Text>
                 </Pressable>
-                <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{label || "Select"}</Text>
+                <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{label || t("pe.select")}</Text>
                 <Pressable onPress={confirmIos} hitSlop={8}>
                   <Text style={[typography.bodyStrong, { color: colors.brand }]}>
-                    {mode === "datetime" && iosStep === "date" ? "Next" : "Save"}
+                    {mode === "datetime" && iosStep === "date" ? t("date.next") : t("common.save")}
                   </Text>
                 </Pressable>
               </View>

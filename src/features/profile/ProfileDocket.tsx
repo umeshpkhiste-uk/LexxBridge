@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { OnlineDot } from "@/features/presence/OnlineDot";
 import { RemoteImage } from "@/shared/ui/RemoteImage";
 import { useTheme } from "@/shared/ui/theme";
@@ -21,24 +22,24 @@ type Props = {
 };
 
 const verificationLabel: Record<AdvocateProfile["verification_status"], string> = {
-  unverified: "Not verified",
-  pending: "Verification pending",
-  verified: "Bar Council Verified",
-  rejected: "Verification rejected",
-  expired: "Verification expired",
+  unverified: "profile.notVerified",
+  pending: "profile.verificationPending",
+  verified: "pd.barVerified",
+  rejected: "profile.verificationRejected",
+  expired: "profile.verificationExpired",
 };
 
 const genderLabel: Record<string, string> = {
-  male: "Male",
-  female: "Female",
-  other: "Other",
-  prefer_not_to_say: "Prefer not to say",
+  male: "gender.male",
+  female: "gender.female",
+  other: "gender.other",
+  prefer_not_to_say: "gender.none",
 };
 
 const visibilityLabel: Record<AdvocateProfile["profile_visibility"], string> = {
-  public: "Public",
-  connections_only: "Connections only",
-  private: "Hidden",
+  public: "settings.visibilityPublic",
+  connections_only: "profile.connectionsOnly",
+  private: "pd.hidden",
 };
 
 function withAdvPrefix(name: string) {
@@ -64,6 +65,7 @@ function formatDob(value: string) {
  */
 export function ProfileDocket({ profile, email, audience, caseCount, connectionsCount, onEdit }: Props) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const isPrivate = audience === "private";
   const verified = profile.verification_status === "verified";
   const location = [profile.city, profile.state].filter(Boolean).join(", ");
@@ -106,7 +108,7 @@ export function ProfileDocket({ profile, email, audience, caseCount, connections
                 {withAdvPrefix(profile.full_name)}
               </Text>
               {onEdit ? (
-                <Pressable onLongPress={holdLabel("Edit profile details")} onPress={onEdit} hitSlop={8} accessibilityLabel="Edit profile details">
+                <Pressable onLongPress={holdLabel(t("pd.edit"))} onPress={onEdit} hitSlop={8} accessibilityLabel={t("pd.edit")}>
                   <Ionicons name="create-outline" size={20} color={colors.brand} />
                 </Pressable>
               ) : null}
@@ -115,14 +117,14 @@ export function ProfileDocket({ profile, email, audience, caseCount, connections
               {isPrivate || verified ? (
                 <View style={[styles.badge, { backgroundColor: verified ? "#FED488" : colors.surfaceAlt }]}>
                   <Text style={[styles.badgeText, { color: verified ? "#5D4201" : colors.textSecondary }]}>
-                    {verificationLabel[profile.verification_status]}
+                    {t(verificationLabel[profile.verification_status])}
                   </Text>
                 </View>
               ) : null}
               {isPrivate ? (
                 <Pressable
                   onPress={() => router.push("/(app)/settings")}
-                  accessibilityLabel={`Profile visibility: ${visibilityLabel[profile.profile_visibility]}. Change in settings`}
+                  accessibilityLabel={t("pd.visibility", { value: t(visibilityLabel[profile.profile_visibility]) })}
                   style={[styles.badge, styles.inline, { backgroundColor: colors.surfaceAlt }]}
                 >
                   <Ionicons
@@ -130,7 +132,7 @@ export function ProfileDocket({ profile, email, audience, caseCount, connections
                     size={11}
                     color={colors.brand}
                   />
-                  <Text style={[styles.badgeText, { color: colors.brand }]}>Profile: {visibilityLabel[profile.profile_visibility]}</Text>
+                  <Text style={[styles.badgeText, { color: colors.brand }]}>{t("pd.profileBadge", { value: t(visibilityLabel[profile.profile_visibility]) })}</Text>
                 </Pressable>
               ) : null}
               {profile.courts[0] ? (
@@ -150,32 +152,32 @@ export function ProfileDocket({ profile, email, audience, caseCount, connections
         {location || practicing || profile.years_of_experience || (isPrivate && profile.bar_registration_number) ? (
           <View style={[styles.detailBox, { backgroundColor: colors.background, borderRadius: radius.md, padding: spacing.sm, marginTop: spacing.md }]}>
             {location || practicing ? (
-              <DetailLine icon="business-outline" text={[location, practicing ? `Practicing at ${practicing}` : null].filter(Boolean).join(" • ")} />
+              <DetailLine icon="business-outline" text={[location, practicing ? t("pd.practicingAt", { place: practicing }) : null].filter(Boolean).join(" • ")} />
             ) : null}
             {profile.years_of_experience || (isPrivate && profile.bar_registration_number) ? (
               <DetailLine
                 icon="id-card-outline"
                 text={[
                   profile.years_of_experience ? `${profile.years_of_experience}+ years active bar practice` : null,
-                  isPrivate && profile.bar_registration_number ? `Enrolment No: ${profile.bar_registration_number}` : null,
+                  isPrivate && profile.bar_registration_number ? t("pd.enrolmentNo", { no: profile.bar_registration_number }) : null,
                 ]
                   .filter(Boolean)
                   .join(" | ")}
               />
             ) : null}
-            {profile.bar_council_state ? <DetailLine icon="ribbon-outline" text={`Bar Council of ${profile.bar_council_state}`} /> : null}
+            {profile.bar_council_state ? <DetailLine icon="ribbon-outline" text={t("pd.barCouncilOf", { state: profile.bar_council_state })} /> : null}
           </View>
         ) : null}
 
         <View style={[styles.metrics, { gap: spacing.sm, marginTop: spacing.md }]}>
-          {isPrivate ? <Metric value={caseCount} label="Cases handled" color={colors.brand} /> : null}
-          <Metric value={connectionsCount} label="Colleagues" color={colors.accent} />
-          <Metric value={profile.years_of_experience} label="Years practice" color={colors.success} />
+          {isPrivate ? <Metric value={caseCount} label={t("pd.casesHandled")} color={colors.brand} /> : null}
+          <Metric value={connectionsCount} label={t("pd.colleagues")} color={colors.accent} />
+          <Metric value={profile.years_of_experience} label={t("pd.yearsPractice")} color={colors.success} />
         </View>
       </View>
 
       {/* Practice areas */}
-      <Section icon="scale-outline" title="Practice Areas & Specialization" badge={profile.practice_areas.length ? `${profile.practice_areas.length} areas` : undefined}>
+      <Section icon="scale-outline" title={t("pd.areas")} badge={profile.practice_areas.length ? `${profile.practice_areas.length} areas` : undefined}>
         {profile.practice_areas.length ? (
           <View style={styles.badges}>
             {profile.practice_areas.map((area) => (
@@ -186,12 +188,12 @@ export function ProfileDocket({ profile, email, audience, caseCount, connections
             ))}
           </View>
         ) : (
-          <EmptyLine text="No practice areas added yet." />
+          <EmptyLine text={t("pd.noAreas")} />
         )}
       </Section>
 
       {/* Courts */}
-      <Section icon="business-outline" title="Courts & Tribunals of Practice">
+      <Section icon="business-outline" title={t("pd.courts")}>
         {profile.courts.length ? (
           <View style={{ gap: spacing.sm }}>
             {profile.courts.map((court, i) => (
@@ -205,14 +207,14 @@ export function ProfileDocket({ profile, email, audience, caseCount, connections
             ))}
           </View>
         ) : (
-          <EmptyLine text="No courts added yet." />
+          <EmptyLine text={t("pd.noCourts")} />
         )}
       </Section>
 
       {/* Credentials */}
-      <Section icon="school-outline" title="Professional Credentials & Associations">
+      <Section icon="school-outline" title={t("pd.credentials")}>
         {profile.education.length === 0 && profile.bar_memberships.length === 0 ? (
-          <EmptyLine text="No qualifications or memberships added yet." />
+          <EmptyLine text={t("pd.noCredentials")} />
         ) : (
           <View style={{ gap: spacing.sm }}>
             {profile.education.map((edu, i) => (
@@ -224,7 +226,7 @@ export function ProfileDocket({ profile, email, audience, caseCount, connections
                   <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{edu.degree}</Text>
                   {edu.institution || edu.year ? (
                     <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                      {[edu.institution, edu.year ? `Batch of ${edu.year}` : null].filter(Boolean).join(" • ")}
+                      {[edu.institution, edu.year ? t("pd.batchOf", { year: edu.year }) : null].filter(Boolean).join(" • ")}
                     </Text>
                   ) : null}
                   {edu.note ? <Text style={[typography.caption, { color: colors.accent, fontWeight: "600" }]}>{edu.note}</Text> : null}
@@ -233,7 +235,7 @@ export function ProfileDocket({ profile, email, audience, caseCount, connections
             ))}
             {profile.bar_memberships.length ? (
               <View style={[{ backgroundColor: colors.background, borderRadius: radius.md, padding: spacing.sm, gap: 4 }]}>
-                <Text style={[typography.label, { color: colors.textSecondary, textTransform: "uppercase" }]}>Bar memberships</Text>
+                <Text style={[typography.label, { color: colors.textSecondary, textTransform: "uppercase" }]}>{t("pe.barMemberships")}</Text>
                 {profile.bar_memberships.map((m) => (
                   <View key={m} style={styles.courtRow}>
                     <Ionicons name="checkmark-circle" size={15} color={colors.accent} />
@@ -248,29 +250,29 @@ export function ProfileDocket({ profile, email, audience, caseCount, connections
 
       {/* Chambers & contact — owner only */}
       {isPrivate ? (
-        <Section icon="home-outline" title="Chambers & Contact" trailingIcon="lock-closed-outline">
+        <Section icon="home-outline" title={t("pe.chambers")} trailingIcon="lock-closed-outline">
           <View style={{ gap: spacing.sm }}>
-            <ContactRow icon="business-outline" label="Court chambers" value={profile.chamber_address} />
+            <ContactRow icon="business-outline" label={t("pd.courtChambers")} value={profile.chamber_address} />
             <ContactRow icon="mail-outline" label="Login email" value={email} masked={email ? maskEmail(email) : null} />
-            <ContactRow icon="call-outline" label="Mobile" value={profile.phone} masked={profile.phone ? maskPhone(profile.phone) : null} />
+            <ContactRow icon="call-outline" label={t("pd.mobile")} value={profile.phone} masked={profile.phone ? maskPhone(profile.phone) : null} />
             <ContactRow icon="cash-outline" label="UPI ID" value={profile.upi_id} />
           </View>
         </Section>
       ) : (
         <View style={[styles.courtRow, { justifyContent: "center", padding: spacing.sm }]}>
           <Ionicons name="lock-closed-outline" size={14} color={colors.textSecondary} />
-          <Text style={[typography.caption, { color: colors.textSecondary }]}>Contact details and personal information are private.</Text>
+          <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("pd.privateNote")}</Text>
         </View>
       )}
 
       {isPrivate ? (
-        <Section icon="person-outline" title="Personal Details" trailingIcon="lock-closed-outline">
+        <Section icon="person-outline" title={t("pe.personal")} trailingIcon="lock-closed-outline">
           <View style={{ gap: spacing.sm }}>
-            <ContactRow icon="calendar-outline" label="Date of birth" value={profile.date_of_birth ? formatDob(profile.date_of_birth) : null} />
-            <ContactRow icon="person-outline" label="Gender" value={profile.gender ? genderLabel[profile.gender] : null} />
+            <ContactRow icon="calendar-outline" label={t("pe.dob")} value={profile.date_of_birth ? formatDob(profile.date_of_birth) : null} />
+            <ContactRow icon="person-outline" label={t("pe.gender")} value={profile.gender ? t(genderLabel[profile.gender]) : null} />
             <ContactRow
               icon="location-outline"
-              label="Home address"
+              label={t("pe.homeAddress")}
               value={[profile.address_line, profile.city, profile.state, profile.pincode].filter(Boolean).join(", ") || null}
             />
           </View>
@@ -343,6 +345,7 @@ function ContactRow({
   masked?: string | null;
 }) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [revealed, setRevealed] = useState(false);
   const showMasked = !!masked && !revealed;
   return (
@@ -351,12 +354,12 @@ function ContactRow({
       <View style={{ flex: 1 }}>
         <Text style={[styles.badgeText, { color: colors.textSecondary }]}>{label.toUpperCase()}</Text>
         <Text style={[typography.body, { color: value ? colors.brand : colors.textSecondary, fontWeight: value ? "500" : "400" }]}>
-          {value ? (showMasked ? masked : value) : "Not added"}
+          {value ? (showMasked ? masked : value) : t("pe.notAdded")}
         </Text>
       </View>
       {masked && value ? (
         <Pressable onPress={() => setRevealed((r) => !r)} style={[styles.revealButton, { backgroundColor: colors.surfaceAlt, borderRadius: radius.sm }]}>
-          <Text style={[typography.label, { color: colors.brand }]}>{revealed ? "Hide" : "Reveal"}</Text>
+          <Text style={[typography.label, { color: colors.brand }]}>{revealed ? t("pd.hide") : t("pd.reveal")}</Text>
         </Pressable>
       ) : null}
     </View>

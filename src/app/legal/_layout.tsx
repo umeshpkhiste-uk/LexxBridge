@@ -1,5 +1,6 @@
 import { Stack } from "expo-router";
 import { HeaderBackButton } from "@/shared/ui/HeaderBackButton";
+import { useTranslation } from "react-i18next";
 import { useTheme } from "@/shared/ui/theme";
 
 /** Public legal pages — reachable at /legal/* without signing in, so the
@@ -7,6 +8,7 @@ import { useTheme } from "@/shared/ui/theme";
  * Google Play requires. */
 export default function LegalLayout() {
   const { colors } = useTheme();
+  const { t } = useTranslation();
 
   return (
     <Stack
@@ -18,10 +20,10 @@ export default function LegalLayout() {
         headerTintColor: colors.textPrimary,
       }}
     >
-      <Stack.Screen name="privacy" options={{ title: "Privacy Policy" }} />
-      <Stack.Screen name="terms" options={{ title: "Terms of Service" }} />
-      <Stack.Screen name="refund" options={{ title: "Refund & Cancellation" }} />
-      <Stack.Screen name="delete-account" options={{ title: "Delete Account" }} />
+      <Stack.Screen name="privacy" options={{ title: t("profile.privacyPolicy") }} />
+      <Stack.Screen name="terms" options={{ title: t("profile.terms") }} />
+      <Stack.Screen name="refund" options={{ title: t("legal.refundShort") }} />
+      <Stack.Screen name="delete-account" options={{ title: t("profile.deleteAccount") }} />
     </Stack>
   );
 }

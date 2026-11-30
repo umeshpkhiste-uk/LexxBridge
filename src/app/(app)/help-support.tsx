@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
+import { useTranslation } from "react-i18next";
 import { countWords, FEEDBACK_MAX_CHARS, FEEDBACK_MAX_WORDS, submitFeedback } from "@/features/feedback/api";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
@@ -11,6 +12,7 @@ import { useTheme } from "@/shared/ui/theme";
 
 export default function HelpSupportScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [comment, setComment] = useState("");
   const [isSending, setIsSending] = useState(false);
 
@@ -26,11 +28,11 @@ export default function HelpSupportScreen() {
       setComment("");
       // Tapping OK is what was leaving people stuck on this screen before —
       // go back to Profile right after they acknowledge it.
-      confirmAlert("Thanks!", "Your comment has been sent. We read every one.", [
-        { text: "OK", onPress: () => router.back() },
+      confirmAlert(t("help.thanks"), t("help.sent"), [
+        { text: t("common.ok"), onPress: () => router.back() },
       ]);
     } catch (err) {
-      alertMessage("Couldn't send", friendlyErrorMessage(err));
+      alertMessage(t("help.sendFailed"), friendlyErrorMessage(err));
     } finally {
       setIsSending(false);
     }
@@ -44,19 +46,19 @@ export default function HelpSupportScreen() {
       </Text>
 
       <TextField
-        label="Your suggestion or comment"
+        label={t("help.label")}
         value={comment}
         onChangeText={setComment}
-        placeholder="What's on your mind?"
+        placeholder={t("help.placeholder")}
         multiline
         numberOfLines={8}
         maxLength={FEEDBACK_MAX_CHARS}
         style={{ minHeight: 160, textAlignVertical: "top" }}
         error={
           overCharLimit
-            ? `Please keep it under ${FEEDBACK_MAX_CHARS} characters.`
+            ? t("help.maxChars", { count: FEEDBACK_MAX_CHARS })
             : overWordLimit
-              ? `Please keep it under ${FEEDBACK_MAX_WORDS} words.`
+              ? t("help.maxWords", { count: FEEDBACK_MAX_WORDS })
               : undefined
         }
       />
@@ -70,7 +72,7 @@ export default function HelpSupportScreen() {
         {wordCount} / {FEEDBACK_MAX_WORDS} words · {comment.length} / {FEEDBACK_MAX_CHARS} characters
       </Text>
 
-      <Button label="Send" onPress={handleSend} loading={isSending} disabled={!comment.trim() || overLimit} />
+      <Button label={t("reminder.send")} onPress={handleSend} loading={isSending} disabled={!comment.trim() || overLimit} />
     </ScreenContainer>
   );
 }

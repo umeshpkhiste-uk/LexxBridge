@@ -1198,5 +1198,92 @@
     "cat_nominee": "Nominee",
     "cat_breach": "Data breach / misuse",
     "cat_other": "Other"
+  },
+  "comm": {
+    "phone": "Phone call",
+    "video": "Video call",
+    "summaryRequired": "Add a short summary",
+    "chooseWhen": "Choose when this happened",
+    "summary": "Summary *",
+    "followUp": "Follow-up",
+    "save": "Save record",
+    "type": "Type"
+  },
+  "vis": {
+    "publicDesc": "Any advocate can find your profile in Network search.",
+    "connectionsDesc": "Only advocates you're already connected with can find your profile.",
+    "privateDesc": "Your profile is hidden from Network search entirely.",
+    "changeTitle": "Change profile visibility?",
+    "changeBody": "Set your profile to \"{{label}}\" — {{description}}",
+    "confirm": "Confirm",
+    "failed": "Couldn't update visibility",
+    "intro": "Choose who can find your profile in Network search."
+  },
+  "basic": {
+    "edit": "Edit",
+    "setUp": "Set up your profile",
+    "welcome": "Welcome to LexxBridge",
+    "welcomeBody": "Set up your profile docket so colleagues can find you. You can change any of this later from Profile → Basic information.",
+    "saveContinue": "Save & continue",
+    "skip": "Skip for now"
+  },
+  "phone": {
+    "isVerified": "{{phone}} is verified. You can sign in with a code sent to it, or verify a different number below.",
+    "intro": "Verify your mobile number to sign in with a code sent by SMS. Your email and password keep working.",
+    "verifiedTitle": "Mobile number verified",
+    "verifiedBody": "You can now sign in with a code sent to this number.",
+    "sentTo": "We sent a code to {{phone}}.",
+    "verify": "Verify number",
+    "enterMobile": "Enter your mobile number",
+    "enterCode": "Enter the {{length}}-digit code",
+    "sendCode": "Send code",
+    "resendIn": "Resend code in {{seconds}}s",
+    "resend": "Resend code",
+    "different": "Use a different number",
+    "signInMobile": "Sign in with your mobile",
+    "codeOnWay": "If {{phone}} is verified on an account, a code is on its way.",
+    "signIn": "Sign in"
+  },
+  "about": {
+    "f1": "Manage clients, cases, hearings and tasks",
+    "f2": "Track your hearing and meeting calendar",
+    "f3": "Record fees and outstanding payments",
+    "f4": "Connect and message with fellow advocates",
+    "f5": "Your practice data stays private to you",
+    "tagline": "The professional network and practice platform for advocates.",
+    "whatYouCanDo": "What you can do"
+  },
+  "help": {
+    "thanks": "Thanks!",
+    "sent": "Your comment has been sent. We read every one.",
+    "sendFailed": "Couldn't send",
+    "label": "Your suggestion or comment",
+    "placeholder": "What's on your mind?",
+    "maxChars": "Please keep it under {{count}} characters.",
+    "maxWords": "Please keep it under {{count}} words."
+  },
+  "legal": {
+    "refundShort": "Refund & Cancellation"
+  },
+  "notif": {
+    "empty": "No notifications yet."
+  },
+  "faq": {
+    "q1": "Who can see my clients and cases?",
+    "a1": "Only you. Clients, cases, hearings, documents and payments are private to your account and are never shared with other advocates.",
+    "q2": "What do other advocates see in Network?",
+    "a2": "Your professional profile — name, headline, about, city, practice areas and courts. You can make your profile connections-only or private from Profile → Settings → Profile visibility. Basic information like your date of birth, phone and address is never shown.",
+    "q3": "How do I add a case?",
+    "a3": "Add a client first from the Cases tab, then create a case for that client. Hearings, meetings, tasks and payments are added from inside the case.",
+    "q4": "How do I schedule a hearing?",
+    "a4": "Open the case and tap to schedule a hearing. It will appear on your Calendar and on the Home screen on the day.",
+    "q5": "How does Face ID / fingerprint login work?",
+    "a5": "Turn it on from Profile → Preferences. After that, LexxBridge asks for your Face ID or fingerprint when you open the app, and after you log out you can log back in with it instead of your password.",
+    "q6": "How do I turn off notifications?",
+    "a6": "Use the Notifications switch in Profile → Preferences. While it's off, no new in-app notifications are created for you.",
+    "q7": "I forgot my password. What do I do?",
+    "a7": "Tap \"Forgot password?\" on the log in screen, or Profile → Settings → Change password when signed in. We'll email you a reset link — open it on this device.",
+    "q8": "Can I get a copy of my data or delete my account?",
+    "a8": "Yes. Profile → Settings → Export my data shares a full copy of everything you own. Delete account permanently removes your account and all its records."
   }
 }

@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { getNetworkStats } from "@/features/network/api";
 import { AdvocateProfile, completeOnboarding, countMyCases, getMyProfile } from "@/features/profile/api";
@@ -13,13 +14,14 @@ import { useTheme } from "@/shared/ui/theme";
 
 /**
  * Profile > Basic Information: the advocate's profile docket. Read-only by
- * default; "Edit" turns the page into a form. With ?onboarding=1 (first login after email verification)
+ * default; t("basic.edit") turns the page into a form. With ?onboarding=1 (first login after email verification)
  * it opens straight into the form with Save & continue / Skip for now.
  */
 export default function BasicInfoScreen() {
   const { onboarding } = useLocalSearchParams<{ onboarding?: string }>();
   const isOnboarding = onboarding === "1";
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const { session } = useAuth();
   const email = session?.user.email ?? null;
 
@@ -53,8 +55,8 @@ export default function BasicInfoScreen() {
   };
 
   const screenOptions = isOnboarding
-    ? { title: "Set up your profile", headerLeft: () => null, gestureEnabled: false }
-    : { title: "Basic information" };
+    ? { title: t("basic.setUp"), headerLeft: () => null, gestureEnabled: false }
+    : { title: t("header.basicInfo") };
 
   if (!profile) {
     return (
@@ -84,9 +86,9 @@ export default function BasicInfoScreen() {
         <View style={{ backgroundColor: colors.brand, borderRadius: radius.lg, padding: spacing.md, flexDirection: "row", gap: spacing.md }}>
           <Ionicons name="sparkles-outline" size={24} color={colors.accent} />
           <View style={{ flex: 1 }}>
-            <Text style={[typography.subtitle, { color: "#FFFFFF" }]}>Welcome to LexxBridge</Text>
+            <Text style={[typography.subtitle, { color: "#FFFFFF" }]}>{t("basic.welcome")}</Text>
             <Text style={[typography.caption, { color: "rgba(255,255,255,0.8)", marginTop: 2 }]}>
-              Set up your profile docket so colleagues can find you. You can change any of this later from Profile → Basic information.
+              {t("basic.welcomeBody")}
             </Text>
           </View>
         </View>
@@ -96,8 +98,8 @@ export default function BasicInfoScreen() {
         <ProfileEditForm
           profile={profile}
           email={email}
-          submitLabel={isOnboarding ? "Save & continue" : "Save changes"}
-          secondaryLabel={isOnboarding ? "Skip for now" : "Cancel"}
+          submitLabel={isOnboarding ? t("basic.saveContinue") : "Save changes"}
+          secondaryLabel={isOnboarding ? t("basic.skip") : t("common.cancel")}
           extraOnSave={isOnboarding ? { onboarding_completed_at: new Date().toISOString() } : undefined}
           onSaved={(updated) => {
             if (isOnboarding) return finishOnboarding();

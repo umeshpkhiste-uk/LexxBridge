@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import {
   listNotifications,
   markAllNotificationsRead,
@@ -11,6 +12,7 @@ import {
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { LoadState } from "@/shared/ui/LoadState";
+import { timeAgo } from "@/features/network/NetworkCards";
 import { useTheme } from "@/shared/ui/theme";
 
 const ICON_BY_TYPE: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -25,15 +27,6 @@ const ICON_BY_TYPE: Record<string, keyof typeof Ionicons.glyphMap> = {
   security_notice: "shield-outline",
 };
 
-function timeAgo(iso: string): string {
-  const seconds = Math.floor((Date.now() - new Date(iso).getTime()) / 1000);
-  if (seconds < 60) return "just now";
-  const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `${minutes}m ago`;
-  const hours = Math.floor(minutes / 60);
-  if (hours < 24) return `${hours}h ago`;
-  return `${Math.floor(hours / 24)}d ago`;
-}
 
 function handleNotificationPress(notification: NotificationRow) {
   const data = notification.data as { conversation_id?: string; post_id?: string; actor_id?: string };
@@ -46,6 +39,7 @@ function handleNotificationPress(notification: NotificationRow) {
 
 export default function NotificationsScreen() {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [notifications, setNotifications] = useState<NotificationRow[] | null>(null);
 
   const [error, setError] = useState<string | null>(null);
@@ -84,7 +78,7 @@ export default function NotificationsScreen() {
       contentContainerStyle={{ padding: spacing.lg }}
       ListEmptyComponent={
         <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginTop: spacing.xl }]}>
-          No notifications yet.
+          {t("notif.empty")}
         </Text>
       }
       renderItem={({ item }) => (

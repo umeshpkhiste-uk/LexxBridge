@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { mobileError } from "@/shared/lib/validation";
 import { Button } from "@/shared/ui/Button";
 import { ErrorNotice } from "@/shared/ui/ErrorNotice";
@@ -24,6 +25,7 @@ type Props = {
 /** Mobile number, then the 6-digit code texted to it. */
 export function PhoneCodeForm({ onSend, onVerify, onVerified, sentText, verifyLabel }: Props) {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const [input, setInput] = useState("");
   const [sentTo, setSentTo] = useState<string | null>(null);
   const [code, setCode] = useState("");
@@ -57,7 +59,7 @@ export function PhoneCodeForm({ onSend, onVerify, onVerified, sentText, verifyLa
 
   const send = async () => {
     const phone = toE164(input);
-    if (!phone) return setError(mobileError(input) ?? "Enter your mobile number");
+    if (!phone) return setError(mobileError(input) ?? t("phone.enterMobile"));
     if (await run(() => onSend(phone))) {
       setSentTo(phone);
       setCode("");
@@ -67,7 +69,7 @@ export function PhoneCodeForm({ onSend, onVerify, onVerified, sentText, verifyLa
 
   const verify = async () => {
     if (!sentTo) return;
-    if (code.length !== CODE_LENGTH) return setError(`Enter the ${CODE_LENGTH}-digit code`);
+    if (code.length !== CODE_LENGTH) return setError(t("phone.enterCode", { length: CODE_LENGTH }));
     if (await run(() => onVerify(sentTo, code))) onVerified?.();
     else setCode("");
   };
@@ -78,7 +80,7 @@ export function PhoneCodeForm({ onSend, onVerify, onVerified, sentText, verifyLa
     return (
       <View>
         <TextField
-          label="Mobile number"
+          label={t("pe.mobile")}
           placeholder="98765 43210"
           keyboardType="phone-pad"
           autoComplete="tel"
@@ -87,7 +89,7 @@ export function PhoneCodeForm({ onSend, onVerify, onVerified, sentText, verifyLa
           onSubmitEditing={send}
         />
         {notice}
-        <Button label="Send code" onPress={send} loading={busy} />
+        <Button label={t("phone.sendCode")} onPress={send} loading={busy} />
       </View>
     );
   }
@@ -109,9 +111,9 @@ export function PhoneCodeForm({ onSend, onVerify, onVerified, sentText, verifyLa
       />
       {notice}
       <Button label={verifyLabel} onPress={verify} loading={busy} />
-      <Button label={wait > 0 ? `Resend code in ${wait}s` : "Resend code"} variant="ghost" onPress={send} disabled={wait > 0 || busy} />
+      <Button label={wait > 0 ? t("phone.resendIn", { seconds: wait }) : t("phone.resend")} variant="ghost" onPress={send} disabled={wait > 0 || busy} />
       <Button
-        label="Use a different number"
+        label={t("phone.different")}
         variant="ghost"
         disabled={busy}
         onPress={() => {

@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { Text } from "react-native";
+import { useTranslation } from "react-i18next";
 import { sendLoginCode, verifyLoginCode } from "@/features/auth/phone";
 import { PhoneCodeForm } from "@/features/auth/PhoneCodeForm";
 import { Button } from "@/shared/ui/Button";
@@ -10,9 +11,10 @@ import { useTheme } from "@/shared/ui/theme";
  * AuthProvider sees the session and the root navigator opens the app. */
 export default function PhoneLoginScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   return (
     <ScreenContainer scroll>
-      <Text style={[typography.title, { color: colors.textPrimary, marginBottom: spacing.xs }]}>Sign in with your mobile</Text>
+      <Text style={[typography.title, { color: colors.textPrimary, marginBottom: spacing.xs }]}>{t("phone.signInMobile")}</Text>
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
         Use the number you verified in Settings → Security → Mobile number login. We&apos;ll text you a code.
       </Text>
@@ -20,10 +22,10 @@ export default function PhoneLoginScreen() {
         onSend={sendLoginCode}
         onVerify={verifyLoginCode}
         // Neutral on purpose: never says whether the number is registered.
-        sentText={(phone) => `If ${phone} is verified on an account, a code is on its way.`}
-        verifyLabel="Sign in"
+        sentText={(phone) => t("phone.codeOnWay", { phone })}
+        verifyLabel={t("phone.signIn")}
       />
-      <Button label="Back to sign in" variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace("/(auth)"))} />
+      <Button label={t("forgot.back")} variant="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace("/(auth)"))} />
     </ScreenContainer>
   );
 }

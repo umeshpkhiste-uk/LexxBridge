@@ -1,20 +1,22 @@
 import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
 import { ScrollView, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { SettingsGroup, SettingsRow } from "@/shared/ui/SettingsGroup";
 import { AppLogo } from "@/shared/ui/AppLogo";
 import { useTheme } from "@/shared/ui/theme";
 
 const FEATURES: { icon: keyof typeof Ionicons.glyphMap; text: string }[] = [
-  { icon: "briefcase-outline", text: "Manage clients, cases, hearings and tasks" },
-  { icon: "calendar-outline", text: "Track your hearing and meeting calendar" },
-  { icon: "cash-outline", text: "Record fees and outstanding payments" },
-  { icon: "people-outline", text: "Connect and message with fellow advocates" },
-  { icon: "lock-closed-outline", text: "Your practice data stays private to you" },
+  { icon: "briefcase-outline", text: "about.f1" },
+  { icon: "calendar-outline", text: "about.f2" },
+  { icon: "cash-outline", text: "about.f3" },
+  { icon: "people-outline", text: "about.f4" },
+  { icon: "lock-closed-outline", text: "about.f5" },
 ];
 
 export default function AboutScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const version = Constants.expoConfig?.version ?? "1.0.0";
 
   return (
@@ -29,13 +31,13 @@ export default function AboutScreen() {
         <Text
           style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginTop: spacing.md, paddingHorizontal: spacing.lg }]}
         >
-          The professional network and practice platform for advocates.
+          {t("about.tagline")}
         </Text>
       </View>
 
-      <SettingsGroup title="What you can do">
+      <SettingsGroup title={t("about.whatYouCanDo")}>
         {FEATURES.map((f) => (
-          <SettingsRow key={f.text} icon={f.icon} label={f.text} />
+          <SettingsRow key={f.text} icon={f.icon} label={t(f.text)} />
         ))}
       </SettingsGroup>
 

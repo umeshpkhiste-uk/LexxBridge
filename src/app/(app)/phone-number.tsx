@@ -1,6 +1,7 @@
 import { router } from "expo-router";
 import { useState } from "react";
 import { Text } from "react-native";
+import { useTranslation } from "react-i18next";
 import { verifyCurrentPassword } from "@/features/auth/api";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { sendPhoneVerification, verifyPhoneNumber } from "@/features/auth/phone";
@@ -15,6 +16,7 @@ import { useTheme } from "@/shared/ui/theme";
  * to sign in. */
 export default function PhoneNumberScreen() {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
   const { session } = useAuth();
   const [password, setPassword] = useState("");
   const user = session?.user;
@@ -25,9 +27,9 @@ export default function PhoneNumberScreen() {
 
   const send = async (phone: string) => {
     if (needsPassword) {
-      if (!password) return { error: "Enter your current password" };
+      if (!password) return { error: t("valid.currentPassword") };
       const { error } = await verifyCurrentPassword(email, password);
-      if (error) return { error: error === NETWORK_ERROR_MESSAGE ? error : "That's not your current password." };
+      if (error) return { error: error === NETWORK_ERROR_MESSAGE ? error : t("valid.wrongCurrent") };
     }
     return sendPhoneVerification(phone);
   };
@@ -36,21 +38,21 @@ export default function PhoneNumberScreen() {
     <ScreenContainer scroll>
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
         {user?.phone
-          ? `+${user.phone} is verified. You can sign in with a code sent to it, or verify a different number below.`
-          : "Verify your mobile number to sign in with a code sent by SMS. Your email and password keep working."}
+          ? t("phone.isVerified", { phone: `+${user.phone}` })
+          : t("phone.intro")}
       </Text>
       {needsPassword ? (
-        <TextField label="Current password" secureTextEntry autoComplete="password" value={password} onChangeText={setPassword} />
+        <TextField label={t("changePw.current")} secureTextEntry autoComplete="password" value={password} onChangeText={setPassword} />
       ) : null}
       <PhoneCodeForm
         onSend={send}
         onVerify={verifyPhoneNumber}
         onVerified={() => {
-          alertMessage("Mobile number verified", "You can now sign in with a code sent to this number.");
+          alertMessage(t("phone.verifiedTitle"), t("phone.verifiedBody"));
           router.back();
         }}
-        sentText={(phone) => `We sent a code to ${phone}.`}
-        verifyLabel="Verify number"
+        sentText={(phone) => t("phone.sentTo", { phone })}
+        verifyLabel={t("phone.verify")}
       />
     </ScreenContainer>
   );

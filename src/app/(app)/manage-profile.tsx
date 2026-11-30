@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Stack } from "expo-router";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { AdvocateProfile, getMyProfile, updateMyProfile } from "@/features/profile/api";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
@@ -12,19 +13,20 @@ import { useTheme } from "@/shared/ui/theme";
 type Visibility = AdvocateProfile["profile_visibility"];
 
 const OPTIONS: { value: Visibility; label: string; description: string; icon: keyof typeof Ionicons.glyphMap }[] = [
-  { value: "public", label: "Public", description: "Any advocate can find your profile in Network search.", icon: "earth-outline" },
+  { value: "public", label: "settings.visibilityPublic", description: "vis.publicDesc", icon: "earth-outline" },
   {
     value: "connections_only",
-    label: "Connections only",
-    description: "Only advocates you're already connected with can find your profile.",
+    label: "profile.connectionsOnly",
+    description: "vis.connectionsDesc",
     icon: "people-outline",
   },
-  { value: "private", label: "Private", description: "Your profile is hidden from Network search entirely.", icon: "lock-closed-outline" },
+  { value: "private", label: "settings.visibilityPrivate", description: "vis.privateDesc", icon: "lock-closed-outline" },
 ];
 
 /** Profile → Manage profile: who can find this advocate in Network search. */
 export default function ManageProfileScreen() {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [selected, setSelected] = useState<Visibility | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -44,9 +46,9 @@ export default function ManageProfileScreen() {
   const choose = (value: Visibility) => {
     if (value === selected || saving) return;
     const option = OPTIONS.find((o) => o.value === value)!;
-    confirmAlert("Change profile visibility?", `Set your profile to "${option.label}" — ${option.description.toLowerCase()}`, [
-      { text: "Cancel", style: "cancel" },
-      { text: "Confirm", onPress: () => applyVisibility(value) },
+    confirmAlert(t("vis.changeTitle"), t("vis.changeBody", { label: t(option.label), description: t(option.description) }), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("vis.confirm"), onPress: () => applyVisibility(value) },
     ]);
   };
 
@@ -58,7 +60,7 @@ export default function ManageProfileScreen() {
       await updateMyProfile({ profile_visibility: value });
     } catch (err) {
       setSelected(previous);
-      alertMessage("Couldn't update visibility", friendlyErrorMessage(err));
+      alertMessage(t("vis.failed"), friendlyErrorMessage(err));
     } finally {
       setSaving(null);
     }
@@ -66,9 +68,9 @@ export default function ManageProfileScreen() {
 
   return (
     <ScreenContainer scroll>
-      <Stack.Screen options={{ title: "Manage profile" }} />
+      <Stack.Screen options={{ title: t("settings.manageProfile") }} />
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.md }]}>
-        Choose who can find your profile in Network search.
+        {t("vis.intro")}
       </Text>
 
       {selected === null ? (
@@ -96,8 +98,8 @@ export default function ManageProfileScreen() {
             >
               <Ionicons name={option.icon} size={22} color={colors.textSecondary} style={{ width: 28 }} />
               <View style={{ flex: 1 }}>
-                <Text style={[typography.body, { color: colors.textPrimary, fontWeight: "500" }]}>{option.label}</Text>
-                <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>{option.description}</Text>
+                <Text style={[typography.body, { color: colors.textPrimary, fontWeight: "500" }]}>{t(option.label)}</Text>
+                <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>{t(option.description)}</Text>
               </View>
               {saving === option.value ? (
                 <ActivityIndicator color={colors.brand} />

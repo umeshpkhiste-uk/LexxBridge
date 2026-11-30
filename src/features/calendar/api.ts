@@ -1,3 +1,4 @@
+import { t } from "@/shared/i18n/instance";
 import { supabase } from "@/shared/lib/supabase";
 
 // Personal to-dos (the "tasks" table) are deliberately NOT included here —
@@ -38,7 +39,7 @@ export async function listAgendaItems(params: { from: Date; to: Date }): Promise
     ...(hearings.data as any[]).map((h) => ({
       id: h.id,
       type: "hearing" as const,
-      title: h.hearing_type ?? "Hearing",
+      title: h.hearing_type ?? t("common.hearing"),
       subtitle: h.cases?.title ?? null,
       at: h.hearing_at,
       status: h.status,
@@ -47,7 +48,7 @@ export async function listAgendaItems(params: { from: Date; to: Date }): Promise
     ...(meetings.data as any[]).map((m) => ({
       id: m.id,
       type: "meeting" as const,
-      title: (m.meeting_type as string)?.replace(/_/g, " ") ?? "Meeting",
+      title: (m.meeting_type as string)?.replace(/_/g, " ") ?? t("calendar.meeting"),
       subtitle: m.cases?.title ?? m.clients?.full_name ?? null,
       at: m.meeting_at,
       status: "scheduled",

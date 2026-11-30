@@ -80,8 +80,12 @@ export default function FestivalsScreen() {
           </Text>
         ))}
       </View>
-      <View style={[styles.grid, { marginTop: spacing.sm }]}>
-        {cells.map((date, i) => {
+      {/* Rows of 7 sharing the width: percentage widths wrapped Saturday onto the next line on some Android screens. */}
+      <View style={{ marginTop: spacing.sm }}>
+        {Array.from({ length: cells.length / 7 }, (_, row) => (
+          <View key={row} style={styles.row}>
+        {cells.slice(row * 7, row * 7 + 7).map((date, col) => {
+          const i = row * 7 + col;
           if (!date) return <View key={`empty-${i}`} style={styles.dayCell} />;
           const hasFestival = festivalsByDay.has(dateKey(date));
           const isToday = dateKey(date) === todayKey;
@@ -105,6 +109,8 @@ export default function FestivalsScreen() {
             </View>
           );
         })}
+          </View>
+        ))}
       </View>
 
       <Text style={[typography.subtitle, { color: colors.textPrimary, marginTop: spacing.xl, marginBottom: spacing.md }]}>
@@ -139,8 +145,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   row: { flexDirection: "row" },
   cell: { flex: 1, textAlign: "center" },
-  grid: { flexDirection: "row", flexWrap: "wrap" },
-  dayCell: { width: `${100 / 7}%`, alignItems: "center", paddingVertical: 4 },
+  dayCell: { flex: 1, alignItems: "center", paddingVertical: 4 },
   dayCircle: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
   dot: { width: 5, height: 5, borderRadius: 2.5, marginTop: 3 },
   festivalRow: { flexDirection: "row", alignItems: "center", borderWidth: StyleSheet.hairlineWidth },

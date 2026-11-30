@@ -1,10 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { weekdayNames } from "@/features/calendar/MonthCalendar";
+import { dateLocale } from "@/shared/i18n/instance";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function startOfDay(date: Date) {
   const d = new Date(date);
@@ -43,6 +45,9 @@ type Props = {
  * selected day gets a solid brand circle, days with to-dos get a soft dot. */
 export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onSelectDate, onChangeMonth, onToday }: Props) {
   const { colors, spacing, typography } = useTheme();
+  const { t } = useTranslation();
+  const locale = dateLocale();
+  const weekdays = useMemo(() => weekdayNames(locale), [locale]);
   const cells = useMemo(() => monthCells(visibleMonth), [visibleMonth]);
   const markedKeys = useMemo(() => new Set(markedDates.map(dayKey)), [markedDates]);
 
@@ -51,28 +56,32 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
   return (
     <View>
       <View style={styles.header}>
-        <Pressable onLongPress={holdLabel("Previous month")} onPress={() => onChangeMonth(-1)} hitSlop={8} accessibilityLabel="Previous month">
+        <Pressable onLongPress={holdLabel(t("calendar.previousMonth"))} onPress={() => onChangeMonth(-1)} hitSlop={8} accessibilityLabel={t("calendar.previousMonth")}>
           <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
         </Pressable>
-        <Pressable onPress={onToday} accessibilityLabel="Go to today">
+        <Pressable onPress={onToday} accessibilityLabel={t("calendar.goToToday")}>
           <Text style={[typography.title, { color: colors.textPrimary }]}>
-            {visibleMonth.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}
+            {visibleMonth.toLocaleDateString(locale, { month: "long", year: "numeric" })}
           </Text>
         </Pressable>
-        <Pressable onLongPress={holdLabel("Next month")} onPress={() => onChangeMonth(1)} hitSlop={8} accessibilityLabel="Next month">
+        <Pressable onLongPress={holdLabel(t("calendar.nextMonth"))} onPress={() => onChangeMonth(1)} hitSlop={8} accessibilityLabel={t("calendar.nextMonth")}>
           <Ionicons name="chevron-forward" size={22} color={colors.textPrimary} />
         </Pressable>
       </View>
 
       <View style={[styles.row, { marginTop: spacing.lg }]}>
-        {WEEKDAYS.map((w) => (
+        {weekdays.map((w) => (
           <Text key={w} style={[typography.body, styles.cell, { color: colors.textSecondary }]}>
             {w}
           </Text>
         ))}
       </View>
-      <View style={[styles.grid, { marginTop: spacing.sm }]}>
-        {cells.map((date, i) => {
+      {/* Rows of 7 sharing the width: percentage widths wrapped Saturday onto the next line on some Android screens. */}
+      <View style={{ marginTop: spacing.sm }}>
+        {Array.from({ length: cells.length / 7 }, (_, row) => (
+          <View key={row} style={styles.row}>
+        {cells.slice(row * 7, row * 7 + 7).map((date, col) => {
+          const i = row * 7 + col;
           if (!date) return <View key={`empty-${i}`} style={styles.dayCell} />;
           const selected = isSameDay(date, selectedDate);
           const isToday = isSameDay(date, today);
@@ -83,7 +92,7 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
               onPress={() => onSelectDate(date)}
               style={styles.dayCell}
               accessibilityRole="button"
-              accessibilityLabel={`${date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })}${isToday ? ", today" : ""}`}
+              accessibilityLabel={`${date.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}${isToday ? t("calendar.todaySuffix") : ""}`}
             >
               <View
                 style={[
@@ -108,6 +117,8 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
             </Pressable>
           );
         })}
+          </View>
+        ))}
       </View>
     </View>
   );
@@ -117,8 +128,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   row: { flexDirection: "row" },
   cell: { flex: 1, textAlign: "center" },
-  grid: { flexDirection: "row", flexWrap: "wrap" },
-  dayCell: { width: `${100 / 7}%`, alignItems: "center", paddingVertical: 4 },
+  dayCell: { flex: 1, alignItems: "center", paddingVertical: 4 },
   dayCircle: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
   dot: { height: 6, marginTop: 2, alignItems: "center", justifyContent: "center" },
   dotShape: { width: 5, height: 5, borderRadius: 2.5 },

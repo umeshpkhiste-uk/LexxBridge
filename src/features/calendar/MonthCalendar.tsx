@@ -8,7 +8,7 @@ import { AgendaItem } from "./api";
 import { holdLabel } from "@/shared/ui/HoldLabel";
 
 // 29 Nov 2026 is a Sunday: the week from it gives the weekday names in order.
-const weekdayNames = (locale: string) =>
+export const weekdayNames = (locale: string) =>
   Array.from({ length: 7 }, (_, i) => new Date(2026, 10, 29 + i).toLocaleDateString(locale, { weekday: "short" }));
 
 export const AGENDA_DOT_COLORS: Record<AgendaItem["type"], string> = {
@@ -100,9 +100,14 @@ export function MonthCalendar({ visibleMonth, selectedDate, items, onSelectDate,
           </Text>
         ))}
       </View>
-      <View style={[styles.grid, { marginTop: spacing.sm }]}>
+      {/* Rows of 7 sharing the width: percentage widths (100/7 %) rounded up
+          on some Android screens and wrapped Saturday onto the next line. */}
+      <View style={{ marginTop: spacing.sm }}>
+        {Array.from({ length: cells.length / 7 }, (_, row) => (
+          <View key={row} style={styles.row}>
         {/* Today: a gold ring (unless it's the selected day, which is filled). */}
-        {cells.map((date, i) => {
+        {cells.slice(row * 7, row * 7 + 7).map((date, col) => {
+          const i = row * 7 + col;
           if (!date) return <View key={`empty-${i}`} style={styles.dayCell} />;
           const selected = isSameDay(date, selectedDate);
           const isToday = isSameDay(date, today);
@@ -135,6 +140,8 @@ export function MonthCalendar({ visibleMonth, selectedDate, items, onSelectDate,
             </Pressable>
           );
         })}
+          </View>
+        ))}
       </View>
     </View>
   );
@@ -144,8 +151,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   row: { flexDirection: "row" },
   cell: { flex: 1, textAlign: "center" },
-  grid: { flexDirection: "row", flexWrap: "wrap" },
-  dayCell: { width: `${100 / 7}%`, alignItems: "center", paddingVertical: 4 },
+  dayCell: { flex: 1, alignItems: "center", paddingVertical: 4 },
   dayCircle: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
   dots: { flexDirection: "row", gap: 3, height: 6, marginTop: 2 },
   dot: { width: 5, height: 5, borderRadius: 2.5 },

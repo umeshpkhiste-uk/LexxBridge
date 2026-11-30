@@ -81,8 +81,6 @@ export const typography = {
   label: { fontSize: 13, fontWeight: "500" as const, lineHeight: 16, letterSpacing: 0.1 },
 };
 
-export type ThemeColors = typeof lightColors;
-
 export function useTheme() {
   const system = useColorScheme();
   const preference = useThemePreference();

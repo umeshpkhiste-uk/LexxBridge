@@ -55,3 +55,6 @@ example
 .claude/settings.local.json
 .claude/*.bak
 coverage/
+
+# Supabase CLI link state (project ref, CLI version)
+supabase/.temp/

@@ -6,12 +6,6 @@ export type ThemePreference = "system" | "light" | "dark";
 
 const STORAGE_KEY = "theme.preference";
 
-export const themePreferenceLabel: Record<ThemePreference, string> = {
-  system: "System default",
-  light: "Light",
-  dark: "Dark",
-};
-
 let current: ThemePreference = "system";
 const listeners = new Set<() => void>();
 

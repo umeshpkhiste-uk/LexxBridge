@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LexxBridge — Practice management & professional network for advocates</title>
+<meta name="description" content="LexxBridge helps advocates in India manage cases, clients, hearings and fees, and grow their professional network — in one app. Messages are end-to-end encrypted.">
+<link rel="canonical" href="https://lexxbridge.com/">
+<link rel="icon" href="/favicon.png">
+<meta property="og:title" content="LexxBridge — The app for advocates in India">
+<meta property="og:description" content="Run your practice. Grow your network. Cases, clients, hearings, fees and a professional network in one app.">
+<meta property="og:image" content="https://lexxbridge.com/img/og.png">
+<meta property="og:url" content="https://lexxbridge.com/">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+  :root{--navy:#1C2E4A;--navy2:#122036;--gold:#C9A76B;--gold2:#E3CFA6;--paper:#F7F4EE;--ink:#14181F;--muted:#5B6472}
+  *{box-sizing:border-box} html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55}
+  a{color:inherit} img{max-width:100%;display:block}
+  .serif{font-family:Georgia,"Times New Roman",serif}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+  header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:10}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:22px}
+  .brand img{width:36px;height:36px;border-radius:50%}
+  nav a{color:#E5E9F0;text-decoration:none;margin-left:22px;font-size:15px}
+  nav a:hover{color:#fff}
+  .btn{display:inline-block;padding:14px 26px;border-radius:999px;font-weight:600;text-decoration:none;font-size:16px}
+  .btn-gold{background:var(--gold);color:var(--navy2)} .btn-ghost{border:1.5px solid rgba(255,255,255,.5);color:#fff}
+  .hero{background:var(--navy);color:#fff;padding:72px 0 0;overflow:hidden}
+  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+  .hero h1{font-size:58px;line-height:1.05;margin:0 0 18px} .hero h1 span{color:var(--gold2)}
+  .hero p{font-size:20px;color:#D6DCE6;max-width:520px;margin:0 0 30px}
+  .ctas{display:flex;gap:14px;flex-wrap:wrap} .note{font-size:14px;color:#AEB8C7;margin-top:14px}
+  .phone{background:#0E141C;border-radius:38px;padding:11px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
+  .phone img{border-radius:28px}
+  .hero .phone{width:300px;margin:0 auto -60px;transform:rotate(3deg)}
+  section{padding:88px 0}
+  h2{font-size:40px;line-height:1.15;margin:0 0 14px;color:var(--navy)}
+  .lead{font-size:19px;color:var(--muted);max-width:640px;margin:0 0 44px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
+  .feat .phone{padding:8px;border-radius:30px} .feat .phone img{border-radius:22px}
+  .feat h3{font-size:19px;margin:18px 0 6px;color:var(--navy)} .feat p{margin:0;color:var(--muted);font-size:15px}
+  .band{background:#fff}
+  .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .card{background:var(--paper);border-radius:18px;padding:28px}
+  .card h3{margin:0 0 8px;color:var(--navy);font-size:20px} .card p{margin:0;color:var(--muted)}
+  .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .price{background:#fff;border:1px solid #E6E1D6;border-radius:20px;padding:32px}
+  .price.best{border:2px solid var(--gold);box-shadow:0 18px 40px rgba(28,46,74,.12)}
+  .price .amt{font-size:42px;font-weight:700;color:var(--navy);margin:10px 0 4px} .price .amt small{font-size:17px;color:var(--muted);font-weight:500}
+  .price ul{padding-left:20px;color:var(--muted);margin:18px 0 0}
+  details{background:var(--paper);border-radius:14px;padding:18px 22px;margin-bottom:12px}
+  summary{font-weight:600;cursor:pointer;color:var(--navy)} details p{color:var(--muted);margin:10px 0 0}
+  .cta{background:var(--navy);color:#fff;text-align:center} .cta h2{color:#fff}
+  footer{background:var(--navy2);color:#AEB8C7;padding:44px 0;font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
+  footer a{color:#D6DCE6;margin-right:18px;text-decoration:none} footer a:hover{color:#fff}
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;text-align:center} .hero p{margin:0 auto 30px} .ctas{justify-content:center}
+    .hero h1{font-size:42px} .grid{grid-template-columns:repeat(2,1fr)} .trust,.prices{grid-template-columns:1fr}
+    nav a:not(.keep){display:none} h2{font-size:32px}
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand serif" href="#"><img src="/img/logo.png" alt="">LexxBridge</a>
+  <nav><a href="#features">Features</a><a href="#security">Security</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="keep" href="https://lexxbridge.app">Sign in</a></nav>
+</div></header>
+
+<section class="hero"><div class="wrap">
+  <div>
+    <h1 class="serif">Run your practice.<br><span>Grow your network.</span></h1>
+    <p>LexxBridge is the all-in-one app for advocates in India — cases, clients, hearings and fees in one place, plus a professional network of fellow advocates.</p>
+    <div class="ctas">
+      <a class="btn btn-gold" href="https://lexxbridge.app/sign-up">Start your free trial</a>
+      <a class="btn btn-ghost" href="#features">See features</a>
+    </div>
+    <div class="note">7 days free · No card needed · Android app coming soon on Google Play</div>
+  </div>
+  <div class="phone"><img src="/img/01-home.jpg" alt="LexxBridge home screen showing today's hearings"></div>
+</div></section>
+
+<section id="features"><div class="wrap">
+  <h2 class="serif">Everything your practice needs</h2>
+  <p class="lead">Built for the way advocates actually work — in court, in chambers and on the move.</p>
+  <div class="grid feat">
+    <div><div class="phone"><img loading="lazy" src="/img/02-home-cases.jpg" alt="Cases overview"></div><h3>Every case at a glance</h3><p>Next hearing and pending fees on every case card.</p></div>
+    <div><div class="phone"><img loading="lazy" src="/img/07-calendar.jpg" alt="Hearing calendar"></div><h3>Never miss a hearing</h3><p>A calendar with your hearings, meetings and tasks for the day.</p></div>
+    <div><div class="phone"><img loading="lazy" src="/img/04-clients.jpg" alt="Clients list"></div><h3>Clients, organised</h3><p>Every client with their cases, court and contact details.</p></div>
+    <div><div class="phone"><img loading="lazy" src="/img/05-case-detail.jpg" alt="Case details"></div><h3>Case details</h3><p>Key dates, court, case type, summary and documents.</p></div>
+    <div><div class="phone"><img loading="lazy" src="/img/06-case-financials.jpg" alt="Case financials"></div><h3>Fees and payments</h3><p>Agreed fees, received, pending and expenses — always up to date.</p></div>
+    <div><div class="phone"><img loading="lazy" src="/img/08-network-feed.jpg" alt="Professional network feed"></div><h3>Grow your network</h3><p>Connect with advocates, share updates and endorse peers.</p></div>
+    <div><div class="phone"><img loading="lazy" src="/img/09-messages.jpg" alt="Encrypted messages"></div><h3>Private messages</h3><p>Chat with fellow advocates, end-to-end encrypted.</p></div>
+    <div><div class="phone"><img loading="lazy" src="/img/01-home.jpg" alt="Home dashboard"></div><h3>Your day, first</h3><p>Today's schedule, upcoming hearings and unread messages on one screen.</p></div>
+  </div>
+</div></section>
+
+<section id="security" class="band"><div class="wrap">
+  <h2 class="serif">Your clients' data stays yours</h2>
+  <p class="lead">Confidentiality is the foundation of legal practice. LexxBridge is built around it.</p>
+  <div class="trust">
+    <div class="card"><h3>Private by design</h3><p>Your clients, cases, documents and fees are visible only to you — never to other users, and never shown on the network.</p></div>
+    <div class="card"><h3>End-to-end encrypted chat</h3><p>Messages are encrypted on your device. Not even LexxBridge can read them.</p></div>
+    <div class="card"><h3>DPDP Act ready</h3><p>Export or delete your data any time, nominate someone, and raise a grievance from inside the app.</p></div>
+  </div>
+</div></section>
+
+<section id="pricing"><div class="wrap">
+  <h2 class="serif">Simple pricing</h2>
+  <p class="lead">Start with everything unlocked. Keep using the free plan, or subscribe when you're ready.</p>
+  <div class="prices">
+    <div class="price"><h3>Free trial</h3><div class="amt">₹0 <small>/ 7 days</small></div><ul><li>Everything unlocked</li><li>No card needed</li></ul></div>
+    <div class="price"><h3>Free plan</h3><div class="amt">₹0 <small>/ forever</small></div><ul><li>Up to 5 clients</li><li>Cases, hearings, calendar, network and messages</li></ul></div>
+    <div class="price best"><h3>Monthly plan</h3><div class="amt">₹499 <small>/ month</small></div><ul><li>Unlimited clients</li><li>Payment reminders with your UPI link</li><li>Fee statements by WhatsApp, email, SMS and PDF</li><li>Pay by UPI Autopay or card · cancel anytime</li></ul></div>
+  </div>
+</div></section>
+
+<section id="faq" class="band"><div class="wrap">
+  <h2 class="serif">Frequently asked questions</h2>
+  <details><summary>Who is LexxBridge for?</summary><p>Advocates and legal professionals in India who want to manage their practice and build their professional network in one app.</p></details>
+  <details><summary>Can other advocates see my clients or cases?</summary><p>No. Practice data (clients, cases, documents and fees) is private to your account and is never shared on the network.</p></details>
+  <details><summary>Where can I use LexxBridge?</summary><p>On the web at lexxbridge.app today, with the Android app coming soon on Google Play.</p></details>
+  <details><summary>How do I cancel my subscription?</summary><p>From Plan &amp; Subscription in your account, anytime. You keep everything unlocked until the end of the period you paid for. See our <a href="https://lexxbridge.app/legal/refund">Refund &amp; Cancellation Policy</a>.</p></details>
+</div></section>
+
+<section class="cta"><div class="wrap">
+  <h2 class="serif">Ready to simplify your practice?</h2>
+  <p style="color:#D6DCE6;font-size:19px;margin:0 0 30px">Try LexxBridge free for 7 days.</p>
+  <a class="btn btn-gold" href="https://lexxbridge.app/sign-up">Start your free trial</a>
+</div></section>
+
+<footer><div class="wrap">
+  <div>© 2026 LexxBridge · A Deepomesh Creation product<br>Contact &amp; Grievance Officer: <a href="mailto:deepomeshcreation@gmail.com">deepomeshcreation@gmail.com</a></div>
+  <div><a href="https://lexxbridge.app/legal/privacy">Privacy Policy</a><a href="https://lexxbridge.app/legal/terms">Terms</a><a href="https://lexxbridge.app/legal/refund">Refund &amp; Cancellation</a></div>
+</div></footer>
+</body></html>

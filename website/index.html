@@ -13,133 +13,447 @@
 <meta property="og:url" content="https://lexxbridge.com/">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  :root{--navy:#1C2E4A;--navy2:#122036;--gold:#C9A76B;--gold2:#E3CFA6;--paper:#F7F4EE;--ink:#14181F;--muted:#5B6472}
-  *{box-sizing:border-box} html{scroll-behavior:smooth}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.55}
+  :root{
+    --navy:#1C2E4A;--navy-deep:#101C30;--navy-2:#16253D;
+    --gold:#C9A76B;--gold-soft:#E3CFA6;--gold-ink:#8A6A35;
+    --paper:#F7F4EE;--paper-2:#EFEADF;--ink:#14181F;--muted:#5B6472;--line:#E4DED2;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper);line-height:1.6;-webkit-font-smoothing:antialiased}
   a{color:inherit} img{max-width:100%;display:block}
-  .serif{font-family:Georgia,"Times New Roman",serif}
-  .wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-  header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:10}
-  header .wrap{display:flex;align-items:center;justify-content:space-between;height:68px}
-  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:22px}
+  .serif{font-family:Georgia,"Times New Roman",serif;letter-spacing:-.01em}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+  .eyebrow{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:14px}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 28px;border-radius:999px;font-weight:600;text-decoration:none;font-size:16px;transition:transform .2s ease,background .2s ease}
+  .btn:hover{transform:translateY(-1px)}
+  .btn-gold{background:var(--gold);color:var(--navy-deep)} .btn-gold:hover{background:#D4B57E}
+  .btn-line{border:1.5px solid rgba(255,255,255,.35);color:#fff} .btn-line:hover{background:rgba(255,255,255,.06)}
+
+  /* Header */
+  header{position:sticky;top:0;z-index:50;background:rgba(16,28,48,.92);backdrop-filter:saturate(140%) blur(10px);-webkit-backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+  header .wrap{display:flex;align-items:center;justify-content:space-between;height:70px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:#fff;font-weight:700;font-size:22px}
   .brand img{width:36px;height:36px;border-radius:50%}
-  nav a{color:#E5E9F0;text-decoration:none;margin-left:22px;font-size:15px}
+  nav{display:flex;align-items:center;gap:6px}
+  nav a{color:#C9D1DD;text-decoration:none;font-size:15px;padding:8px 14px;border-radius:999px}
   nav a:hover{color:#fff}
-  .btn{display:inline-block;padding:14px 26px;border-radius:999px;font-weight:600;text-decoration:none;font-size:16px}
-  .btn-gold{background:var(--gold);color:var(--navy2)} .btn-ghost{border:1.5px solid rgba(255,255,255,.5);color:#fff}
-  .hero{background:var(--navy);color:#fff;padding:72px 0 0;overflow:hidden}
-  .hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
-  .hero h1{font-size:58px;line-height:1.05;margin:0 0 18px} .hero h1 span{color:var(--gold2)}
-  .hero p{font-size:20px;color:#D6DCE6;max-width:520px;margin:0 0 30px}
-  .ctas{display:flex;gap:14px;flex-wrap:wrap} .note{font-size:14px;color:#AEB8C7;margin-top:14px}
-  .phone{background:#0E141C;border-radius:38px;padding:11px;box-shadow:0 30px 60px rgba(0,0,0,.35)}
-  .phone img{border-radius:28px}
-  .hero .phone{width:300px;margin:0 auto -60px;transform:rotate(3deg)}
-  section{padding:88px 0}
-  h2{font-size:40px;line-height:1.15;margin:0 0 14px;color:var(--navy)}
-  .lead{font-size:19px;color:var(--muted);max-width:640px;margin:0 0 44px}
-  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:28px}
-  .feat .phone{padding:8px;border-radius:30px} .feat .phone img{border-radius:22px}
-  .feat h3{font-size:19px;margin:18px 0 6px;color:var(--navy)} .feat p{margin:0;color:var(--muted);font-size:15px}
-  .band{background:#fff}
-  .video{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;box-shadow:0 20px 50px rgba(20,24,31,.18);margin-top:30px}
+  nav .signin{color:#fff;border:1px solid rgba(255,255,255,.25)}
+
+  /* Hero */
+  .hero{position:relative;color:#fff;background:radial-gradient(1200px 600px at 80% 20%,#24395B 0%,transparent 60%),linear-gradient(180deg,var(--navy-deep),var(--navy) 70%,#203454);overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:56px 56px;mask-image:linear-gradient(180deg,#000 0%,transparent 85%);-webkit-mask-image:linear-gradient(180deg,#000 0%,transparent 85%)}
+  .hero .wrap{position:relative;display:grid;grid-template-columns:1.05fr .95fr;gap:30px;align-items:center;min-height:620px;padding-top:28px;padding-bottom:28px}
+  .pill{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--gold-soft);border:1px solid rgba(227,207,166,.3);background:rgba(227,207,166,.06);padding:7px 14px;border-radius:999px;margin-bottom:20px}
+  .pill i{width:7px;height:7px;border-radius:50%;background:#5BD08A;display:block}
+  .hero h1{font-size:60px;line-height:1.03;margin:0 0 18px;font-weight:700}
+  .hero h1 span{color:var(--gold-soft)}
+  .hero p.sub{font-size:19.5px;color:#C9D1DD;max-width:540px;margin:0 0 34px}
+  .ctas{display:flex;gap:14px;flex-wrap:wrap}
+  .ticks{display:flex;gap:22px;flex-wrap:wrap;margin-top:28px;color:#AFBACB;font-size:14.5px}
+  .ticks span{display:flex;align-items:center;gap:8px}
+  .ticks svg{color:var(--gold)}
+
+  /* Phone showcase */
+  .stage{position:relative;height:590px}
+  .device{position:absolute;width:262px;aspect-ratio:9/19;border-radius:46px;background:linear-gradient(145deg,#2B3442,#0B0F15 60%);padding:11px;box-shadow:0 50px 80px -20px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.08) inset}
+  .device::before,.device::after{content:"";position:absolute;background:#0B0F15;border-radius:3px}
+  .device::before{right:-3px;top:150px;width:3px;height:64px}
+  .device::after{left:-3px;top:120px;width:3px;height:40px;box-shadow:0 56px 0 #0B0F15}
+  .screen{position:relative;width:100%;height:100%;border-radius:36px;overflow:hidden;background:#F6F3EC}
+  .island{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:84px;height:24px;border-radius:20px;background:#0B0F15;z-index:3}
+  .status{position:absolute;top:0;left:0;right:0;height:42px;display:flex;justify-content:space-between;align-items:center;padding:4px 24px 0;font:600 12.5px -apple-system,Arial,sans-serif;color:#14181F;background:#F6F3EC;z-index:2}
+  .status b{display:flex;gap:5px;align-items:center}
+  .status b i{display:block;background:#14181F;border-radius:2px}
+  .slides{position:absolute;top:42px;left:0;right:0;bottom:0}
+  .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:translateY(14px) scale(1.01);transition:opacity .9s ease,transform 1.1s cubic-bezier(.2,.7,.2,1)}
+  .slides img.on{opacity:1;transform:none}
+  .front{right:80px;top:22px;z-index:2;transform:rotate(3deg)}
+  .back{right:290px;top:80px;z-index:1;transform:rotate(-7deg) scale(.88);opacity:.92}
+  /* Slide dots were cut off by the hero's bottom edge; the moving screens and cards already show progress. */
+  .dots{display:none!important;position:absolute;right:190px;bottom:-34px;display:flex;gap:7px;z-index:3}
+  .dots i{width:7px;height:7px;border-radius:9px;background:rgba(255,255,255,.25);transition:all .4s ease}
+  .dots i.on{width:22px;background:var(--gold)}
+  .float{position:absolute;z-index:4;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.97);color:var(--ink);border-radius:16px;padding:12px 16px 12px 12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);font-size:13.5px;line-height:1.35;min-width:230px;text-align:left;animation:bob 6s ease-in-out infinite}
+  .float .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+  .float small{display:block;color:var(--muted);font-size:12px}
+  .float strong{font-weight:650}
+  .f1{left:-10px;top:120px} .f2{right:-14px;top:380px;animation-delay:-2s} .f3{left:40px;bottom:40px;animation-delay:-4s}
+  .ic.navy{background:#E9EEF6;color:var(--navy)} .ic.green{background:#E6F5EC;color:#1F7A47} .ic.gold{background:#F6EEDF;color:var(--gold-ink)}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  /* Cards fade out, take the new screen's details, and fade back in (see script). */
+  .float{opacity:0;translate:0 12px;transition:opacity .45s ease,translate .45s ease}
+  .float.show{opacity:1;translate:0 0}
+
+  /* Trust strip */
+  .strip{background:var(--navy-deep);color:#9FAABB;font-size:14.5px}
+  .strip .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:16px;padding-bottom:16px}
+  .strip span{display:flex;align-items:center;gap:9px}
+  .strip svg{color:var(--gold)}
+
+  section{padding:72px 0}
+  h2{font-size:40px;line-height:1.12;margin:0 0 12px;color:var(--navy);font-weight:700}
+  .lead{font-size:19px;color:var(--muted);max-width:640px;margin:0}
+  .center{text-align:center} .center .lead{margin:0 auto}
+
+  /* Feature rows */
+  .rows{margin-top:44px;display:grid;gap:56px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .row.rev .text{order:2}
+  .row h3{font-size:32px;line-height:1.18;margin:0 0 14px;color:var(--navy)}
+  .row p{color:var(--muted);font-size:17.5px;margin:0 0 20px}
+  .row ul{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+  .row li{display:flex;gap:12px;align-items:flex-start;font-size:16px;color:#2E3644}
+  .row li svg{flex:none;margin-top:3px;color:var(--gold-ink)}
+  .visual{position:relative;height:430px;border-radius:28px;background:linear-gradient(160deg,#fff,var(--paper-2));border:1px solid var(--line);overflow:hidden}
+  .visual .device{width:206px;left:50%;top:34px;transform:translateX(-50%);box-shadow:0 40px 70px -24px rgba(16,28,48,.45)}
+  .visual .device.second{transform:translateX(-10%) rotate(6deg) scale(.86);top:80px;opacity:.95;z-index:1}
+  .visual .device.first{transform:translateX(-78%) rotate(-4deg);z-index:2}
+
+  /* Capability grid */
+  .caps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:48px}
+  .cap{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px 24px;transition:transform .25s ease,box-shadow .25s ease}
+  .cap:hover{transform:translateY(-3px);box-shadow:0 18px 40px -20px rgba(16,28,48,.25)}
+  .cap .ic{width:46px;height:46px;border-radius:13px;background:var(--navy);color:var(--gold-soft);display:grid;place-items:center;margin-bottom:12px}
+  .cap h4{margin:0 0 6px;font-size:18px;color:var(--navy)} .cap p{margin:0;color:var(--muted);font-size:15px}
+
+  /* Video */
+  .video{position:relative;aspect-ratio:16/9;border-radius:24px;overflow:hidden;box-shadow:0 30px 60px -25px rgba(16,28,48,.45);margin:28px auto 0;max-width:900px;background:var(--navy)}
   .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
-  .trust{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-  .card{background:var(--paper);border-radius:18px;padding:28px}
-  .card h3{margin:0 0 8px;color:var(--navy);font-size:20px} .card p{margin:0;color:var(--muted)}
-  .prices{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
-  .price{background:#fff;border:1px solid #E6E1D6;border-radius:20px;padding:32px}
-  .price.best{border:2px solid var(--gold);box-shadow:0 18px 40px rgba(28,46,74,.12)}
-  .price .amt{font-size:42px;font-weight:700;color:var(--navy);margin:10px 0 4px} .price .amt small{font-size:17px;color:var(--muted);font-weight:500}
-  .price ul{padding-left:20px;color:var(--muted);margin:18px 0 0}
-  details{background:var(--paper);border-radius:14px;padding:18px 22px;margin-bottom:12px}
-  summary{font-weight:600;cursor:pointer;color:var(--navy)} details p{color:var(--muted);margin:10px 0 0}
-  .cta{background:var(--navy);color:#fff;text-align:center} .cta h2{color:#fff}
-  footer{background:var(--navy2);color:#AEB8C7;padding:44px 0;font-size:14px}
-  footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap}
-  footer a{color:#D6DCE6;margin-right:18px;text-decoration:none} footer a:hover{color:#fff}
-  @media (max-width:900px){
-    .hero .wrap{grid-template-columns:1fr;text-align:center} .hero p{margin:0 auto 30px} .ctas{justify-content:center}
-    .hero h1{font-size:42px} .grid{grid-template-columns:repeat(2,1fr)} .trust,.prices{grid-template-columns:1fr}
-    nav a:not(.keep){display:none} h2{font-size:32px}
+
+  /* Security */
+  .dark{background:linear-gradient(180deg,var(--navy),var(--navy-deep));color:#fff}
+  .dark h2{color:#fff} .dark .lead{color:#AFBACB} .dark .eyebrow{color:var(--gold-soft)}
+  /* Security: split layout like the feature rows */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
+  .points{margin-top:22px}
+  .point{display:flex;gap:18px;padding:16px 0;border-top:1px solid rgba(255,255,255,.1)}
+  .point:first-child{border-top:0;padding-top:0}
+  .point .ic{flex:none;width:46px;height:46px;border-radius:13px;background:rgba(227,207,166,.12);color:var(--gold-soft);display:grid;place-items:center}
+  .point h3{margin:0 0 6px;font-size:19px} .point p{margin:0;color:#AFBACB;font-size:15.5px}
+  .visual.on-dark{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));border-color:rgba(255,255,255,.1)}
+  .visual.on-dark .device{box-shadow:0 40px 70px -24px rgba(0,0,0,.6)}
+  .chip{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.97);color:var(--ink);border-radius:16px;padding:12px 16px 12px 12px;box-shadow:0 18px 40px -12px rgba(0,0,0,.45);font-size:13.5px;line-height:1.35;animation:bob 6s ease-in-out infinite}
+  .chip .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+  .chip small{display:block;color:var(--muted);font-size:12px} .chip strong{font-weight:650}
+  .chip.c1{left:28px;top:70px} .chip.c2{right:28px;bottom:80px;animation-delay:-3s}
+
+  /* Pricing: one comparison panel */
+  .panel{background:#fff;border:1px solid var(--line);border-radius:28px;padding:12px;margin-top:36px;box-shadow:0 30px 60px -40px rgba(16,28,48,.35)}
+  .panel table{width:100%;border-collapse:separate;border-spacing:0}
+  .panel th,.panel td{padding:13px 26px;text-align:left;font-size:16px;border-bottom:1px solid var(--line);color:#2E3644;vertical-align:middle}
+  .panel .c{text-align:center;width:27%}
+  .panel thead th{vertical-align:top;padding-top:24px;padding-bottom:22px}
+  .panel thead th:first-child{padding-left:26px}
+  .panel .m{background:var(--navy);color:#fff;border-bottom-color:rgba(255,255,255,.1)}
+  .panel thead .m{border-radius:20px 20px 0 0;position:relative}
+  .panel tbody tr:last-child td{border-bottom:0} .panel tbody tr:last-child .m{border-radius:0 0 20px 20px}
+  .plan-name{font-size:15px;font-weight:600;color:var(--navy);display:block}
+  .m .plan-name{color:var(--gold-soft)}
+  .amt{display:block;font-family:Georgia,serif;font-size:44px;font-weight:700;color:var(--navy);margin:8px 0 2px;line-height:1.1}
+  .m .amt{color:#fff}
+  .amt small{font-family:-apple-system,Arial,sans-serif;font-size:15px;font-weight:500;color:var(--muted)} .m .amt small{color:#AFBACB}
+  .plan-note{display:block;font-size:14px;font-weight:400;color:var(--muted);margin:4px auto 14px;max-width:230px;line-height:1.45} .m .plan-note{color:#C9D1DD}
+  .panel .btn{padding:12px 22px;font-size:15px}
+  .btn-outline{border:1.5px solid var(--line);color:var(--navy)} .btn-outline:hover{border-color:var(--gold)}
+  .badge{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--navy-deep);font-size:12px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap}
+  .panel .yes{color:var(--gold-ink)} .panel .m.yes{color:var(--gold)} .panel .no{color:#B8BFCA}
+  .intro h3{margin:0 0 8px;font-size:24px;color:var(--navy);font-family:Georgia,serif}
+  .intro p{margin:0;font-size:15px;font-weight:400;color:var(--muted);max-width:300px;line-height:1.55}
+  .fine{text-align:center;color:var(--muted);font-size:14.5px;margin:18px 0 0}
+
+  /* FAQ */
+  .faq{max-width:820px;margin:30px auto 0}
+  details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 22px;margin-bottom:10px}
+  summary{font-weight:600;cursor:pointer;color:var(--navy);font-size:17px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";font-size:24px;color:var(--gold-ink);font-weight:400}
+  details[open] summary::after{content:"–"}
+  details p{color:var(--muted);margin:12px 0 0}
+
+  /* CTA + footer */
+  .cta{padding:0 0 72px}
+  .cta .box{background:radial-gradient(700px 300px at 85% 0%,#2A4268,transparent 70%),var(--navy);color:#fff;border-radius:30px;padding:48px 56px;display:flex;justify-content:space-between;align-items:center;gap:30px;flex-wrap:wrap}
+  .cta h2{color:#fff;margin:0 0 8px} .cta p{margin:0;color:#C9D1DD;font-size:18px}
+  footer{background:var(--navy-deep);color:#8E9AAD;padding:44px 0 32px;font-size:14.5px}
+  footer .top{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid rgba(255,255,255,.08)}
+  footer .brand{font-size:20px}
+  footer .links{display:flex;gap:26px;flex-wrap:wrap} footer a{color:#C9D1DD;text-decoration:none} footer a:hover{color:#fff}
+  footer .bottom{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:24px}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:980px){
+    .hero .wrap{grid-template-columns:1fr;text-align:center;min-height:0;padding-top:60px}
+    .hero p.sub{margin:0 auto 30px} .ctas,.ticks{justify-content:center}
+    .hero h1{font-size:42px} .stage{height:560px;max-width:520px;margin:0 auto;width:100%}
+    .front{right:50%;transform:translateX(50%) rotate(3deg)} .back{display:none} .dots{right:50%;transform:translateX(50%)}
+    .f1{left:0} .f2{right:0} .f3{left:10px}
+    nav a:not(.signin){display:none}
+    .row,.caps,.split{grid-template-columns:1fr} .row.rev .text{order:0}
+    .panel{padding:6px;overflow-x:auto} .panel th,.panel td{padding:13px 12px;font-size:14px} .amt{font-size:32px} .intro{display:none}
+    h2{font-size:32px} .cta .box{padding:36px 26px} section{padding:56px 0} .visual{height:400px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important} .float{opacity:1} .reveal{opacity:1;transform:none}
   }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="tick" viewBox="0 0 20 20"><path d="M5 10.5l3.2 3.2L15 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
 <header><div class="wrap">
-  <a class="brand serif" href="#"><img src="/img/logo.png" alt="">LexxBridge</a>
-  <nav><a href="#features">Features</a><a href="#security">Security</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="keep" href="https://lexxbridge.app">Sign in</a></nav>
+  <a class="brand serif" href="#top"><img src="/img/logo.png" alt="">LexxBridge</a>
+  <nav><a href="#features">Features</a><a href="#security">Security</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a class="signin" href="https://lexxbridge.app">Sign in</a></nav>
 </div></header>
 
-<section class="hero"><div class="wrap">
+<section class="hero" id="top" style="padding:0"><div class="wrap">
   <div>
+    <div class="pill"><i></i>Built for advocates in India</div>
     <h1 class="serif">Run your practice.<br><span>Grow your network.</span></h1>
-    <p>LexxBridge is the all-in-one app for advocates in India — cases, clients, hearings and fees in one place, plus a professional network of fellow advocates.</p>
+    <p class="sub">Cases, clients, hearings and fees in one place — plus a private professional network of fellow advocates. Everything your chambers needs, in your pocket.</p>
     <div class="ctas">
-      <a class="btn btn-gold" href="https://lexxbridge.app/sign-up">Start your free trial</a>
-      <a class="btn btn-ghost" href="#features">See features</a>
+      <a class="btn btn-gold" href="https://lexxbridge.app/sign-up">Start your free trial
+        <svg width="18" height="18" viewBox="0 0 20 20"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="btn btn-line" href="#video">Watch the 30-second tour</a>
     </div>
-    <div class="note">7 days free · No card needed · Android app coming soon on Google Play</div>
+    <div class="ticks">
+      <span><svg width="18" height="18"><use href="#tick"/></svg>7 days free</span>
+      <span><svg width="18" height="18"><use href="#tick"/></svg>No card needed</span>
+      <span><svg width="18" height="18"><use href="#tick"/></svg>Android app coming soon</span>
+    </div>
   </div>
-  <div class="phone"><img src="/img/01-home.jpg" alt="LexxBridge home screen showing today's hearings"></div>
+
+  <div class="stage" aria-hidden="true">
+    <div class="device back"><div class="screen"><div class="island"></div>
+      <div class="status"><span>9:41</span><b><i style="width:16px;height:10px"></i><i style="width:22px;height:11px"></i></b></div>
+      <div class="slides" data-set="back"></div></div></div>
+    <div class="device front"><div class="screen"><div class="island"></div>
+      <div class="status"><span>9:41</span><b><i style="width:16px;height:10px"></i><i style="width:22px;height:11px"></i></b></div>
+      <div class="slides" data-set="front"></div></div></div>
+    <div class="dots"></div>
+
+    <div class="float f1"><div class="ic"></div><div><strong></strong><small></small></div></div>
+    <div class="float f2"><div class="ic"></div><div><strong></strong><small></small></div></div>
+    <div class="float f3"><div class="ic"></div><div><strong></strong><small></small></div></div>
+  </div>
 </div></section>
+
+<div class="strip"><div class="wrap">
+  <span><svg width="18" height="18"><use href="#tick"/></svg>Private practice data</span>
+  <span><svg width="18" height="18"><use href="#tick"/></svg>End-to-end encrypted messages</span>
+  <span><svg width="18" height="18"><use href="#tick"/></svg>DPDP Act ready</span>
+  <span><svg width="18" height="18"><use href="#tick"/></svg>10 Indian languages</span>
+</div></div>
 
 <section id="features"><div class="wrap">
-  <h2 class="serif">Everything your practice needs</h2>
-  <p class="lead">Built for the way advocates actually work — in court, in chambers and on the move.</p>
-  <div class="grid feat">
-    <div><div class="phone"><img loading="lazy" src="/img/02-home-cases.jpg" alt="Cases overview"></div><h3>Every case at a glance</h3><p>Next hearing and pending fees on every case card.</p></div>
-    <div><div class="phone"><img loading="lazy" src="/img/07-calendar.jpg" alt="Hearing calendar"></div><h3>Never miss a hearing</h3><p>A calendar with your hearings, meetings and tasks for the day.</p></div>
-    <div><div class="phone"><img loading="lazy" src="/img/04-clients.jpg" alt="Clients list"></div><h3>Clients, organised</h3><p>Every client with their cases, court and contact details.</p></div>
-    <div><div class="phone"><img loading="lazy" src="/img/05-case-detail.jpg" alt="Case details"></div><h3>Case details</h3><p>Key dates, court, case type, summary and documents.</p></div>
-    <div><div class="phone"><img loading="lazy" src="/img/06-case-financials.jpg" alt="Case financials"></div><h3>Fees and payments</h3><p>Agreed fees, received, pending and expenses — always up to date.</p></div>
-    <div><div class="phone"><img loading="lazy" src="/img/08-network-feed.jpg" alt="Professional network feed"></div><h3>Grow your network</h3><p>Connect with advocates, share updates and endorse peers.</p></div>
-    <div><div class="phone"><img loading="lazy" src="/img/09-messages.jpg" alt="Encrypted messages"></div><h3>Private messages</h3><p>Chat with fellow advocates, end-to-end encrypted.</p></div>
-    <div><div class="phone"><img loading="lazy" src="/img/01-home.jpg" alt="Home dashboard"></div><h3>Your day, first</h3><p>Today's schedule, upcoming hearings and unread messages on one screen.</p></div>
+  <div class="center reveal">
+    <span class="eyebrow">Features</span>
+    <h2 class="serif">Everything your practice needs</h2>
+    <p class="lead">Built for the way advocates actually work — in court, in chambers and on the move.</p>
+  </div>
+
+  <div class="rows">
+    <div class="row reveal">
+      <div class="text">
+        <span class="eyebrow">Cases &amp; hearings</span>
+        <h3 class="serif">Never miss a hearing again</h3>
+        <p>See today's hearings the moment you open the app, and every upcoming date on a clean calendar.</p>
+        <ul>
+          <li><svg width="20" height="20"><use href="#tick"/></svg>Every case with court, case type, next hearing and status</li>
+          <li><svg width="20" height="20"><use href="#tick"/></svg>Calendar with hearings, meetings and tasks for each day</li>
+          <li><svg width="20" height="20"><use href="#tick"/></svg>Case documents stored securely with the case</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <div class="device first"><div class="screen"><div class="slides"><img class="on" loading="lazy" src="/img/02-home-cases.jpg" alt="Cases overview"></div></div></div>
+        <div class="device second"><div class="screen"><div class="slides"><img class="on" loading="lazy" src="/img/07-calendar.jpg" alt="Hearing calendar"></div></div></div>
+      </div>
+    </div>
+
+    <div class="row rev reveal">
+      <div class="text">
+        <span class="eyebrow">Fees &amp; payments</span>
+        <h3 class="serif">Know exactly what every client owes</h3>
+        <p>Track agreed fees, payments received, expenses and pending dues for every case — always up to date.</p>
+        <ul>
+          <li><svg width="20" height="20"><use href="#tick"/></svg>Fee summary for every case at a glance</li>
+          <li><svg width="20" height="20"><use href="#tick"/></svg>Payment reminders with your UPI link</li>
+          <li><svg width="20" height="20"><use href="#tick"/></svg>Fee statements by WhatsApp, email, SMS and PDF</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <div class="device first"><div class="screen"><div class="slides"><img class="on" loading="lazy" src="/img/06-case-financials.jpg" alt="Case financials"></div></div></div>
+        <div class="device second"><div class="screen"><div class="slides"><img class="on" loading="lazy" src="/img/04-clients.jpg" alt="Clients list"></div></div></div>
+      </div>
+    </div>
+
+    <div class="row reveal">
+      <div class="text">
+        <span class="eyebrow">Professional network</span>
+        <h3 class="serif">Grow your network, privately</h3>
+        <p>Connect with fellow advocates, share updates from court, and talk one-to-one in end-to-end encrypted chat.</p>
+        <ul>
+          <li><svg width="20" height="20"><use href="#tick"/></svg>Posts, comments and endorsements from peers</li>
+          <li><svg width="20" height="20"><use href="#tick"/></svg>Connection requests and a verified professional profile</li>
+          <li><svg width="20" height="20"><use href="#tick"/></svg>Messages encrypted on your device</li>
+        </ul>
+      </div>
+      <div class="visual">
+        <div class="device first"><div class="screen"><div class="slides"><img class="on" loading="lazy" src="/img/08-network-feed.jpg" alt="Network feed"></div></div></div>
+        <div class="device second"><div class="screen"><div class="slides"><img class="on" loading="lazy" src="/img/09-messages.jpg" alt="Encrypted messages"></div></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="caps">
+    <div class="cap reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div><h4>Search everything</h4><p>Find any case or client in seconds.</p></div>
+    <div class="cap reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg></div><h4>Documents</h4><p>Orders and filings kept with each case.</p></div>
+    <div class="cap reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><h4>Reminders</h4><p>Phone reminders for your hearings and meetings.</p></div>
+    <div class="cap reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/></svg></div><h4>Web &amp; Android</h4><p>Use it in your browser today; Android app coming soon.</p></div>
+    <div class="cap reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/></svg></div><h4>App lock</h4><p>PIN, pattern or fingerprint to open the app.</p></div>
+    <div class="cap reveal"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16M4 12h10M4 19h7"/></svg></div><h4>Your language</h4><p>English, हिंदी, मराठी, தமிழ், తెలుగు and more — 10 languages.</p></div>
   </div>
 </div></section>
 
-<section id="video" class="band" style="padding-top:0;background:var(--paper)"><div class="wrap">
-  <h2 class="serif">See LexxBridge in 30 seconds</h2>
-  <div class="video"><iframe src="https://www.youtube-nocookie.com/embed/0zjbt30ll6E?rel=0" title="LexxBridge promo video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
+<section id="video" style="padding-top:0"><div class="wrap">
+  <div class="center reveal"><span class="eyebrow">Product tour</span><h2 class="serif">See LexxBridge in 30 seconds</h2></div>
+  <div class="video reveal"><iframe src="https://www.youtube-nocookie.com/embed/0zjbt30ll6E?rel=0" title="LexxBridge promo video" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>
 </div></section>
 
-<section id="security" class="band"><div class="wrap">
-  <h2 class="serif">Your clients' data stays yours</h2>
-  <p class="lead">Confidentiality is the foundation of legal practice. LexxBridge is built around it.</p>
-  <div class="trust">
-    <div class="card"><h3>Private by design</h3><p>Your clients, cases, documents and fees are visible only to you — never to other users, and never shown on the network.</p></div>
-    <div class="card"><h3>End-to-end encrypted chat</h3><p>Messages are encrypted on your device. Not even LexxBridge can read them.</p></div>
-    <div class="card"><h3>DPDP Act ready</h3><p>Export or delete your data any time, nominate someone, and raise a grievance from inside the app.</p></div>
+<section id="security" class="dark"><div class="wrap split">
+  <div class="reveal">
+    <span class="eyebrow">Privacy &amp; security</span>
+    <h2 class="serif">Your clients' data stays yours</h2>
+    <p class="lead">Confidentiality is the foundation of legal practice. LexxBridge is built around it.</p>
+    <div class="points">
+      <div class="point"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <div><h3>Private by design</h3><p>Your clients, cases, documents and fees are visible only to you — never to other users, and never shown on the network.</p></div></div>
+      <div class="point"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+        <div><h3>End-to-end encrypted chat</h3><p>Messages are encrypted on your device. Not even LexxBridge can read them.</p></div></div>
+      <div class="point"><div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 14l2 2 4-4"/></svg></div>
+        <div><h3>DPDP Act ready</h3><p>Export or delete your data any time, nominate someone, and raise a grievance from inside the app.</p></div></div>
+    </div>
+  </div>
+  <div class="visual on-dark reveal" aria-hidden="true">
+    <div class="device" style="width:216px;top:30px;left:50%;transform:translateX(-50%) rotate(2deg)"><div class="screen"><div class="island"></div>
+      <div class="status"><span>9:41</span><b><i style="width:16px;height:10px"></i><i style="width:22px;height:11px"></i></b></div>
+      <div class="slides"><img class="on" loading="lazy" src="/img/09-messages.jpg" alt=""></div></div></div>
+    <div class="chip c1"><div class="ic" style="background:#F6EEDF;color:var(--gold-ink)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+      <div><strong>End-to-end encrypted</strong><small>Only you and Adv. Vikram Joshi</small></div></div>
+    <div class="chip c2"><div class="ic" style="background:#E9EEF6;color:var(--navy)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+      <div><strong>Client data is private</strong><small>Never shown on the network</small></div></div>
   </div>
 </div></section>
 
 <section id="pricing"><div class="wrap">
-  <h2 class="serif">Simple pricing</h2>
-  <p class="lead">Start with everything unlocked. Keep using the free plan, or subscribe when you're ready.</p>
-  <div class="prices">
-    <div class="price"><h3>Free trial</h3><div class="amt">₹0 <small>/ 7 days</small></div><ul><li>Everything unlocked</li><li>No card needed</li></ul></div>
-    <div class="price"><h3>Free plan</h3><div class="amt">₹0 <small>/ forever</small></div><ul><li>Up to 5 clients</li><li>Cases, hearings, calendar, network and messages</li></ul></div>
-    <div class="price best"><h3>Monthly plan</h3><div class="amt">₹499 <small>/ month</small></div><ul><li>Unlimited clients</li><li>Payment reminders with your UPI link</li><li>Fee statements by WhatsApp, email, SMS and PDF</li><li>Pay by UPI Autopay or card · cancel anytime</li></ul></div>
+  <div class="center reveal">
+    <span class="eyebrow">Pricing</span>
+    <h2 class="serif">Simple, honest pricing</h2>
+    <p class="lead">Start with everything unlocked. Keep using the free plan, or subscribe when you're ready.</p>
+  </div>
+  <div class="panel reveal">
+    <table>
+      <thead><tr>
+        <th><div class="intro"><h3>Every plan starts with a 7-day free trial</h3><p>Everything is unlocked for 7 days, no card needed. Then stay on Free, or go Monthly.</p></div></th>
+        <th class="c"><span class="plan-name">Free</span><span class="amt">₹0 <small>/ forever</small></span><span class="plan-note">For advocates getting started</span>
+          <a class="btn btn-outline" href="https://lexxbridge.app/sign-up">Get started</a></th>
+        <th class="c m"><span class="badge">Most popular</span><span class="plan-name">Monthly</span><span class="amt">₹499 <small>/ month</small></span><span class="plan-note">For a full, growing practice</span>
+          <a class="btn btn-gold" href="https://lexxbridge.app/sign-up">Start free trial</a></th>
+      </tr></thead>
+      <tbody>
+        <tr><td>Clients</td><td class="c">Up to 5</td><td class="c m"><strong>Unlimited</strong></td></tr>
+        <tr><td>Cases, hearings and calendar</td><td class="c yes"><svg width="20" height="20"><use href="#tick"/></svg></td><td class="c m yes"><svg width="20" height="20"><use href="#tick"/></svg></td></tr>
+        <tr><td>Case documents</td><td class="c yes"><svg width="20" height="20"><use href="#tick"/></svg></td><td class="c m yes"><svg width="20" height="20"><use href="#tick"/></svg></td></tr>
+        <tr><td>Professional network and encrypted messages</td><td class="c yes"><svg width="20" height="20"><use href="#tick"/></svg></td><td class="c m yes"><svg width="20" height="20"><use href="#tick"/></svg></td></tr>
+        <tr><td>Payment reminders with your UPI link</td><td class="c no">—</td><td class="c m yes"><svg width="20" height="20"><use href="#tick"/></svg></td></tr>
+        <tr><td>Fee statements by WhatsApp, email, SMS and PDF</td><td class="c no">—</td><td class="c m yes"><svg width="20" height="20"><use href="#tick"/></svg></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="fine reveal">Pay by UPI Autopay or card · Cancel anytime from Plan &amp; Subscription · <a href="https://lexxbridge.app/legal/refund">Refund &amp; Cancellation Policy</a></p>
+</div></section>
+
+<section id="faq" style="padding-top:0"><div class="wrap">
+  <div class="center reveal"><span class="eyebrow">FAQ</span><h2 class="serif">Frequently asked questions</h2></div>
+  <div class="faq">
+    <details><summary>Who is LexxBridge for?</summary><p>Advocates and legal professionals in India who want to manage their practice and build their professional network in one app.</p></details>
+    <details><summary>Can other advocates see my clients or cases?</summary><p>No. Practice data (clients, cases, documents and fees) is private to your account and is never shared on the network.</p></details>
+    <details><summary>Where can I use LexxBridge?</summary><p>On the web at lexxbridge.app today, with the Android app coming soon on Google Play.</p></details>
+    <details><summary>What happens after the free trial?</summary><p>You move to the free plan (up to 5 clients) unless you subscribe. All your existing records stay available.</p></details>
+    <details><summary>How do I cancel my subscription?</summary><p>From Plan &amp; Subscription in your account, anytime. You keep everything unlocked until the end of the period you paid for. See our <a href="https://lexxbridge.app/legal/refund">Refund &amp; Cancellation Policy</a>.</p></details>
   </div>
 </div></section>
 
-<section id="faq" class="band"><div class="wrap">
-  <h2 class="serif">Frequently asked questions</h2>
-  <details><summary>Who is LexxBridge for?</summary><p>Advocates and legal professionals in India who want to manage their practice and build their professional network in one app.</p></details>
-  <details><summary>Can other advocates see my clients or cases?</summary><p>No. Practice data (clients, cases, documents and fees) is private to your account and is never shared on the network.</p></details>
-  <details><summary>Where can I use LexxBridge?</summary><p>On the web at lexxbridge.app today, with the Android app coming soon on Google Play.</p></details>
-  <details><summary>How do I cancel my subscription?</summary><p>From Plan &amp; Subscription in your account, anytime. You keep everything unlocked until the end of the period you paid for. See our <a href="https://lexxbridge.app/legal/refund">Refund &amp; Cancellation Policy</a>.</p></details>
-</div></section>
-
-<section class="cta"><div class="wrap">
-  <h2 class="serif">Ready to simplify your practice?</h2>
-  <p style="color:#D6DCE6;font-size:19px;margin:0 0 30px">Try LexxBridge free for 7 days.</p>
+<section class="cta"><div class="wrap"><div class="box reveal">
+  <div><h2 class="serif">Ready to simplify your practice?</h2><p>Try LexxBridge free for 7 days. No card needed.</p></div>
   <a class="btn btn-gold" href="https://lexxbridge.app/sign-up">Start your free trial</a>
-</div></section>
+</div></div></section>
 
 <footer><div class="wrap">
-  <div>© 2026 LexxBridge · A Deepomesh Creation product<br>Contact &amp; Grievance Officer: <a href="mailto:deepomeshcreation@gmail.com">deepomeshcreation@gmail.com</a></div>
-  <div><a href="https://lexxbridge.app/legal/privacy">Privacy Policy</a><a href="https://lexxbridge.app/legal/terms">Terms</a><a href="https://lexxbridge.app/legal/refund">Refund &amp; Cancellation</a></div>
+  <div class="top">
+    <div><a class="brand serif" href="#top"><img src="/img/logo.png" alt="">LexxBridge</a>
+      <p style="margin:14px 0 0;max-width:340px">Practice management and professional network for advocates in India.</p></div>
+    <div class="links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="https://lexxbridge.app/legal/privacy">Privacy Policy</a><a href="https://lexxbridge.app/legal/terms">Terms</a><a href="https://lexxbridge.app/legal/refund">Refund &amp; Cancellation</a></div>
+  </div>
+  <div class="bottom"><span>© 2026 LexxBridge · A Deepomesh Creation product</span><span>Contact &amp; Grievance Officer: <a href="mailto:deepomeshcreation@gmail.com">deepomeshcreation@gmail.com</a></span></div>
 </div></footer>
+
+<script>
+  // Hero phones: cycle real app screens; the dots follow the front phone.
+  const sets = { front: ["01-home","02-home-cases","07-calendar","06-case-financials","05-case-detail"],
+                 back: ["08-network-feed","09-messages","04-clients","08-network-feed","09-messages"] };
+  // Floating cards for each step, taken from what those two screens show (demo data).
+  const I = {
+    cal:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>',
+    case:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/></svg>',
+    rupee:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6h12M6 10h12M9 6c4 0 4 8 0 8H6l7 6"/></svg>',
+    lock:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+    people:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg>',
+    doc:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>',
+    bell:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  };
+  const cards = [
+    [["cal","navy","Today, 11:00 am · Evidence","Mehta v. Gokhale Builders"],["bell","green","Hearing tomorrow, 11:30 am","Sharma v. Sharma · Family Court, Pune"],["people","gold","Adv. Vikram Joshi posted","Bail hearings this week · Sessions Court"]],
+    [["case","navy","7 active cases","Next hearing and pending fees on each"],["rupee","green","₹75,000 pending","Sharma v. Sharma"],["lock","gold","New encrypted message","Adv. Vikram Joshi"]],
+    [["cal","navy","Mediation · 11:30 am","Sharma v. Sharma · 1 Dec"],["bell","green","Client meeting · 5:00 pm","Today's schedule"],["people","gold","Present clients","Arjun Nair · Meera Kulkarni · Priya Sharma"]],
+    [["rupee","navy","Agreed fees ₹1,50,000","Mehta v. Gokhale Builders"],["rupee","green","₹50,000 received","33% paid · ₹1,00,000 to go"],["people","gold","Endorsed by a peer","Adv. Ananya Deshpande"]],
+    [["cal","navy","Next hearing tomorrow, 11:30 am","Sharma v. Sharma · Family Court, Pune"],["doc","green","Interim order.pdf added","Documents (1)"],["lock","gold","Encrypted chat","Adv. Vikram Joshi · online"]],
+  ];
+  const floats = [...document.querySelectorAll(".stage .float")];
+  const fillCards = (k) => floats.forEach((el, j) => {
+    const [ic, tone, title, sub] = cards[k][j];
+    const icBox = el.querySelector(".ic"); icBox.className = "ic " + tone; icBox.innerHTML = I[ic];
+    el.querySelector("strong").textContent = title; el.querySelector("small").textContent = sub;
+  });
+  fillCards(0);
+  floats.forEach((el, j) => setTimeout(() => el.classList.add("show"), 500 + j * 350));
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const boxes = {};
+  for (const el of document.querySelectorAll(".stage .slides")) {
+    const name = el.dataset.set;
+    boxes[name] = sets[name].map((f, i) => {
+      const img = new Image(); img.src = "/img/" + f + ".jpg"; img.alt = ""; if (i === 0) img.className = "on";
+      el.appendChild(img); return img;
+    });
+  }
+  const dots = document.querySelector(".dots");
+  sets.front.forEach((_, i) => { const d = document.createElement("i"); if (!i) d.className = "on"; dots.appendChild(d); });
+  let n = 0;
+  if (!still) setInterval(() => {
+    n = (n + 1) % sets.front.length;
+    for (const imgs of Object.values(boxes)) imgs.forEach((img, i) => img.classList.toggle("on", i === n));
+    [...dots.children].forEach((d, i) => d.classList.toggle("on", i === n));
+    // Cards leave one by one, change to this screen's details, and return.
+    floats.forEach((el, j) => setTimeout(() => el.classList.remove("show"), j * 120));
+    setTimeout(() => { fillCards(n); floats.forEach((el, j) => setTimeout(() => el.classList.add("show"), j * 180)); }, 520);
+  }, 4200);
+
+  // Fade sections in as they scroll into view.
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll(".reveal").forEach(el => io.observe(el));
+</script>
 </body></html>

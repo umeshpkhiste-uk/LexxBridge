@@ -244,6 +244,8 @@ export default function WelcomeScreen() {
                 )}
               </Pressable>
             ))}
+            {/* Hidden until Phone sign-in is enabled in Supabase (needs an SMS provider). */}
+            {enabled?.phone ? (
             <Pressable
               onLongPress={holdLabel(t("welcome.smsCode"))}
               accessibilityRole="button"
@@ -257,6 +259,7 @@ export default function WelcomeScreen() {
             >
               <Ionicons name="chatbox-ellipses-outline" size={24} color={colors.brand} />
             </Pressable>
+            ) : null}
           </View>
 
           <Link href="/(auth)/sign-up" style={{ marginTop: spacing.md - 12, paddingVertical: 12, alignSelf: "center" }}>

@@ -19,6 +19,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - Photos are resized and compressed before upload.
 - Failed phone notifications are retried for 5 minutes.
 - Screens fail fast while the server is down instead of each waiting 20 seconds.
+- The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
 - Sign-in spinner that never stopped on iPhone.

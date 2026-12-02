@@ -32,6 +32,19 @@ export async function exportMyData(): Promise<Record<string, unknown>> {
     documents,
     posts,
     connections,
+    comments,
+    reactions,
+    commentReactions,
+    follows,
+    blocks,
+    notifications,
+    verificationRequests,
+    grievances,
+    nominee,
+    consents,
+    subscriptions,
+    reports,
+    feedback,
   ] = await Promise.all([
     supabase.from("advocate_profiles").select("*").eq("id", me).single(),
     supabase.from("clients").select("*").eq("advocate_id", me),
@@ -44,6 +57,20 @@ export async function exportMyData(): Promise<Record<string, unknown>> {
     supabase.from("documents").select("id, file_name, category, case_id, client_id, created_at").eq("advocate_id", me),
     supabase.from("posts").select("*").eq("author_id", me),
     supabase.from("connections").select("*").or(`requester_id.eq.${me},addressee_id.eq.${me}`),
+    // DPDP Act §11: everything else held about this user, not just practice data.
+    supabase.from("comments").select("id, post_id, content, created_at, updated_at").eq("author_id", me),
+    supabase.from("reactions").select("post_id, kind, created_at").eq("user_id", me),
+    supabase.from("comment_reactions").select("comment_id, kind, created_at").eq("user_id", me),
+    supabase.from("follows").select("*").or(`follower_id.eq.${me},following_id.eq.${me}`),
+    supabase.from("blocks").select("blocked_id, created_at").eq("blocker_id", me),
+    supabase.from("notifications").select("type, title, body, is_read, created_at").eq("recipient_id", me),
+    supabase.from("verification_requests").select("bar_registration_number, bar_council_state, status, review_notes, reviewed_at, created_at").eq("advocate_id", me),
+    supabase.from("data_grievances").select("reference, category, description, status, created_at, resolved_at").eq("user_id", me),
+    supabase.from("data_nominees").select("full_name, relationship, email, phone, updated_at").eq("user_id", me),
+    supabase.from("user_consents").select("policy_version, age_confirmed, source, accepted_at").eq("user_id", me),
+    supabase.from("subscriptions").select("status, current_period_end, created_at").eq("user_id", me),
+    supabase.from("reports").select("target_type, target_id, reason, status, created_at").eq("reporter_id", me),
+    supabase.from("feedback_submissions").select("created_at").eq("user_id", me),
   ]);
 
   return {
@@ -59,6 +86,20 @@ export async function exportMyData(): Promise<Record<string, unknown>> {
     documents: documents.data,
     posts: posts.data,
     connections: connections.data,
+    comments: comments.data,
+    reactions: reactions.data,
+    comment_reactions: commentReactions.data,
+    follows: follows.data,
+    blocks: blocks.data,
+    notifications: notifications.data,
+    verification_requests: verificationRequests.data,
+    privacy_grievances: grievances.data,
+    nominee: nominee.data,
+    consent_records: consents.data,
+    subscription: subscriptions.data,
+    reports_you_made: reports.data,
+    feedback_sent: feedback.data,
+    messages_note: "Messages are end-to-end encrypted, so we cannot read or export them. They stay readable in your app.",
   };
 }
 
@@ -92,13 +133,14 @@ async function removeAll(bucket: string, paths: string[]) {
 }
 
 /** Removes every file the user uploaded: documents, client photos and
- * receipts (documents/<me>/…), post images, profile photos, and the photos /
+ * receipts (documents/<me>/…), post images, profile photos, the Bar Council
+ * ID photo (verification-documents/<me>/…), and the photos /
  * files they sent in chats. Storage files can't be deleted from SQL, so this
  * runs before the account row is removed. */
 async function deleteMyStorageFiles(): Promise<void> {
   const me = await currentUserId();
 
-  for (const bucket of ["documents", "post-images", "post-videos", "profile-photos"] as const) {
+  for (const bucket of ["documents", "post-images", "post-videos", "profile-photos", "verification-documents"] as const) {
     await removeAll(bucket, await listAllFiles(bucket, me));
   }
 

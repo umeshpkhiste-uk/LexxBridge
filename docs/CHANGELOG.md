@@ -14,6 +14,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - Loading, slow-network, error and crash screens.
 - Refund & Cancellation Policy.
 - Privacy Policy names the Grievance Officer (Deepalli Kkhiste, grievance@lexxbridge.app).
+- Privacy Policy states data is stored in India (Mumbai), backups are kept up to 30 days, and how long the Bar Council ID photo is kept.
 - Terms: verification is optional with no deadline, and users are solely responsible for the documents they upload; Privacy Policy lists the verification details collected.
 - After the first login on a phone, the app offers once to set a 6-digit MPIN, then fingerprint / Face ID, so later opens skip the password.
 
@@ -27,6 +28,8 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Deleting your account now also deletes your Bar Council ID photo; resubmitting replaces the old one.
+- "Export my data" now includes comments, reactions, follows, blocks, notifications, verification, grievances, nominee, consents, subscription and reports.
 - Sign-in spinner that never stopped on iPhone.
 - Calendar weeks wrapping after 6 days.
 - Text clipped at large accessibility sizes; small tap targets.

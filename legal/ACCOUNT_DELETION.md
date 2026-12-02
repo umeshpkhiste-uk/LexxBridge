@@ -32,8 +32,8 @@ associated data within **30 days** and confirm by email once it's done.
 
 ## What is NOT deleted
 
-- Copies retained in encrypted backups are purged on our normal backup
-  rotation schedule (see our [Privacy Policy](./PRIVACY_POLICY.md)).
+- Copies in encrypted backups are kept for up to 30 days, then purged (see
+  our [Privacy Policy](./PRIVACY_POLICY.md)).
 - Records we are legally required to keep (e.g. for tax, audit or legal
   compliance) are retained only as long as the law requires, then deleted.
 

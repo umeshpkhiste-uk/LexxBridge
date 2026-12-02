@@ -194,10 +194,21 @@ digital platform. The Act requires you to first raise the grievance with us
 
 ## 8. Data retention
 
-We keep your data for as long as your account is active. If you delete your
-account, your data is permanently removed from our production systems,
-subject to any residual copies in encrypted backups, which are purged on
-our normal backup rotation schedule.
+We keep your data while your account is active, and no longer than needed
+for the purpose it was collected for.
+
+When you delete your account, your profile, practice data, posts, chats and
+every file you uploaded (including your Bar Council ID photo) are erased from
+our live systems straight away. Encrypted backup copies are kept for up to
+**30 days**, so deleted data is gone from them within 30 days.
+
+Your Bar Council ID photo is kept while your verification request is being
+reviewed and, if approved, while you hold the Verified badge, so we can
+resolve disputes about the same enrolment number. It is replaced when you
+submit a new request and erased when you delete your account.
+
+Where a law requires us to keep certain records (for example, payment
+records), we keep them only for the period that law requires.
 
 ## 9. Children's privacy
 
@@ -207,9 +218,12 @@ information from anyone under 18.
 
 ## 10. International transfers
 
-Your information may be processed in a country other than the one you live
-in. We take steps to ensure it receives an adequate level of protection
-wherever it is processed.
+Your data is stored in **India**, on servers in Mumbai (Supabase, on Amazon
+Web Services). Some service providers listed in section 4 — such as Vercel,
+Resend, Expo, Google and Apple — may process limited data (for example your
+email address, push token or IP address) outside India. Any such transfer
+follows section 16 of the Digital Personal Data Protection Act, 2023, and
+never goes to a country the Government of India has restricted.
 
 ## 11. Grievance Officer
 

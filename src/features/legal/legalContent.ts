@@ -90,7 +90,10 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "8. Data retention",
     paragraphs: [
-      "We keep your data while your account is active. Deleting your account permanently removes your data from production systems, subject to residual copies in encrypted backups, purged on our normal rotation schedule.",
+      "We keep your data while your account is active, and no longer than needed for the purpose it was collected for.",
+      "When you delete your account, your profile, practice data, posts, chats and every file you uploaded (including your Bar Council ID photo) are erased from our live systems straight away. Encrypted backup copies are kept for up to 30 days, so deleted data is gone from them within 30 days.",
+      "Your Bar Council ID photo is kept while your verification request is being reviewed and, if approved, while you hold the Verified badge, so we can resolve disputes about the same enrolment number. It is replaced when you submit a new request and erased when you delete your account.",
+      "Where a law requires us to keep certain records (for example, payment records), we keep them only for the period that law requires.",
     ],
   },
   {
@@ -102,7 +105,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     heading: "10. International transfers",
     paragraphs: [
-      "Your information may be processed in a country other than the one you live in. We take steps to protect it wherever it is processed.",
+      "Your data is stored in India, on servers in Mumbai (Supabase, on Amazon Web Services). Some service providers listed in section 4 — such as Vercel, Resend, Expo, Google and Apple — may process limited data (for example your email address, push token or IP address) outside India. Any such transfer follows section 16 of the Digital Personal Data Protection Act, 2023, and never goes to a country the Government of India has restricted.",
     ],
   },
   {
@@ -266,7 +269,7 @@ export const DELETE_ACCOUNT_SECTIONS: LegalSection[] = [
   {
     heading: "What is NOT deleted",
     paragraphs: [
-      "Copies retained in encrypted backups are purged on our normal backup rotation schedule. Records we're legally required to keep (e.g. for tax, audit or legal compliance) are retained only as long as the law requires, then deleted.",
+      "Copies in encrypted backups are kept for up to 30 days, then purged. Records we're legally required to keep (e.g. for tax, audit or legal compliance) are retained only as long as the law requires, then deleted.",
     ],
   },
   {

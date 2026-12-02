@@ -15,6 +15,9 @@ bash scripts/backup-db.sh          # roles.sql, schema.sql, data.sql in ~/LexxBr
 - How often: at least weekly, and always before running a migration by hand.
 - Keep a second copy off this Mac (an encrypted drive or encrypted cloud folder). The files hold
   every advocate's personal and practice data.
+- **Delete backups older than 30 days, from both places.** The Privacy Policy (§8) and the
+  account-deletion page promise that deleted data leaves backups within 30 days (DPDP Act §8(7)).
+  Check `~/LexxBridge-backups/` monthly and remove any dated folder older than 30 days.
 - Not included: Storage files (photos, documents, verification IDs). Download those from
   Dashboard → Storage if you need them too.
 

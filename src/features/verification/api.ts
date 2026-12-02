@@ -82,4 +82,9 @@ export async function submitVerificationRequest(input: {
     await supabase.storage.from(BUCKET).remove([storagePath]);
     throw new Error(error.message);
   }
+
+  // DPDP minimisation: only the latest document is needed, so drop older ones.
+  const { data: files } = await supabase.storage.from(BUCKET).list(userData.user.id, { limit: 100 });
+  const old = (files ?? []).map((f) => `${userData.user.id}/${f.name}`).filter((path) => path !== storagePath);
+  if (old.length) await supabase.storage.from(BUCKET).remove(old).catch(() => {});
 }

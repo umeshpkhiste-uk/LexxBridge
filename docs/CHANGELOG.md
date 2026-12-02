@@ -14,6 +14,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - Loading, slow-network, error and crash screens.
 - Refund & Cancellation Policy.
 - Privacy Policy names the Grievance Officer (Deepalli Kkhiste, grievance@lexxbridge.app).
+- Terms: verification is optional with no deadline, and users are solely responsible for the documents they upload; Privacy Policy lists the verification details collected.
 - After the first login on a phone, the app offers once to set a 6-digit MPIN, then fingerprint / Face ID, so later opens skip the password.
 
 ### Changed

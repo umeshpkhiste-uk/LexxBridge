@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Last updated: 30 November 2026**
+**Last updated: 2 December 2026**
 
 These Terms of Service ("Terms") govern your use of the LexxBridge app and
 website (the "Service"), operated by **LexxBridge** ("LexxBridge", "we",
@@ -90,6 +90,21 @@ through the Service. LexxBridge is not a lawyer-referral service and is not
 a party to, and assumes no responsibility or liability for, any professional
 engagement, fee arrangement, co-counsel relationship, or dispute between
 advocates who connect through the Service.
+
+Applying for the Verified badge is optional. There is no deadline to upload
+verification documents, and no fixed time within which we review them or
+grant the badge. Verified or not, you can use the Service according to your
+plan (Free or paid subscription).
+
+Every user is solely responsible for the accuracy and authenticity of the
+information and documents they provide, including Bar Council details and
+verification documents. LexxBridge, its operators and administrators are not
+responsible or liable for any unlawful, fraudulent or improper use of the
+Service by any user — including a user who registered or applied for
+verification using false, forged or another person's details or documents —
+whether or not that user's profile shows a Verified status. Such misuse may
+lead to removal of the Verified status, suspension or termination of the
+account, and reporting to the appropriate authorities.
 
 ## 6. Payments and fee records
 

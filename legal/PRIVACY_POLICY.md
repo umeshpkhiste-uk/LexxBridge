@@ -37,6 +37,11 @@ LexxBridge is developed and operated by **LexxBridge**. Contact us at
   them.
 - **Files & photos**: documents, receipts and images you attach to cases,
   chats, posts or your profile, uploaded via your camera or photo library.
+- **Verification details (optional)**: if you apply for the Verified badge,
+  your Bar Council enrolment number, State Bar Council and a photo of your Bar
+  Council ID or enrolment certificate. Used only to review your request, and
+  seen only by you and our verification reviewer. Verification is optional and
+  has no deadline — you can use LexxBridge without it.
 - **Support requests**: anything you send us directly by email.
 
 ### b) Information collected automatically

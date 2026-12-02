@@ -7,6 +7,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 ## Unreleased
 
 ### Added
+- lexxbridge.com/privacy, /terms, /refund and /delete-account: the policies as plain web pages (generated from the app text by scripts/legal-pages.mjs). The website links to these instead of the web app.
 - About → Open-source licenses (notices for all 201 bundled packages, also at lexxbridge.com/licenses.txt).
 - Terms: how to report content, with the IT Rules 2021 timelines (acknowledge in 24 h, resolve in 15 days). Privacy Policy: no AI training on user data, ImprovMX and YouTube listed as processors, no cookies on lexxbridge.com.
 - Hindi and Marathi across the app; it follows the phone's language.

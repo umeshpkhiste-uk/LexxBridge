@@ -1,7 +1,10 @@
 import { buildStatement } from "./shareStatement";
 import type { Transaction } from "./api";
 
-jest.mock("react-native", () => ({ Alert: { alert: jest.fn() }, Linking: { openURL: jest.fn() }, Platform: { OS: "ios" }, Share: { share: jest.fn() } }));
+jest.mock("expo-clipboard", () => ({ setStringAsync: jest.fn() }));
+jest.mock("expo-print", () => ({ printToFileAsync: jest.fn() }));
+jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(), shareAsync: jest.fn() }));
+jest.mock("@/shared/lib/supabase", () => ({ supabase: {} }));
 
 const tx = (overrides: Partial<Transaction>): Transaction => ({
   id: Math.random().toString(),
@@ -35,21 +38,35 @@ describe("buildStatement", () => {
       ],
     });
     expect(text).toContain("Case: Sharma v. State (CR/12/2026)");
-    expect(text).toContain("Total fees: ₹8,000");
-    expect(text).toContain("Received: ₹3,000");
+    expect(text).toContain("Total (fees): ₹8,000");
+    expect(text).toContain("Received so far: ₹3,000");
     expect(text).toContain("Balance due: ₹5,000");
     expect(text.indexOf("Professional fee")).toBeLessThan(text.indexOf("Retainer"));
     expect(text).toContain("(due)");
     expect(text).toContain("Regards,\nUmesh Khiste");
   });
 
-  it("never includes the advocate's own expenses", () => {
+  // Expenses are reimbursable and billed to the client (commit 9d69de7).
+  it("bills expenses to the client and lists each one once", () => {
     const text = buildStatement({
       clientName: "Ravi",
       transactions: [tx({ type: "expense", category: "Court fee", amount: 250 })],
     });
-    expect(text).not.toContain("Court fee");
-    expect(text).toContain("No fee entries yet.");
+    expect(text).toContain("Total (fees + expenses): ₹250");
+    expect(text).toContain("Balance due: ₹250");
+    expect(text).toContain("Court fee: ₹250 (expense)");
+    // Regression: the expense was also shown again as an agreed-fee balance.
+    expect(text).not.toContain("Outstanding balance");
+  });
+
+  it("shows only the agreed-fee part as the unitemized balance", () => {
+    const text = buildStatement({
+      clientName: "Ravi",
+      transactions: [tx({ type: "expense", category: "Court fee", amount: 1000 })],
+      totals: { totalFees: 5000, received: 0, pending: 5000, expenses: 1000 },
+    });
+    expect(text).toContain("Balance due: ₹5,000");
+    expect(text).toContain("Outstanding balance (per agreed fee): ₹4,000 (due)");
   });
 
   it("restricts entries to a given date range and labels the period", () => {
@@ -74,6 +91,6 @@ describe("buildStatement", () => {
       transactions: [tx({ transaction_date: "2026-08-15" })],
       range: { from: "2026-09-01", to: "2026-09-30" },
     });
-    expect(text).toContain("No fee entries in this period.");
+    expect(text).toContain("No entries in this period.");
   });
 });

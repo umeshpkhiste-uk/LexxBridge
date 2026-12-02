@@ -31,6 +31,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Client statements (text and PDF) counted each expense twice: once as its own line and again inside "Outstanding balance (per agreed fee)".
 - Colour contrast: gold text (light mode) and blue text/icons (dark mode) now meet WCAG AA 4.5:1.
 - Hindi and Marathi legal pages showed an old "last updated" date; all languages now follow the English date.
 - Double-tapping any button, icon, card, menu item or text link (Report, Block, Delete…) no longer runs its action twice; pressing Enter twice on sign-in sends one request.

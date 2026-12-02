@@ -113,9 +113,12 @@ type LedgerEntry = {
  * gap with one synthetic row for whatever part of `overallPending` isn't
  * already accounted for by actual pending-status entries.
  */
-function unitemizedPendingBalance(fees: { status: "completed" | "pending"; amount: number }[], overallPending: number): number {
+/** The agreed-fee part of "Balance due" not shown as its own line. Expenses
+ * are part of the balance but are already listed one by one, so they are
+ * subtracted too — otherwise each expense was counted twice on the statement. */
+function unitemizedPendingBalance(fees: { status: "completed" | "pending"; amount: number }[], overallPending: number, expenses: number): number {
   const itemizedPending = fees.filter((t) => t.status === "pending").reduce((s, t) => s + Number(t.amount), 0);
-  return Math.max(0, overallPending - itemizedPending);
+  return Math.max(0, overallPending - itemizedPending - expenses);
 }
 
 function formatDay(dateStr: string) {
@@ -136,8 +139,8 @@ function formatMonth(monthKey: string) {
 }
 
 /**
- * Plain-text statement for the client. Only fee (income) entries are
- * included — the advocate's own expenses are internal bookkeeping.
+ * Plain-text statement for the client: fee entries plus expenses, which are
+ * treated as reimbursable and included in "Balance due" (see feeTotals.ts).
  */
 export function buildStatement({
   clientName,
@@ -170,7 +173,7 @@ export function buildStatement({
   const overallTotal = totals?.totalFees ?? overallReceived + overallPending;
   const periodReceived = periodFees.filter((t) => t.status === "completed").reduce((s, t) => s + Number(t.amount), 0);
   const asOf = lastTransactionDate(fees);
-  const unitemizedPending = unitemizedPendingBalance(fees, overallPending);
+  const unitemizedPending = unitemizedPendingBalance(fees, overallPending, overallExpenses);
   const upiLink =
     advocateUpiId && overallPending > 0
       ? buildUpiPayLink({
@@ -272,7 +275,7 @@ export function buildStatementHtml({
     totals?.pending ?? fees.filter((t) => t.status === "pending").reduce((s, t) => s + Number(t.amount), 0) + overallExpenses;
   const overallTotal = totals?.totalFees ?? overallReceived + overallPending;
   const asOf = lastTransactionDate(fees);
-  const unitemizedPending = unitemizedPendingBalance(fees, overallPending);
+  const unitemizedPending = unitemizedPendingBalance(fees, overallPending, overallExpenses);
   const upiLink =
     advocateUpiId && overallPending > 0
       ? buildUpiPayLink({

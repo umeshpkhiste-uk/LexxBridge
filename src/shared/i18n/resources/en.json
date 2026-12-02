@@ -1035,6 +1035,12 @@
     "downloadFor": "Download case summary for {{title}}"
   },
   "lock": {
+    "mpinTitle": "Set up quick login",
+    "mpinBody": "Set a 6-digit MPIN so you can open LexxBridge without typing your password next time.",
+    "mpinSet": "Set MPIN",
+    "later": "Later",
+    "addBiometric": "Also unlock LexxBridge with {{method}}?",
+    "useBiometric": "Use {{method}}",
     "turnedOff": "App lock turned off",
     "tooMany": "Too many wrong attempts.",
     "noMatchPin": "Didn't match. Enter the PIN again.",

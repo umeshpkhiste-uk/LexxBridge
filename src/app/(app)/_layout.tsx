@@ -1,5 +1,10 @@
 import { router, Stack } from "expo-router";
+import * as SecureStore from "expo-secure-store";
 import { useEffect } from "react";
+import { Platform } from "react-native";
+import { getAppLockMethod } from "@/features/applock/appLock";
+import { useAuth } from "@/features/auth/AuthProvider";
+import { confirmAlert } from "@/shared/lib/alert";
 import { NotificationsProvider } from "@/features/notifications/NotificationsProvider";
 import { getMyProfile } from "@/features/profile/api";
 import { HeaderBackButton } from "@/shared/ui/HeaderBackButton";
@@ -9,17 +14,28 @@ import { useTheme } from "@/shared/ui/theme";
 export default function AppLayout() {
   const { colors, typography } = useTheme();
   const { t } = useTranslation();
+  const userId = useAuth().session?.user.id;
 
   // First login after email verification: new profiles haven't completed
   // setup yet, so send them to the Basic information docket once. Saving or
   // skipping there stamps onboarding_completed_at, so this never repeats.
   useEffect(() => {
     getMyProfile()
-      .then((profile) => {
-        if (!profile.onboarding_completed_at) router.replace("/(app)/basic-info?onboarding=1");
+      .then(async (profile) => {
+        if (!profile.onboarding_completed_at) return router.replace("/(app)/basic-info?onboarding=1");
+        // Once set up, offer a 6-digit MPIN (then fingerprint) a single time,
+        // so later opens skip the password. Phones only: web has no keychain.
+        if (Platform.OS === "web" || !userId || (await getAppLockMethod(userId))) return;
+        const key = `mpin.prompted.${userId}`;
+        if (await SecureStore.getItemAsync(key)) return;
+        await SecureStore.setItemAsync(key, "1");
+        confirmAlert(t("lock.mpinTitle"), t("lock.mpinBody"), [
+          { text: t("lock.later"), style: "cancel" },
+          { text: t("lock.mpinSet"), onPress: () => router.push("/(app)/app-lock?setup=1") },
+        ]);
       })
       .catch(() => {});
-  }, []);
+  }, [userId, t]);
 
   return (
     <NotificationsProvider>

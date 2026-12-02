@@ -13,6 +13,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - Quick actions menu from the + button; today marked in the calendars.
 - Loading, slow-network, error and crash screens.
 - Refund & Cancellation Policy.
+- After the first login on a phone, the app offers once to set a 6-digit MPIN, then fingerprint / Face ID, so later opens skip the password.
 
 ### Changed
 - Admin is reached only through its link; admin accounts have no profile; admin blocking removed.

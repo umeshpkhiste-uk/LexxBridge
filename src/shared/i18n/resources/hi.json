@@ -1035,6 +1035,12 @@
     "downloadFor": "{{title}} का केस सारांश डाउनलोड करें"
   },
   "lock": {
+    "mpinTitle": "क्विक लॉगिन सेट करें",
+    "mpinBody": "6 अंकों का MPIN सेट करें, ताकि अगली बार पासवर्ड डाले बिना LexxBridge खोल सकें।",
+    "mpinSet": "MPIN सेट करें",
+    "later": "बाद में",
+    "addBiometric": "क्या LexxBridge को {{method}} से भी खोलना है?",
+    "useBiometric": "{{method}} इस्तेमाल करें",
     "turnedOff": "ऐप लॉक बंद हो गया",
     "tooMany": "बहुत अधिक गलत प्रयास।",
     "noMatchPin": "मेल नहीं खाया। PIN फिर से दर्ज करें।",

@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -8,7 +8,8 @@ import { PatternGrid } from "@/features/applock/PatternGrid";
 import { PinPad } from "@/features/applock/PinPad";
 import { encodePattern, LockMethod, patternError, PIN_LENGTH, pinError } from "@/features/applock/rules";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { alertMessage } from "@/shared/lib/alert";
+import { authenticateBiometric, enableBiometric, getBiometricSupport } from "@/features/biometric/biometric";
+import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { Button } from "@/shared/ui/Button";
 import { SettingsGroup, SettingsRow } from "@/shared/ui/SettingsGroup";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
@@ -27,8 +28,10 @@ export default function AppLockScreen() {
   const { t } = useTranslation();
   const { session } = useAuth();
   const userId = session?.user.id ?? null;
+  // ?setup=1: the first-login MPIN prompt — go straight to choosing a PIN.
+  const setup = useLocalSearchParams<{ setup?: string }>().setup === "1";
   const [current, setCurrent] = useState<{ method: LockMethod; pinLength?: number } | null | undefined>(undefined);
-  const [step, setStep] = useState<Step>({ kind: "menu" });
+  const [step, setStep] = useState<Step>(setup ? { kind: "enter", method: "pin" } : { kind: "menu" });
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [pin, setPin] = useState("");
@@ -90,6 +93,23 @@ export default function AppLockScreen() {
         return setMessage(t(step.method === "pin" ? "lock.noMatchPin" : "lock.noMatchPattern"));
       }
       await setAppLock(userId, step.method, secret);
+      if (setup) {
+        const support = await getBiometricSupport();
+        if (!support.available) {
+          alertMessage(t("lock.pinSet"), t("lock.willAskPin"));
+          return router.back();
+        }
+        return confirmAlert(t("lock.pinSet"), t("lock.addBiometric", { method: support.label }), [
+          { text: t("lock.later"), style: "cancel", onPress: () => router.back() },
+          {
+            text: t("lock.useBiometric", { method: support.label }),
+            onPress: async () => {
+              if (await authenticateBiometric(t("set.enableLogin", { method: support.label }))) await enableBiometric(userId, session?.user.email);
+              router.back();
+            },
+          },
+        ]);
+      }
       setCurrent({ method: step.method, pinLength: step.method === "pin" ? secret.length : undefined });
       go({ kind: "menu" });
       alertMessage(
@@ -191,7 +211,7 @@ export default function AppLockScreen() {
       </View>
 
       <View style={{ gap: spacing.sm }}>
-        <Button label={t("common.cancel")} variant="ghost" onPress={() => go({ kind: "menu" })} />
+        <Button label={t("common.cancel")} variant="ghost" onPress={() => (setup ? router.back() : go({ kind: "menu" }))} />
       </View>
     </View>
   );

@@ -1,3 +1,5 @@
+import { dateLocale, t } from "@/shared/i18n/instance";
+
 export type ReminderItemType = "hearing" | "meeting" | "task";
 
 // Deliberately its own type, not AgendaItem from @/features/calendar/api —
@@ -25,7 +27,7 @@ export type Reminder = {
 export const MAX_REMINDERS = 60;
 
 function timeLabel(date: Date) {
-  return date.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  return date.toLocaleTimeString(dateLocale(), { hour: "numeric", minute: "2-digit" });
 }
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -48,27 +50,27 @@ export function buildReminders(items: ReminderSourceItem[], now: Date = new Date
       const eveBefore = new Date(at);
       eveBefore.setDate(eveBefore.getDate() - 1);
       eveBefore.setHours(18, 0, 0, 0);
-      out.push({ id: `hearing-${item.id}-eve`, at: eveBefore, title: `Hearing tomorrow${where}`, body: `${cap(item.title)} at ${timeLabel(at)}`, data });
+      out.push({ id: `hearing-${item.id}-eve`, at: eveBefore, title: `${t("reminder.hearingTomorrow")}${where}`, body: t("reminder.atTime", { title: cap(item.title), time: timeLabel(at) }), data });
       out.push({
         id: `hearing-${item.id}-1h`,
         at: new Date(at.getTime() - 60 * 60 * 1000),
-        title: `Hearing in 1 hour${where}`,
-        body: `${cap(item.title)} at ${timeLabel(at)}`,
+        title: `${t("reminder.hearingInHour")}${where}`,
+        body: t("reminder.atTime", { title: cap(item.title), time: timeLabel(at) }),
         data,
       });
     } else if (item.type === "meeting") {
       out.push({
         id: `meeting-${item.id}-30m`,
         at: new Date(at.getTime() - 30 * 60 * 1000),
-        title: `Meeting in 30 minutes${where}`,
-        body: `${cap(item.title)} at ${timeLabel(at)}`,
+        title: `${t("reminder.meetingSoon")}${where}`,
+        body: t("reminder.atTime", { title: cap(item.title), time: timeLabel(at) }),
         data,
       });
     } else {
       const morning = new Date(at);
       morning.setHours(9, 0, 0, 0);
       const when = morning < at ? morning : new Date(at.getTime() - 60 * 60 * 1000);
-      out.push({ id: `task-${item.id}-due`, at: when, title: "Task due today", body: cap(item.title), data });
+      out.push({ id: `task-${item.id}-due`, at: when, title: t("reminder.taskDue"), body: cap(item.title), data });
     }
   }
   const soon = now.getTime() + 60 * 1000;

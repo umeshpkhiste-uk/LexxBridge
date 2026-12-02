@@ -274,7 +274,12 @@
     "hearingTomorrow": "उद्या सुनावणी आहे",
     "notifTomorrow": "पेमेंटची आठवण — उद्या सुनावणी आहे",
     "notifToday": "पेमेंटची आठवण — आज सुनावणी आहे",
-    "notifBody": "{{case}}: {{amount}} थकबाकी."
+    "notifBody": "{{case}}: {{amount}} थकबाकी.",
+    "hearingTomorrow": "उद्या सुनावणी",
+    "hearingInHour": "1 तासात सुनावणी",
+    "meetingSoon": "30 मिनिटांत मीटिंग",
+    "taskDue": "आज देय काम",
+    "atTime": "{{title}}, {{time}} वाजता"
   },
   "priority": {
     "low": "कमी",

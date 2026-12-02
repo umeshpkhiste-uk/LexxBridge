@@ -274,7 +274,12 @@
     "hearingTomorrow": "कल सुनवाई है",
     "notifTomorrow": "भुगतान रिमाइंडर — कल सुनवाई है",
     "notifToday": "भुगतान रिमाइंडर — आज सुनवाई है",
-    "notifBody": "{{case}}: {{amount}} बकाया।"
+    "notifBody": "{{case}}: {{amount}} बकाया।",
+    "hearingTomorrow": "कल सुनवाई",
+    "hearingInHour": "1 घंटे में सुनवाई",
+    "meetingSoon": "30 मिनट में मीटिंग",
+    "taskDue": "आज देय कार्य",
+    "atTime": "{{title}}, {{time}} बजे"
   },
   "priority": {
     "low": "कम",

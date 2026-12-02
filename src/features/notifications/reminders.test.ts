@@ -1,3 +1,4 @@
+import i18next from "@/shared/i18n/instance";
 import { buildReminders, ReminderSourceItem } from "./reminders";
 
 const item = (over: Partial<ReminderSourceItem>): ReminderSourceItem => ({
@@ -39,5 +40,14 @@ describe("buildReminders", () => {
   it("drops reminders that are already in the past", () => {
     const r = buildReminders([item({ at: new Date(2026, 8, 26, 10, 30).toISOString() })], now);
     expect(r).toEqual([]);
+  });
+
+  it("writes reminders in the app language", async () => {
+    await i18next.changeLanguage("hi");
+    try {
+      expect(buildReminders([item({})], now)[0].title).toBe("कल सुनवाई · Divorce Case");
+    } finally {
+      await i18next.changeLanguage("en");
+    }
   });
 });

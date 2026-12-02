@@ -274,7 +274,12 @@
     "hearingTomorrow": "Hearing tomorrow",
     "notifTomorrow": "Payment reminder — hearing tomorrow",
     "notifToday": "Payment reminder — hearing today",
-    "notifBody": "{{case}}: {{amount}} pending."
+    "notifBody": "{{case}}: {{amount}} pending.",
+    "hearingTomorrow": "Hearing tomorrow",
+    "hearingInHour": "Hearing in 1 hour",
+    "meetingSoon": "Meeting in 30 minutes",
+    "taskDue": "Task due today",
+    "atTime": "{{title}} at {{time}}"
   },
   "priority": {
     "low": "Low",

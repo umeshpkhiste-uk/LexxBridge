@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
 import { weekdayNames } from "@/features/calendar/MonthCalendar";
 import { dateLocale } from "@/shared/i18n/instance";

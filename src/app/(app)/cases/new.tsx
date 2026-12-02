@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { CasePriority, createCase } from "@/features/cases/api";
 import { Client, getClient, listClients } from "@/features/clients/api";
 import { CASE_TYPE_OPTIONS } from "@/shared/data/caseTypes";

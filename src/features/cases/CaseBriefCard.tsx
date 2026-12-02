@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NextHearingSheet } from "@/features/hearings/NextHearingSheet";

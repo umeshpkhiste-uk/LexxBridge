@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
-import { BackHandler, Pressable, Text, View } from "react-native";
+import { BackHandler, Text, View } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { signOut } from "@/features/auth/api";
 import { useAuth } from "@/features/auth/AuthProvider";

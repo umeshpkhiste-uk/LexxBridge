@@ -3,7 +3,8 @@ import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { dateLocale } from "@/shared/i18n/instance";
-import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
+import { ActivityIndicator, Platform, StyleSheet, Text, TextInput, View, type TextInputInstance } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { createTask, deleteTask, listPendingTasks, listTasksForDate, renameTask, Task, updateTaskStatus } from "@/features/tasks/api";
 import { TaskMonthCalendar } from "@/features/tasks/TaskMonthCalendar";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";

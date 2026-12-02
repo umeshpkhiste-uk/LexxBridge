@@ -1,5 +1,6 @@
 import { useRef } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, View, ViewStyle, type ScrollViewInstance } from "react-native";
+import { ScrollView, StyleSheet, Text, View, ViewStyle, type ScrollViewInstance } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { useTheme } from "./theme";
 
 type Segment = { key: string; label: string };

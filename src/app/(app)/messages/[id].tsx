@@ -6,20 +6,8 @@ import * as ImagePicker from "expo-image-picker";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import {
-  FlatList,
-  KeyboardAvoidingView,
-  Linking,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-  type TextInputInstance,
-  type TextInputKeyPressEvent,
-  type ViewInstance,
-} from "react-native";
+import { FlatList, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputKeyPressEvent, type ViewInstance } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { blockAdvocate } from "@/features/blocking/api";

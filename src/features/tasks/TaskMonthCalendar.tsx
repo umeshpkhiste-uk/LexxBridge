@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useMemo } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
 import { weekdayNames } from "@/features/calendar/MonthCalendar";
 import { dateLocale } from "@/shared/i18n/instance";
@@ -56,7 +57,7 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
   return (
     <View>
       <View style={styles.header}>
-        <Pressable onLongPress={holdLabel(t("calendar.previousMonth"))} onPress={() => onChangeMonth(-1)} style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }} accessibilityLabel={t("calendar.previousMonth")}>
+        <Pressable repeatable onLongPress={holdLabel(t("calendar.previousMonth"))} onPress={() => onChangeMonth(-1)} style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }} accessibilityLabel={t("calendar.previousMonth")}>
           <Ionicons name="chevron-back" size={22} color={colors.textPrimary} />
         </Pressable>
         <Pressable onPress={onToday} accessibilityLabel={t("calendar.goToToday")}>
@@ -64,7 +65,7 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
             {visibleMonth.toLocaleDateString(locale, { month: "long", year: "numeric" })}
           </Text>
         </Pressable>
-        <Pressable onLongPress={holdLabel(t("calendar.nextMonth"))} onPress={() => onChangeMonth(1)} style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }} accessibilityLabel={t("calendar.nextMonth")}>
+        <Pressable repeatable onLongPress={holdLabel(t("calendar.nextMonth"))} onPress={() => onChangeMonth(1)} style={{ minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" }} accessibilityLabel={t("calendar.nextMonth")}>
           <Ionicons name="chevron-forward" size={22} color={colors.textPrimary} />
         </Pressable>
       </View>

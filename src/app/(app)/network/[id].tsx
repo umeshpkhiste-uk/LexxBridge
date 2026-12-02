@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Linking, Pressable, StyleSheet, Text, View } from "react-native";
+import { Linking, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
 import { blockAdvocate, isBlocked, unblockAdvocate } from "@/features/blocking/api";
 import { getOrCreateConversation } from "@/features/messaging/api";

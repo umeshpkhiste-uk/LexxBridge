@@ -1,4 +1,5 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { useTheme } from "@/shared/ui/theme";
 import { LEGAL_LANGUAGES, LegalLanguage } from "./legalI18n";
 

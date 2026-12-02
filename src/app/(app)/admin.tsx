@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Linking, Text, View } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import {
   AdminProfileRow,
   AdminReportRow,

@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, Text, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Platform, Text, useWindowDimensions, View } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { CaseDetail, getCase } from "@/features/cases/api";
 import { downloadCaseHandoverPdf } from "@/features/cases/caseHandover";
 import { CaseOverview } from "@/features/cases/CaseOverview";

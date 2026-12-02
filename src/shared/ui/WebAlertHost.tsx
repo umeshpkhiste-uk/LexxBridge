@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { AlertButton, PendingAlert, registerWebAlertListener } from "@/shared/lib/alert";
 import { AppModal } from "./AppModal";
 import { useTheme } from "./theme";

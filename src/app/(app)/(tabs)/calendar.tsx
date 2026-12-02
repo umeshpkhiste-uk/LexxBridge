@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text } from "react-native";
+import { ScrollView, StyleSheet, Text } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { AgendaItem, listAgendaItems } from "@/features/calendar/api";
 import { DayAgenda } from "@/features/calendar/DayAgenda";

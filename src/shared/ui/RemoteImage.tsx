@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image, type ImageContentFit } from "expo-image";
 import { useState, type ReactNode } from "react";
-import { ActivityIndicator, GestureResponderEvent, Pressable, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
+import { ActivityIndicator, GestureResponderEvent, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { useIsSlow } from "@/shared/hooks/useIsSlow";
 import { useTheme } from "./theme";
 

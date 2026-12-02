@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { forwardRef, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, TextInputProps, View, type TextInputInstance } from "react-native";
+import { StyleSheet, Text, TextInput, TextInputProps, View, type TextInputInstance } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "./theme";
 import { holdLabel } from "./HoldLabel";

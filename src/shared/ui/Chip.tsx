@@ -1,4 +1,4 @@
-import { Pressable } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { Badge } from "./Badge";
 
 type Props = {

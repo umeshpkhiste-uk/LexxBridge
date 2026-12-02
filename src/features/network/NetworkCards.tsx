@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, TextInput, View, type ViewInstance } from "react-native";
+import { ActivityIndicator, Linking, StyleSheet, Text, TextInput, View, type ViewInstance } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
 import { t as tr } from "@/shared/i18n/instance";
 import {

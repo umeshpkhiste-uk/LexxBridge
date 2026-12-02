@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, type ErrorBoundaryProps } from "expo-router";
 import { useEffect, useState } from "react";
-import { Platform, Pressable, View } from "react-native";
+import { Platform, View } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { GENERIC_ERROR_MESSAGE } from "@/shared/lib/errors";
 import { isStaleBundleError } from "@/shared/lib/staleBundle";

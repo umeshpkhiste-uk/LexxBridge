@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable } from "@/shared/ui/Pressable";
 import { CaseSummary, listCases, updateCase } from "@/features/cases/api";
 import { createTransaction, EXPENSE_CATEGORIES, INCOME_CATEGORIES, PAYMENT_METHODS, TransactionType } from "@/features/transactions/api";
 import { ReceiptPicker } from "@/shared/ui/ReceiptPicker";

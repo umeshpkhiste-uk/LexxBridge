@@ -127,6 +127,7 @@
   a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold-ink);outline-offset:3px;border-radius:6px}
   .dark a:focus-visible,.dark button:focus-visible{outline-color:var(--gold-soft)}
   .anim-toggle{display:block;margin:10px auto 0;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--muted);cursor:pointer}
+  .hero .anim-toggle{grid-column:2;margin-top:-18px}
 
   /* Security */
   .dark{background:linear-gradient(180deg,var(--navy),var(--navy-deep));color:#fff}
@@ -193,6 +194,7 @@
 
   @media (max-width:980px){
     .hero .wrap{grid-template-columns:1fr;text-align:center;min-height:0;padding-top:60px}
+    .hero .anim-toggle{grid-column:auto}
     .hero p.sub{margin:0 auto 30px} .ctas,.ticks{justify-content:center}
     .hero h1{font-size:42px} .stage{height:560px;max-width:520px;margin:0 auto;width:100%}
     .front{right:50%;transform:translateX(50%) rotate(3deg)} .back{display:none} .dots{right:50%;transform:translateX(50%)}

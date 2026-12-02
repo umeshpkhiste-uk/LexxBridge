@@ -1,4 +1,4 @@
-import { COMPANY_NAME, SUPPORT_EMAIL, type LegalSection } from "../legalContent";
+import { COMPANY_NAME, GRIEVANCE_EMAIL, GRIEVANCE_OFFICER, SUPPORT_EMAIL, type LegalSection } from "../legalContent";
 
 /** Hindi translation of legalContent.ts — keep section-for-section in sync
  * with the English. The English version prevails in case of conflict. */
@@ -96,7 +96,7 @@ export const PRIVACY_SECTIONS_HI: LegalSection[] = [
     heading: "11. शिकायत अधिकारी",
     paragraphs: [
       "सूचना प्रौद्योगिकी अधिनियम, 2000 और उसके अंतर्गत बने नियमों, तथा भारत के डिजिटल वैयक्तिक डेटा संरक्षण अधिनियम, 2023 के अनुसार, शिकायत अधिकारी का संपर्क विवरण नीचे दिया गया है। यदि आपके व्यक्तिगत डेटा के प्रसंस्करण के संबंध में आपकी कोई शिकायत है, तो कृपया लिखें:",
-      `शिकायत अधिकारी (Grievance Officer)\n${COMPANY_NAME}\nईमेल: ${SUPPORT_EMAIL}`,
+      `शिकायत अधिकारी (Grievance Officer): ${GRIEVANCE_OFFICER}\n${COMPANY_NAME}\nईमेल: ${GRIEVANCE_EMAIL}`,
       "आप ऐप में सेटिंग्स → गोपनीयता और आपके अधिकार → गोपनीयता शिकायत (Privacy grievance) से भी शिकायत दर्ज कर सकते हैं, जिससे आपको एक संदर्भ संख्या मिलती है और आप उसकी स्थिति देख सकते हैं।",
       "हम प्रत्येक शिकायत का उत्तर उसे प्राप्त करने के 90 दिनों के भीतर देंगे।",
       "यदि आप हमारे उत्तर से संतुष्ट नहीं हैं, तो ऊपर बताए अनुसार पहले हमारे पास शिकायत दर्ज करने के बाद, आप डिजिटल वैयक्तिक डेटा संरक्षण अधिनियम, 2023 के अंतर्गत भारतीय डेटा संरक्षण बोर्ड में शिकायत दर्ज कर सकते हैं।",

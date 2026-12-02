@@ -118,7 +118,7 @@ The notice must cover (Rule 7(1)), in clear and plain language:
 2. What it may mean for them (the relevant consequences).
 3. What we've done and are doing to reduce the risk.
 4. What they can do to protect themselves.
-5. Who to contact: the Grievance Officer (`deepomeshcreation@gmail.com`).
+5. Who to contact: the Grievance Officer, Deepalli Kkhiste (`grievance@lexxbridge.app`).
 
 **Template.** Adapt it to the incident; don't send it as-is.
 

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: 30 November 2026**
+**Last updated: 2 December 2026**
 
 This Privacy Policy explains how LexxBridge ("LexxBridge", "we", "us") collects,
 uses and protects information when you use the LexxBridge app and website
@@ -214,9 +214,9 @@ contact details of the Grievance Officer are provided below. If you have
 any complaint or grievance regarding the processing of your personal data,
 please write to:
 
-**Grievance Officer**
+**Grievance Officer:** Deepalli Kkhiste
 LexxBridge
-Email: **deepomeshcreation@gmail.com**
+Email: **grievance@lexxbridge.app**
 
 You can also raise a grievance in the app from **Settings → Privacy & your
 rights → Privacy grievance**, which gives you a reference number and lets you

@@ -1,4 +1,4 @@
-import { COMPANY_NAME, SUPPORT_EMAIL, type LegalSection } from "../legalContent";
+import { COMPANY_NAME, GRIEVANCE_EMAIL, GRIEVANCE_OFFICER, SUPPORT_EMAIL, type LegalSection } from "../legalContent";
 
 /** Marathi translation of legalContent.ts — keep section-for-section in sync
  * with the English. The English version prevails in case of conflict. */
@@ -96,7 +96,7 @@ export const PRIVACY_SECTIONS_MR: LegalSection[] = [
     heading: "11. तक्रार अधिकारी",
     paragraphs: [
       "माहिती तंत्रज्ञान अधिनियम, 2000 आणि त्याअंतर्गत केलेले नियम, तसेच भारताचा डिजिटल वैयक्तिक डेटा संरक्षण अधिनियम, 2023 यांनुसार, तक्रार अधिकाऱ्याचा संपर्क तपशील खाली दिला आहे. तुमच्या वैयक्तिक डेटावरील प्रक्रियेबाबत तुमची कोणतीही तक्रार असल्यास, कृपया लिहा:",
-      `तक्रार अधिकारी (Grievance Officer)\n${COMPANY_NAME}\nईमेल: ${SUPPORT_EMAIL}`,
+      `तक्रार अधिकारी (Grievance Officer): ${GRIEVANCE_OFFICER}\n${COMPANY_NAME}\nईमेल: ${GRIEVANCE_EMAIL}`,
       "तुम्ही ॲपमधील सेटिंग्ज → गोपनीयता आणि तुमचे अधिकार → गोपनीयता तक्रार (Privacy grievance) मधूनही तक्रार नोंदवू शकता, ज्यामुळे तुम्हाला संदर्भ क्रमांक मिळतो आणि तुम्ही तिची स्थिती पाहू शकता.",
       "आम्ही प्रत्येक तक्रारीला ती मिळाल्यापासून 90 दिवसांच्या आत उत्तर देऊ.",
       "आमच्या उत्तराने तुमचे समाधान न झाल्यास, वर सांगितल्याप्रमाणे आधी आमच्याकडे तक्रार नोंदवल्यानंतर, तुम्ही डिजिटल वैयक्तिक डेटा संरक्षण अधिनियम, 2023 अंतर्गत भारतीय डेटा संरक्षण मंडळाकडे तक्रार दाखल करू शकता.",

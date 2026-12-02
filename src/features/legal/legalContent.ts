@@ -7,9 +7,11 @@
  * Any change here must be made there too — translations.test.ts fails if
  * their structure drifts from this file, but it can't check the wording. */
 
-export const LEGAL_UPDATED = "30 November 2026";
+export const LEGAL_UPDATED = "2 December 2026";
 export const SUPPORT_EMAIL = "deepomeshcreation@gmail.com";
 export const COMPANY_NAME = "LexxBridge";
+export const GRIEVANCE_OFFICER = "Deepalli Kkhiste";
+export const GRIEVANCE_EMAIL = "grievance@lexxbridge.app";
 
 export type LegalSection = { heading: string; paragraphs: string[] };
 
@@ -106,7 +108,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     heading: "11. Grievance Officer",
     paragraphs: [
       "In accordance with the Information Technology Act, 2000 and the rules made thereunder, and India's Digital Personal Data Protection Act, 2023, the contact details of the Grievance Officer are provided below. If you have any complaint or grievance regarding the processing of your personal data, please write to:",
-      `Grievance Officer\n${COMPANY_NAME}\nEmail: ${SUPPORT_EMAIL}`,
+      `Grievance Officer: ${GRIEVANCE_OFFICER}\n${COMPANY_NAME}\nEmail: ${GRIEVANCE_EMAIL}`,
       "You can also raise a grievance in the app from Settings → Privacy & your rights → Privacy grievance, which gives you a reference number and lets you track its status.",
       "We will respond to every grievance within 90 days of receiving it.",
       "If you are not satisfied with our response, you may file a complaint with the Data Protection Board of India under the Digital Personal Data Protection Act, 2023, after first raising it with us as described above.",

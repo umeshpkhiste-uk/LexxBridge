@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useFocusEffect } from "expo-router";
 import { Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import { SUPPORT_EMAIL } from "@/features/legal/legalContent";
+import { GRIEVANCE_EMAIL } from "@/features/legal/legalContent";
 import {
   fileGrievance,
   Grievance,
@@ -66,7 +66,7 @@ export default function PrivacyGrievanceScreen() {
   return (
     <ScreenContainer scroll>
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.md }]}>
-        {t("griev.intro", { days: GRIEVANCE_RESPONSE_DAYS, email: SUPPORT_EMAIL })}
+        {t("griev.intro", { days: GRIEVANCE_RESPONSE_DAYS, email: GRIEVANCE_EMAIL })}
       </Text>
 
       <Text style={[typography.label, { color: colors.textPrimary, marginBottom: spacing.sm }]}>{t("griev.about")}</Text>

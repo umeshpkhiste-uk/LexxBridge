@@ -102,8 +102,17 @@ export default function AdminScreen() {
       .catch((err) => alertMessage("Couldn't open document", friendlyErrorMessage(err)));
   };
 
+  // Same normalisation as verification_requests.bar_number_key (migration 0090).
+  const barKey = (r: AdminVerificationRequest) => `${r.bar_registration_number.replace(/[^A-Za-z0-9]/g, "").toUpperCase()}|${r.bar_council_state.trim().toUpperCase()}`;
+  const verifiedHolder = (request: AdminVerificationRequest) =>
+    verificationRequests?.find((r) => r.status === "verified" && r.advocate_id !== request.advocate_id && barKey(r) === barKey(request));
+
   const handleApproveVerification = (request: AdminVerificationRequest) => {
-    confirmAlert(`Verify ${request.full_name}?`, "They'll get the Verified badge on their profile.", [
+    const holder = verifiedHolder(request);
+    const message = holder
+      ? `This Bar Council number is already verified for ${holder.full_name}. Verifying ${request.full_name} removes ${holder.full_name}'s badge. Check the State Bar Council roll first.`
+      : "They'll get the Verified badge on their profile.";
+    confirmAlert(`Verify ${request.full_name}?`, message, [
       { text: "Cancel", style: "cancel" },
       {
         text: "Verify",
@@ -199,6 +208,11 @@ export default function AdminScreen() {
               <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>
                 {request.bar_registration_number} · {request.bar_council_state}
               </Text>
+              {verifiedHolder(request) ? (
+                <Text style={[typography.caption, { color: colors.danger, marginTop: 2 }]}>
+                  Duplicate: this number is already verified for {verifiedHolder(request)?.full_name}.
+                </Text>
+              ) : null}
               <Text style={[typography.caption, { color: colors.textSecondary, marginTop: 2 }]}>
                 Submitted {new Date(request.created_at).toLocaleString("en-IN", { day: "numeric", month: "short", year: "numeric", hour: "numeric", minute: "2-digit" })}
               </Text>

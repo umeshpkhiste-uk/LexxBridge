@@ -20,6 +20,8 @@ user-visible change; when a phone build ships, rename it to the version and date
 - Admin is reached only through its link; admin accounts have no profile; admin blocking removed.
 - Photos are resized and compressed before upload.
 - Failed phone notifications are retried for 5 minutes.
+- A post or comment reported by 3 different advocates is hidden until reviewed.
+- A Bar Council number can be verified for one advocate only; the admin is warned about duplicate claims.
 - Screens fail fast while the server is down instead of each waiting 20 seconds.
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 

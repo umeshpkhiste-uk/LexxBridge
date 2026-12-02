@@ -13,6 +13,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const RESEND_API_URL = "https://api.resend.com/emails";
+/** admin_alert always goes here — never to an address taken from the request. */
+const ADMIN_EMAIL = "deepomeshcreation@gmail.com";
 
 function timingSafeEqual(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
@@ -70,24 +72,40 @@ Deno.serve(async (req) => {
   }
   if (typeof payload !== "object" || payload === null) return new Response("Bad request", { status: 400 });
   const body = payload as Record<string, unknown>;
-  if (!isEmail(body.email)) return new Response("Bad request", { status: 400 });
 
   let subject: string;
   let html: string;
+  let to: string;
 
-  if (body.type === "password_changed") {
+  // New verification request / report (migration 0090), so the admin
+  // doesn't have to check the Admin screen every day.
+  if (body.type === "admin_alert") {
+    if (typeof body.subject !== "string" || typeof body.text !== "string") return new Response("Bad request", { status: 400 });
+    to = ADMIN_EMAIL;
+    subject = `[LexxBridge admin] ${body.subject.slice(0, 150)}`;
+    html = brandWrap(
+      escapeHtml(body.subject.slice(0, 150)),
+      `<p style="margin:0 0 24px;color:#334155;font-size:15px;line-height:1.5;white-space:pre-line;">${escapeHtml(body.text.slice(0, 4000))}</p>` +
+        '<p style="margin:0;color:#64748B;font-size:13px;line-height:1.5;">Review it at <a href="https://lexxbridge.app/admin">lexxbridge.app/admin</a>.</p>',
+    );
+  } else if (!isEmail(body.email)) {
+    return new Response("Bad request", { status: 400 });
+  } else if (body.type === "password_changed") {
+    to = body.email;
     subject = "Your LexxBridge password was changed";
     html = brandWrap(
       "Your password was changed",
       `<p style="margin:0 0 24px;color:#334155;font-size:15px;line-height:1.5;">This is a confirmation that the password for your LexxBridge account (<strong>${escapeHtml(body.email)}</strong>) was just changed.</p>${SECURITY_NOTICE}`,
     );
   } else if (body.type === "email_changed" && isEmail(body.old_email) && isEmail(body.new_email)) {
+    to = body.email;
     subject = "Your LexxBridge email address was changed";
     html = brandWrap(
       "Your email address was changed",
       `<p style="margin:0 0 24px;color:#334155;font-size:15px;line-height:1.5;">This is a confirmation that the email on your LexxBridge account was changed from <strong>${escapeHtml(body.old_email)}</strong> to <strong>${escapeHtml(body.new_email)}</strong>.</p>${SECURITY_NOTICE}`,
     );
   } else if (body.type === "phone_changed" && typeof body.old_phone === "string" && typeof body.new_phone === "string") {
+    to = body.email;
     subject = "Your LexxBridge phone number was changed";
     html = brandWrap(
       "Your phone number was changed",
@@ -105,7 +123,7 @@ Deno.serve(async (req) => {
     headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
     body: JSON.stringify({
       from: "LexxBridge <onboarding@resend.dev>",
-      to: [body.email],
+      to: [to],
       subject,
       html,
     }),

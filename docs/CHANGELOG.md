@@ -28,7 +28,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
-- Double-tapping any button, icon, card or menu item no longer runs its action twice.
+- Double-tapping any button, icon, card, menu item or text link (Report, Block, Delete…) no longer runs its action twice; pressing Enter twice on sign-in sends one request.
 - Security emails (password / email / phone changed) were not reaching users: they now come from lexxbridge.app.
 - Admin report review asks Remove or Dismiss; Dismiss no longer restores reported content by a single tap.
 - Opening the MPIN setup link no longer skips the current-PIN check when an app lock already exists.

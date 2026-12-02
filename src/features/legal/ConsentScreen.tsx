@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useState } from "react";
 import { BackHandler, Text, View } from "react-native";
-import { Pressable } from "@/shared/ui/Pressable";
+import { Pressable, PressableText } from "@/shared/ui/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { signOut } from "@/features/auth/api";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -161,9 +161,9 @@ export function ConsentScreen() {
   );
 
   const link = (doc: LegalDoc, label: string) => (
-    <Text style={{ color: colors.accent, fontWeight: "600" }} accessibilityRole="link" onPress={() => setOpenDoc(doc)}>
+    <PressableText style={{ color: colors.accent, fontWeight: "600" }} accessibilityRole="link" onPress={() => setOpenDoc(doc)}>
       {label}
-    </Text>
+    </PressableText>
   );
 
   if (openDoc) {

@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { Linking, ScrollView, StyleSheet, Text, TextInput, View, type ViewInstance } from "react-native";
-import { Pressable } from "@/shared/ui/Pressable";
+import { Pressable, PressableText } from "@/shared/ui/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CaseDetail, getCase, listCases } from "@/features/cases/api";
 import { Client, getClient } from "@/features/clients/api";
@@ -610,12 +610,12 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
 
         {/* Month-grouped list */}
         {month ? (
-          <Text
+          <PressableText
             style={[typography.caption, { color: colors.brand, marginHorizontal: spacing.md, marginTop: spacing.md }]}
             onPress={() => setMonth(null)}
           >
             {t("ledger.showingOnly", { month: monthLabel(month) })}
-          </Text>
+          </PressableText>
         ) : null}
 
         {groups.length === 0 ? (

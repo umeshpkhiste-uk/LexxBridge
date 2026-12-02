@@ -5,6 +5,7 @@ import { Controller, useForm } from "react-hook-form";
 import { Text, View, type TextInputInstance } from "react-native";
 import { useTranslation } from "react-i18next";
 import { GENERIC_ERROR_MESSAGE, localizeMessage } from "@/shared/lib/errors";
+import { useGuardedPress } from "@/shared/lib/useGuardedPress";
 import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
 import { useTheme } from "@/shared/ui/theme";
@@ -48,6 +49,9 @@ export function SignInForm() {
       setIsSubmitting(false);
     }
   };
+  // Enter key and the button share one guard, so pressing both (or Enter
+  // twice) while signing in sends one request.
+  const submit = useGuardedPress(() => handleSubmit(onSubmit)());
 
   const passwordRef = useRef<TextInputInstance>(null);
 
@@ -83,7 +87,7 @@ export function SignInForm() {
             autoComplete="password"
             // The keyboard's action key signs in, so the button it may cover isn't needed.
             returnKeyType="go"
-            onSubmitEditing={() => handleSubmit(onSubmit)()}
+            onSubmitEditing={submit}
             value={field.value}
             onChangeText={field.onChange}
             error={errors.password?.message}
@@ -99,7 +103,7 @@ export function SignInForm() {
         <Text style={[typography.caption, { color: colors.danger, marginBottom: spacing.md }]}>{localizeMessage(submitError)}</Text>
       ) : null}
 
-      <Button label={t("signIn.submit")} onPress={handleSubmit(onSubmit)} loading={isSubmitting} pill />
+      <Button label={t("signIn.submit")} onPress={submit} loading={isSubmitting} pill />
     </View>
   );
 }

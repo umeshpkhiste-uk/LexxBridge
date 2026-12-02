@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
-import { Pressable } from "@/shared/ui/Pressable";
+import { Pressable, PressableText } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
 import { dateLocale } from "@/shared/i18n/instance";
 import { supabase } from "@/shared/lib/supabase";
@@ -110,16 +110,16 @@ export default function PostDetailScreen() {
           </Text>
         </View>
         {myId === post.author_id ? (
-          <Text style={[typography.caption, { color: colors.danger }]} onPress={handleDeletePost}>
+          <PressableText style={[typography.caption, { color: colors.danger }]} onPress={handleDeletePost}>
             {t("common.delete")}
-          </Text>
+          </PressableText>
         ) : (
-          <Text
+          <PressableText
             style={[typography.caption, { color: colors.textSecondary }]}
             onPress={() => router.push(`/(app)/reports/new?targetType=post&targetId=${post.id}&label=post`)}
           >
             {t("profileView.report")}
-          </Text>
+          </PressableText>
         )}
       </View>
 

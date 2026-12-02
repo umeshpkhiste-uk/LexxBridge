@@ -1,6 +1,7 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Platform, Text, View } from "react-native";
+import { PressableText } from "@/shared/ui/Pressable";
 import { cancelSubscription, countMyClients, FREE_CLIENT_LIMIT, getMyPlan, getPlanPrice, MyPlan } from "@/features/subscription/api";
 import { openCheckout } from "@/features/subscription/checkout";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
@@ -180,21 +181,21 @@ export default function SubscriptionScreen() {
           </View>
           <Text style={[typography.caption, { color: colors.textSecondary }]}>
             {t("sub.renewsNote")}{" "}
-            <Text style={{ color: colors.brand, fontWeight: "600" }} onPress={() => router.push("/legal/refund")}>
+            <PressableText style={{ color: colors.brand, fontWeight: "600" }} onPress={() => router.push("/legal/refund")}>
               {t("profile.refund")}
-            </Text>
+            </PressableText>
           </Text>
         </View>
       ) : null}
 
       {plan.plan === "paid" && !cancelled ? <Button label={t("sub.cancel")} variant="secondary" onPress={cancel} loading={busy} /> : null}
       {plan.plan === "paid" ? (
-        <Text
+        <PressableText
           style={[typography.caption, { color: colors.brand, fontWeight: "600", textAlign: "center", marginTop: spacing.md }]}
           onPress={() => router.push("/legal/refund")}
         >
           {t("profile.refund")}
-        </Text>
+        </PressableText>
       ) : null}
     </ScreenContainer>
   );

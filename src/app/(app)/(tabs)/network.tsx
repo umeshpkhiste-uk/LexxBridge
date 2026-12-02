@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { Pressable } from "@/shared/ui/Pressable";
+import { Pressable, PressableText } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -584,9 +584,9 @@ export default function NetworkScreen() {
                   </Text>
                 </View>
                 {chip ? (
-                  <Text style={[typography.label, { color: colors.accent, marginRight: spacing.sm }]} onPress={() => setChip(null)}>
+                  <PressableText style={[typography.label, { color: colors.accent, marginRight: spacing.sm }]} onPress={() => setChip(null)}>
                     {t("net.clearFilter")}
-                  </Text>
+                  </PressableText>
                 ) : null}
               </View>
               {discoverList.length === 0 ? (

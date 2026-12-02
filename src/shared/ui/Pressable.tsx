@@ -1,5 +1,5 @@
 import { type ComponentRef, forwardRef } from "react";
-import { type GestureResponderEvent, Pressable as RNPressable, type PressableProps as RNPressableProps } from "react-native";
+import { type GestureResponderEvent, Pressable as RNPressable, type PressableProps as RNPressableProps, Text, type TextProps } from "react-native";
 import { useGuardedPress } from "@/shared/lib/useGuardedPress";
 
 export type PressableProps = RNPressableProps & {
@@ -17,3 +17,10 @@ export const Pressable = forwardRef<ComponentRef<typeof RNPressable>, PressableP
   const guarded = useGuardedPress((event: GestureResponderEvent) => onPress?.(event) as void | Promise<void>);
   return <RNPressable ref={ref} {...rest} onPress={onPress && !repeatable ? guarded : onPress} />;
 });
+
+/** Text with onPress (inline links like "Report", "Block", "Refund policy")
+ * gets the same double-tap guard as Pressable. */
+export function PressableText({ onPress, ...rest }: TextProps) {
+  const guarded = useGuardedPress((event: GestureResponderEvent) => onPress?.(event) as void | Promise<void>);
+  return <Text {...rest} onPress={onPress ? guarded : undefined} />;
+}

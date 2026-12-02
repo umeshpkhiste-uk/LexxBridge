@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
-import { Pressable } from "@/shared/ui/Pressable";
+import { Pressable, PressableText } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
 import { blockAdvocate, isBlocked, unblockAdvocate } from "@/features/blocking/api";
 import { getOrCreateConversation } from "@/features/messaging/api";
@@ -305,22 +305,22 @@ export default function PublicProfileScreen() {
       ) : null}
       {profile.website ? (
         <Section title={t("profileView.website")}>
-          <Text
+          <PressableText
             style={[typography.body, { color: colors.brand }]}
             onPress={() => Linking.openURL(/^https?:\/\//.test(profile.website!) ? profile.website! : `https://${profile.website}`)}
           >
             {profile.website}
-          </Text>
+          </PressableText>
         </Section>
       ) : null}
 
       <View style={{ flexDirection: "row", justifyContent: "center", gap: spacing.lg, marginTop: spacing.lg, marginBottom: spacing.lg }}>
-        <Text style={[typography.caption, { color: colors.textSecondary }]} onPress={handleReport}>
+        <PressableText style={[typography.caption, { color: colors.textSecondary }]} onPress={handleReport}>
           {t("profileView.report")}
-        </Text>
-        <Text style={[typography.caption, { color: colors.danger }]} onPress={handleToggleBlock}>
+        </PressableText>
+        <PressableText style={[typography.caption, { color: colors.danger }]} onPress={handleToggleBlock}>
           {blocked ? t("profileView.unblock") : t("chat.block")}
-        </Text>
+        </PressableText>
       </View>
     </ScreenContainer>
   );

@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
-import { Pressable } from "@/shared/ui/Pressable";
+import { Pressable, PressableText } from "@/shared/ui/Pressable";
 import { CasePriority, createCase } from "@/features/cases/api";
 import { Client, getClient, listClients } from "@/features/clients/api";
 import { CASE_TYPE_OPTIONS } from "@/shared/data/caseTypes";
@@ -174,9 +174,9 @@ export default function NewCaseScreen() {
       >
         <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{selectedClient.full_name}</Text>
         {!preselectedClientId ? (
-          <Text style={[typography.caption, { color: colors.brand }]} onPress={() => setSelectedClient(null)}>
+          <PressableText style={[typography.caption, { color: colors.brand }]} onPress={() => setSelectedClient(null)}>
             Change
-          </Text>
+          </PressableText>
         ) : null}
       </View>
 

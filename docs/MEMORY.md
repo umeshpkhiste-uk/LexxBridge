@@ -95,6 +95,12 @@ Supabase project ref: `ujrosfflqevkytburevc` (used throughout migrations/Edge Fu
   database's own domain") if Supabase's Auth → URL Configuration doesn't have both the app's
   scheme (`lexxbridge://**`) and the web domain in **Redirect URLs**, and a correct **Site URL** —
   Supabase falls back to Site URL rather than erroring when the redirect target isn't allow-listed.
+- **Recreating an RLS policy (drop + create) silently drops its role clause** unless you copy
+  it. 0090 recreated the posts/comments SELECT policies without 0029's `to authenticated`, so
+  anon reads hit `can_see_posts_of()` (not executable by anon) and failed with 401 instead of
+  returning no rows — `/api/health` went down (fixed in 0092). Prefer `alter policy ... using
+  (...)`, which keeps the roles; after any database change, check `pg_policies.roles` and hit
+  `https://lexxbridge.app/api/health`, not just "the objects exist".
 - **Before every commit**, run `git status --short` first — this repo has pre-existing
   `.agents/`/`.codex/` files staged by something outside this session that must never be swept
   into a commit. Always `git add` exact paths and commit with an explicit pathspec

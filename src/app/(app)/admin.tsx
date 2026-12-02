@@ -90,10 +90,25 @@ export default function AdminScreen() {
     }, [load]),
   );
 
-  const handleDismissReport = (report: AdminReportRow) => {
-    setReportStatus(report.id, "dismissed")
-      .then(load)
-      .catch((err) => alertMessage("Couldn't update", friendlyErrorMessage(err)));
+  // Dismiss shows a hidden post/comment again (migration 0090); Remove keeps
+  // it hidden (0093). Asked every time so a stray tap can't restore abuse.
+  const handleReport = (report: AdminReportRow) => {
+    const hideable = report.target_type === "post" || report.target_type === "comment";
+    const update = (status: AdminReportRow["status"]) =>
+      setReportStatus(report.id, status)
+        .then(load)
+        .catch((err) => alertMessage("Couldn't update", friendlyErrorMessage(err)));
+    confirmAlert(
+      `${report.target_type} report`,
+      hideable
+        ? `Reason: ${report.reason}\n\nRemove hides this ${report.target_type} for everyone except its author. Dismiss means it's fine and shows it again.`
+        : `Reason: ${report.reason}`,
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Dismiss", onPress: () => update("dismissed") },
+        { text: hideable ? "Remove" : "Mark handled", style: "destructive", onPress: () => update("actioned") },
+      ],
+    );
   };
 
   const handleViewVerificationDocument = (request: AdminVerificationRequest) => {
@@ -260,8 +275,8 @@ export default function AdminScreen() {
                 icon="flag-outline"
                 label={`${report.target_type} report`}
                 subtitle={report.reason}
-                onPress={() => handleDismissReport(report)}
-                right={<Badge label="Dismiss" tone="warning" />}
+                onPress={() => handleReport(report)}
+                right={<Badge label="Review" tone="warning" />}
               />
             ))}
           </SettingsGroup>

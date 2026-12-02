@@ -31,7 +31,7 @@ export default function AppLockScreen() {
   // ?setup=1: the first-login MPIN prompt — go straight to choosing a PIN.
   const setup = useLocalSearchParams<{ setup?: string }>().setup === "1";
   const [current, setCurrent] = useState<{ method: LockMethod; pinLength?: number } | null | undefined>(undefined);
-  const [step, setStep] = useState<Step>(setup ? { kind: "enter", method: "pin" } : { kind: "menu" });
+  const [step, setStep] = useState<Step>({ kind: "menu" });
   const [loadError, setLoadError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [pin, setPin] = useState("");
@@ -40,9 +40,14 @@ export default function AppLockScreen() {
   useEffect(() => {
     if (!userId) return;
     getAppLockInfo(userId)
-      .then(setCurrent)
+      .then((info) => {
+        setCurrent(info);
+        // Setup skips straight to choosing a PIN only when none exists yet;
+        // changing an existing lock must still ask for the current one.
+        if (setup && !info) setStep({ kind: "enter", method: "pin" });
+      })
       .catch((err) => setLoadError(friendlyErrorMessage(err)));
-  }, [userId, attempt]);
+  }, [userId, attempt, setup]);
 
   const retryLoad = () => {
     setLoadError(null);

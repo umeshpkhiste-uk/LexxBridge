@@ -28,6 +28,9 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Security emails (password / email / phone changed) were not reaching users: they now come from lexxbridge.app.
+- Admin report review asks Remove or Dismiss; Dismiss no longer restores reported content by a single tap.
+- Opening the MPIN setup link no longer skips the current-PIN check when an app lock already exists.
 - Deleting your account now also deletes your Bar Council ID photo; resubmitting replaces the old one.
 - "Export my data" now includes comments, reactions, follows, blocks, notifications, verification, grievances, nominee, consents, subscription and reports.
 - Sign-in spinner that never stopped on iPhone.

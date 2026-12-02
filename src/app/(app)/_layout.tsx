@@ -35,7 +35,8 @@ export default function AppLayout() {
         ]);
       })
       .catch(() => {});
-  }, [userId, t]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per user, not per language change
+  }, [userId]);
 
   return (
     <NotificationsProvider>

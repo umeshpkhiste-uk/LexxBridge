@@ -94,17 +94,21 @@ Deno.serve(async (req) => {
   const resendKey = Deno.env.get("RESEND_API_KEY");
   if (!resendKey) return json({ error: "Email service not configured" }, 500);
 
-  const res = await fetch(RESEND_API_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: "LexxBridge Feedback <onboarding@resend.dev>",
-      to: [RECIPIENT],
-      reply_to: userData.user.email ?? undefined,
-      subject: `Lexxbridge - ${fullName} - Comment`,
-      text: `${trimmed}\n\n---\nFrom: ${fullName} (${userData.user.email ?? "no email on file"})\nUser ID: ${userData.user.id}`,
-    }),
-  });
+  const send = (from: string) =>
+    fetch(RESEND_API_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to: [RECIPIENT],
+        reply_to: userData.user.email ?? undefined,
+        subject: `Lexxbridge - ${fullName} - Comment`,
+        text: `${trimmed}\n\n---\nFrom: ${fullName} (${userData.user.email ?? "no email on file"})\nUser ID: ${userData.user.id}`,
+      }),
+    });
+  // Same sender as send-account-notice; 403 = domain not verified in Resend.
+  let res = await send("LexxBridge Feedback <notifications@lexxbridge.app>");
+  if (res.status === 403) res = await send("LexxBridge Feedback <onboarding@resend.dev>");
 
   if (!res.ok) {
     const errText = await res.text().catch(() => "");

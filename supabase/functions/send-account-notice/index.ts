@@ -118,16 +118,17 @@ Deno.serve(async (req) => {
   const resendKey = Deno.env.get("RESEND_API_KEY");
   if (!resendKey) return new Response(JSON.stringify({ error: "Email service not configured" }), { status: 500 });
 
-  const res = await fetch(RESEND_API_URL, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
-    body: JSON.stringify({
-      from: "LexxBridge <onboarding@resend.dev>",
-      to: [to],
-      subject,
-      html,
-    }),
-  });
+  const send = (from: string) =>
+    fetch(RESEND_API_URL, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${resendKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from, to: [to], subject, html }),
+    });
+  // Resend's test sender (onboarding@resend.dev) only delivers to the Resend
+  // account owner, so user notices must come from our own verified domain.
+  // 403 = domain not verified: fall back so admin alerts still get through.
+  let res = await send("LexxBridge <notifications@lexxbridge.app>");
+  if (res.status === 403) res = await send("LexxBridge <onboarding@resend.dev>");
 
   if (!res.ok) {
     const errText = await res.text().catch(() => "");

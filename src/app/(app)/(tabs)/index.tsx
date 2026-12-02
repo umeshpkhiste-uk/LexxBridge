@@ -482,7 +482,7 @@ export default function HomeScreen() {
                         <Text style={[typography.body, { color: colors.textPrimary, flex: 1 }]} numberOfLines={1}>
                           {chat.lastMessage?.is_deleted ? t("common.messageDeleted") : (chat.lastMessage?.content ?? "")}
                         </Text>
-                        <View style={[styles.unreadPill, { backgroundColor: colors.brand, marginLeft: spacing.sm }]}>
+                        <View style={[styles.unreadPill, { backgroundColor: colors.brandFill, marginLeft: spacing.sm }]}>
                           <Text style={styles.badgeText}>{chat.unreadCount > 99 ? "99+" : chat.unreadCount}</Text>
                         </View>
                       </View>
@@ -628,7 +628,7 @@ function HearingDayCard({
         styles.card,
         {
           width,
-          backgroundColor: highlighted ? colors.brand : colors.surface,
+          backgroundColor: highlighted ? colors.brandFill : colors.surface,
           borderRadius: radius.lg,
           padding: spacing.md,
           opacity: pressed ? 0.9 : 1,
@@ -728,7 +728,7 @@ function CaseCard({
         styles.card,
         {
           width,
-          backgroundColor: highlighted ? colors.brand : colors.surface,
+          backgroundColor: highlighted ? colors.brandFill : colors.surface,
           borderRadius: radius.lg,
           padding: spacing.md,
           opacity: pressed ? 0.9 : 1,

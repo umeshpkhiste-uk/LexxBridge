@@ -126,7 +126,7 @@ export function CenterFabTabBar({ state, descriptors, emitter, navigateToTab, hi
             styles.fab,
             {
               left: fabAnchor.x + fabAnchor.width / 2 - 28,
-              backgroundColor: colors.brand,
+              backgroundColor: colors.brandFill,
               borderColor: colors.background,
               transform: [{ scale: pressed ? 0.94 : 1 }],
             },

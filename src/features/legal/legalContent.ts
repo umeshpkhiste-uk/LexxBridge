@@ -7,7 +7,7 @@
  * Any change here must be made there too — translations.test.ts fails if
  * their structure drifts from this file, but it can't check the wording. */
 
-export const LEGAL_UPDATED = "2 December 2026";
+export const LEGAL_UPDATED = "3 December 2026";
 export const SUPPORT_EMAIL = "support@lexxbridge.app";
 export const COMPANY_NAME = "LexxBridge";
 export const GRIEVANCE_OFFICER = "Deepalli Kkhiste";
@@ -44,6 +44,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     paragraphs: [
       "We use this information to provide and secure the Service (storing your clients, cases, hearings, tasks and payments; delivering messages; sending notifications), let advocates you connect with see the profile fields you've chosen to share, send account emails and optional notifications, diagnose and fix bugs, and comply with legal obligations.",
       "We do not sell your personal information, we never use your client or case data to train any third-party AI model, and we do not use your data — including message content, client or case data — to build an advertising profile or show you targeted ads.",
+      "We do not use your data — your profile, client and case records, documents, posts or messages — to train artificial-intelligence models, ours or anyone else's, and we do not sell, license or share it for that purpose.",
     ],
   },
   {
@@ -56,6 +57,8 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       "• Expo — delivers push notifications to your phone, through Apple Push Notification service and Google Firebase Cloud Messaging. Receives your device's push token and the notification's title and short text — never your message content, which is end-to-end encrypted.",
       "• Google and Apple — only if you choose \"Continue with Google\" or \"Continue with Apple\": they confirm your identity and share your name and email address with us.",
       "• Razorpay — processes subscription payments on lexxbridge.app. Receives your email address and the payment details you enter at checkout (card, UPI or bank). We receive only your subscription's status and renewal date — never your full card or UPI details.",
+      "• ImprovMX — forwards email sent to our @lexxbridge.app addresses (such as support@ and grievance@) to our inbox. Receives the emails you send to those addresses.",
+      "• YouTube (Google) — only on our website lexxbridge.com, and only if you press play on the product video: YouTube then receives your IP address and browser details. Nothing is loaded from YouTube before you press play.",
       "• Other advocates you connect with see only the profile fields you make visible, and messages you choose to send them.",
       "We don't share your client, case or financial data with anyone else, and never sell personal information. We may disclose information if required by law.",
       "Information about your clients: when you enter personal data about your clients or other people (for example a client's name, phone number or case details), you decide why and how that data is processed, so you are the Data Fiduciary for it under the Digital Personal Data Protection Act, 2023. LexxBridge processes it only on your behalf, as your Data Processor, to provide the Service to you — we never use it for any other purpose, never contact your clients, and erase it when you delete it or your account. Requests from your clients about their data should be made to you.",
@@ -65,6 +68,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     heading: "5. Cookies and similar technologies",
     paragraphs: [
       "The web version of LexxBridge (lexxbridge.app) uses only essential local storage (such as your session token, so you stay signed in) and no third-party advertising or tracking cookies. We do not use cookies or similar technologies to track you across other websites or apps.",
+      "Our website lexxbridge.com sets no cookies and uses no analytics or tracking. Because we use only what is strictly necessary to run the Service, no cookie banner is needed; if we ever add analytics or other optional cookies, we will ask for your consent first.",
     ],
   },
   {
@@ -157,6 +161,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     heading: "4. Acceptable use",
     paragraphs: [
       "You agree not to use the Service unlawfully or in violation of any professional-conduct rule; upload content you don't have the right to share or that is defamatory or infringing; attempt unauthorized access to another user's account or our systems; reverse-engineer or interfere with the Service; or harass, spam or impersonate others via networking/posting features. Reported content may be reviewed and removed at our discretion.",
+      `To report content or behaviour that breaks these Terms or the law — including content that infringes copyright or someone's privacy — use Report in the app or email ${GRIEVANCE_EMAIL}. As required by the Information Technology (Intermediary Guidelines and Digital Media Ethics Code) Rules, 2021, we acknowledge complaints within 24 hours, resolve them within 15 days, and remove unlawful content within the time those Rules set.`,
     ],
   },
   {

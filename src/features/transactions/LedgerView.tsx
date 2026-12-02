@@ -335,7 +335,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
           <View
             style={[
               {
-                backgroundColor: colors.brand,
+                backgroundColor: colors.brandFill,
                 paddingHorizontal: spacing.lg,
                 paddingBottom: spacing.xl + spacing.lg,
                 paddingTop: isScreen ? insets.top + spacing.sm : spacing.lg,
@@ -506,7 +506,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
                 onLongPress={holdLabel(t("ledger.addTransaction"))}
                 onPress={addTransaction}
                 accessibilityLabel={t("ledger.addTransaction")}
-                style={({ pressed }) => [styles.cardAction, { backgroundColor: colors.brand, opacity: pressed ? 0.85 : 1 }]}
+                style={({ pressed }) => [styles.cardAction, { backgroundColor: colors.brandFill, opacity: pressed ? 0.85 : 1 }]}
               >
                 <Ionicons name="add" size={24} color={colors.textInverse} />
               </Pressable>
@@ -567,7 +567,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
             accessibilityLabel={t("ledger.filterByMonth")}
             style={[
               styles.calendarButton,
-              { backgroundColor: month ? colors.brand : colors.surface, borderColor: colors.border, borderRadius: radius.md },
+              { backgroundColor: month ? colors.brandFill : colors.surface, borderColor: colors.border, borderRadius: radius.md },
             ]}
           >
             <Ionicons name="calendar-outline" size={22} color={month ? colors.textInverse : colors.brand} />

@@ -261,7 +261,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
                 <Ionicons name="person" size={32} color={colors.brand} />
               </View>
             )}
-            <View style={[styles.cameraBadge, { backgroundColor: colors.brand, borderColor: colors.surface }]}>
+            <View style={[styles.cameraBadge, { backgroundColor: colors.brandFill, borderColor: colors.surface }]}>
               {isUploading ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Ionicons name="camera" size={14} color="#FFFFFF" />}
             </View>
           </View>

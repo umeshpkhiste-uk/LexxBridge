@@ -187,7 +187,7 @@ export default function CalculatorScreen() {
               const isEquals = key.kind === "equals";
               const isOp = key.kind === "op";
               const isAction = key.kind === "action";
-              const bg = isEquals || isOp ? colors.brand : isAction ? colors.surfaceAlt : colors.surface;
+              const bg = isEquals || isOp ? colors.brandFill : isAction ? colors.surfaceAlt : colors.surface;
               const fg = isEquals || isOp ? colors.textInverse : isAction ? colors.brand : colors.textPrimary;
 
               return (

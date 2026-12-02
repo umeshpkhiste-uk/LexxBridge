@@ -167,7 +167,7 @@ export default function NewClientScreen() {
               width: 28,
               height: 28,
               borderRadius: 14,
-              backgroundColor: colors.brand,
+              backgroundColor: colors.brandFill,
               alignItems: "center",
               justifyContent: "center",
             }}

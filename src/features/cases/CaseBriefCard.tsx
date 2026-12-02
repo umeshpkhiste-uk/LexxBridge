@@ -35,7 +35,7 @@ export function CaseBriefCard({ caseItem, onPress, onEdit, onHearingChanged }: P
         onPress={onPress}
         style={({ pressed }) => [
           styles.card,
-          { backgroundColor: colors.brand, borderRadius: radius.lg, padding: spacing.md, opacity: pressed ? 0.95 : 1 },
+          { backgroundColor: colors.brandFill, borderRadius: radius.lg, padding: spacing.md, opacity: pressed ? 0.95 : 1 },
         ]}
       >
         <View style={styles.rowBetween}>

@@ -415,7 +415,7 @@ export function PostCard({
               disabled={!draft.trim() || isSaving}
               hitSlop={8}
               accessibilityLabel={t("post.postChanges")}
-              style={[styles.postIcon, { backgroundColor: draft.trim() ? colors.brand : colors.border }]}
+              style={[styles.postIcon, { backgroundColor: draft.trim() ? colors.brandFill : colors.border }]}
             >
               {isSaving ? <ActivityIndicator color={colors.textInverse} size="small" /> : <Ionicons name="send" size={16} color={colors.textInverse} />}
             </Pressable>

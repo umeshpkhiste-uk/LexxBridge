@@ -23,7 +23,7 @@ export function LegalLanguagePicker({ value, onChange }: { value: LegalLanguage;
               borderRadius: radius.pill,
               borderWidth: 1,
               borderColor: selected ? colors.brand : colors.border,
-              backgroundColor: selected ? colors.brand : colors.surface,
+              backgroundColor: selected ? colors.brandFill : colors.surface,
             }}
           >
             <Text style={[typography.caption, { color: selected ? colors.textInverse : colors.textPrimary, fontWeight: "600" }]}>{label}</Text>

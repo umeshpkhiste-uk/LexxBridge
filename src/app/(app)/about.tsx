@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import Constants from "expo-constants";
+import * as WebBrowser from "expo-web-browser";
 import { ScrollView, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SettingsGroup, SettingsRow } from "@/shared/ui/SettingsGroup";
@@ -39,6 +40,11 @@ export default function AboutScreen() {
         {FEATURES.map((f) => (
           <SettingsRow key={f.text} icon={f.icon} label={t(f.text)} />
         ))}
+      </SettingsGroup>
+
+      <SettingsGroup>
+        {/* MIT / BSD / Apache require shipping their notices (scripts/third-party-notices.mjs). */}
+        <SettingsRow icon="document-text-outline" label={t("about.licenses")} onPress={() => WebBrowser.openBrowserAsync("https://lexxbridge.com/licenses.txt")} />
       </SettingsGroup>
 
       <Text style={[typography.caption, { color: colors.textSecondary, textAlign: "center" }]}>

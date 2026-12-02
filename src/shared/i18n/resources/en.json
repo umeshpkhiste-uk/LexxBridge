@@ -1224,6 +1224,7 @@
     "signIn": "Sign in"
   },
   "about": {
+    "licenses": "Open-source licenses",
     "f1": "Manage clients, cases, hearings and tasks",
     "f2": "Track your hearing and meeting calendar",
     "f3": "Record fees and outstanding payments",

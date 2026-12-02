@@ -7,6 +7,8 @@ user-visible change; when a phone build ships, rename it to the version and date
 ## Unreleased
 
 ### Added
+- About → Open-source licenses (notices for all 201 bundled packages, also at lexxbridge.com/licenses.txt).
+- Terms: how to report content, with the IT Rules 2021 timelines (acknowledge in 24 h, resolve in 15 days). Privacy Policy: no AI training on user data, ImprovMX and YouTube listed as processors, no cookies on lexxbridge.com.
 - Hindi and Marathi across the app; it follows the phone's language.
 - Monthly subscription (Razorpay, web) and the free plan's 5-client limit.
 - Sign in with an SMS code for verified mobile numbers (off until an SMS provider is set up).
@@ -29,6 +31,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Colour contrast: gold text (light mode) and blue text/icons (dark mode) now meet WCAG AA 4.5:1.
 - Hindi and Marathi legal pages showed an old "last updated" date; all languages now follow the English date.
 - Double-tapping any button, icon, card, menu item or text link (Report, Block, Delete…) no longer runs its action twice; pressing Enter twice on sign-in sends one request.
 - Security emails (password / email / phone changed) were not reaching users: they now come from lexxbridge.app.

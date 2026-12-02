@@ -150,7 +150,7 @@ export function AppLockScreen({ userId, mode = "unlock", onUnlock, onSignedOut }
       <View style={{ alignItems: "center", marginTop: spacing.xl }}>
         <View>
           <AppLogo size={76} />
-          <View style={[styles.lockDot, { backgroundColor: colors.brand, borderColor: colors.background }]}>
+          <View style={[styles.lockDot, { backgroundColor: colors.brandFill, borderColor: colors.background }]}>
             <Ionicons name="lock-closed" size={13} color="#FFFFFF" />
           </View>
         </View>

@@ -1,6 +1,6 @@
 # Terms of Service
 
-**Last updated: 2 December 2026**
+**Last updated: 3 December 2026**
 
 These Terms of Service ("Terms") govern your use of the LexxBridge app and
 website (the "Service"), operated by **LexxBridge** ("LexxBridge", "we",
@@ -71,6 +71,14 @@ You agree not to:
 - Use the networking/posting features to harass, spam, or impersonate
   others. Content reported through the in-app "Report" feature may be
   reviewed and removed at our discretion.
+
+To report content or behaviour that breaks these Terms or the law —
+including content that infringes copyright or someone's privacy — use
+**Report** in the app or email **grievance@lexxbridge.app**. As required by
+the Information Technology (Intermediary Guidelines and Digital Media Ethics
+Code) Rules, 2021, we acknowledge complaints within **24 hours**, resolve them
+within **15 days**, and remove unlawful content within the time those Rules
+set.
 
 ## 5. Professional networking features
 

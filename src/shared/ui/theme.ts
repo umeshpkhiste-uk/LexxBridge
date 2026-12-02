@@ -13,7 +13,7 @@ const palette = {
   white: "#FFFFFF",
   brand: "#1C2E4A",
   brandDark: "#122036",
-  gold: "#9C7A45",
+  gold: "#83663A", // darkened from #9C7A45 for WCAG AA text contrast (4.6:1)
   success: "#1E6B45",
   danger: "#A8322A",
   warning: "#8A5A0B",
@@ -28,6 +28,8 @@ export const lightColors = {
   textSecondary: palette.ink500,
   textInverse: palette.white,
   brand: palette.brand,
+  /** Button / badge fills (white text on top). Same as brand in light mode. */
+  brandFill: palette.brand,
   brandPressed: palette.brandDark,
   accent: palette.gold,
   success: palette.success,
@@ -43,7 +45,10 @@ export const darkColors = {
   textPrimary: "#ECECEA",
   textSecondary: "#9BA1AB",
   textInverse: palette.white,
-  brand: "#3D6599",
+  // Text/icons need a lighter blue on dark surfaces (4.6:1), but white button
+  // labels need a darker one (6:1), so dark mode splits brand from brandFill.
+  brand: "#668EC2",
+  brandFill: "#3D6599",
   brandPressed: "#4E78AE",
   accent: "#B8955C",
   success: "#4CA373",

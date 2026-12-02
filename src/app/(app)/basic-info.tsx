@@ -83,7 +83,7 @@ export default function BasicInfoScreen() {
       <Stack.Screen options={screenOptions} />
 
       {isOnboarding ? (
-        <View style={{ backgroundColor: colors.brand, borderRadius: radius.lg, padding: spacing.md, flexDirection: "row", gap: spacing.md }}>
+        <View style={{ backgroundColor: colors.brandFill, borderRadius: radius.lg, padding: spacing.md, flexDirection: "row", gap: spacing.md }}>
           <Ionicons name="sparkles-outline" size={24} color={colors.accent} />
           <View style={{ flex: 1 }}>
             <Text style={[typography.subtitle, { color: "#FFFFFF" }]}>{t("basic.welcome")}</Text>

@@ -59,7 +59,7 @@ export function BiometricLoginButton() {
         gap: 10,
         paddingVertical: 16,
         borderRadius: radius.pill,
-        backgroundColor: colors.brand,
+        backgroundColor: colors.brandFill,
         opacity: pressed || isBusy ? 0.85 : 1,
       })}
     >

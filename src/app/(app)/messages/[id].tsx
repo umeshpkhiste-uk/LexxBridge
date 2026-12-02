@@ -609,7 +609,7 @@ export default function ChatScreen() {
           onPress={handleSend}
           disabled={!canSend}
           accessibilityLabel={editing ? t("chat.saveEdit") : t("chat.send")}
-          style={[styles.send, { backgroundColor: canSend ? colors.brand : colors.surfaceAlt }]}
+          style={[styles.send, { backgroundColor: canSend ? colors.brandFill : colors.surfaceAlt }]}
         >
           <Ionicons name={editing ? "checkmark" : "send"} size={20} color={canSend ? colors.textInverse : colors.textSecondary} />
         </Pressable>

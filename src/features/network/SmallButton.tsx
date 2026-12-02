@@ -27,7 +27,7 @@ export function SmallButton({
       accessibilityLabel={accessibilityLabel ?? label}
       style={({ pressed }) => [
         styles.smallButton,
-        { borderRadius: radius.sm, backgroundColor: filled ? colors.brand : colors.surfaceAlt, opacity: pressed ? 0.85 : 1 },
+        { borderRadius: radius.sm, backgroundColor: filled ? colors.brandFill : colors.surfaceAlt, opacity: pressed ? 0.85 : 1 },
       ]}
     >
       <Ionicons name={icon} size={16} color={filled ? colors.textInverse : colors.brand} />

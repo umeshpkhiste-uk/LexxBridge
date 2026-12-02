@@ -663,7 +663,7 @@ export default function NetworkScreen() {
         <Pressable
           onLongPress={holdLabel(t("net.newPost"))}
           onPress={() => router.push("/(app)/posts/new")}
-          style={({ pressed }) => [styles.publish, { backgroundColor: colors.brand, opacity: pressed ? 0.9 : 1 }]}
+          style={({ pressed }) => [styles.publish, { backgroundColor: colors.brandFill, opacity: pressed ? 0.9 : 1 }]}
           accessibilityLabel={t("net.newPost")}
         >
           <Ionicons name="create-outline" size={24} color={colors.accent} />

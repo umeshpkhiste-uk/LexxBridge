@@ -23,7 +23,7 @@ export function Button({ label, onPress, variant = "primary", loading, disabled,
 
   const backgroundColor =
     variant === "primary"
-      ? colors.brand
+      ? colors.brandFill
       : variant === "danger"
         ? colors.danger
         : variant === "secondary"

@@ -52,7 +52,7 @@ export function ChatBubble({
   if (message.is_deleted) {
     return (
       <View style={[styles.row, { justifyContent: isMine ? "flex-end" : "flex-start" }]}>
-        <View style={[styles.bubble, bubbleShape(isMine), { backgroundColor: isMine ? colors.brand : colors.surface, borderColor: colors.border, borderWidth: isMine ? 0 : StyleSheet.hairlineWidth }]}>
+        <View style={[styles.bubble, bubbleShape(isMine), { backgroundColor: isMine ? colors.brandFill : colors.surface, borderColor: colors.border, borderWidth: isMine ? 0 : StyleSheet.hairlineWidth }]}>
           <View style={styles.inline}>
             <Ionicons name="ban-outline" size={14} color={muted} />
             <Text style={[typography.body, { color: muted, fontStyle: "italic" }]}>{t("chat.deleted")}</Text>
@@ -95,7 +95,7 @@ export function ChatBubble({
           styles.bubble,
           bubbleShape(isMine),
           {
-            backgroundColor: isMine ? colors.brand : colors.surface,
+            backgroundColor: isMine ? colors.brandFill : colors.surface,
             borderColor: colors.border,
             borderWidth: isMine ? 0 : StyleSheet.hairlineWidth,
             opacity: pressed ? 0.9 : 1,

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-**Last updated: 2 December 2026**
+**Last updated: 3 December 2026**
 
 This Privacy Policy explains how LexxBridge ("LexxBridge", "we", "us") collects,
 uses and protects information when you use the LexxBridge app and website
@@ -78,6 +78,10 @@ data to train any third-party AI model, and we do not use your data —
 including message content, client or case data — to build an advertising
 profile or show you targeted ads.
 
+We do not use your data — your profile, client and case records, documents,
+posts or messages — to train artificial-intelligence models, ours or anyone
+else's, and we do not sell, license or share it for that purpose.
+
 ## 4. Who we share information with
 
 We use the following service providers (Data Processors) to run LexxBridge.
@@ -102,6 +106,12 @@ listed:
   Receives your email address and the payment details you enter at checkout
   (card, UPI or bank). We receive only your subscription's status and
   renewal date — never your full card or UPI details.
+- **ImprovMX** — forwards email sent to our `@lexxbridge.app` addresses (such
+  as support@ and grievance@) to our inbox. Receives the emails you send to
+  those addresses.
+- **YouTube (Google)** — only on our website `lexxbridge.com`, and only if you
+  press play on the product video: YouTube then receives your IP address and
+  browser details. Nothing is loaded from YouTube before you press play.
 - **Other advocates you connect with**: only the profile fields you choose
   to make visible, and messages you choose to send them.
 - We do not share your client, case or financial data with any other third
@@ -124,6 +134,11 @@ The web version of LexxBridge (`lexxbridge.app`) uses only essential local
 storage (such as your session token, so you stay signed in) and no
 third-party advertising or tracking cookies. We do not use cookies or
 similar technologies to track you across other websites or apps.
+
+Our website `lexxbridge.com` sets no cookies and uses no analytics or
+tracking. Because we use only what is strictly necessary to run the Service,
+no cookie banner is needed; if we ever add analytics or other optional
+cookies, we will ask for your consent first.
 
 ## 6. Data security
 

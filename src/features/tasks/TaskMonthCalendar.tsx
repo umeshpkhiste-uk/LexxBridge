@@ -98,7 +98,7 @@ export function TaskMonthCalendar({ visibleMonth, selectedDate, markedDates, onS
               <View
                 style={[
                   styles.dayCircle,
-                  { backgroundColor: selected ? colors.brand : hasTasks ? colors.surfaceAlt : "transparent" },
+                  { backgroundColor: selected ? colors.brandFill : hasTasks ? colors.surfaceAlt : "transparent" },
                   // Today: a gold ring (unless it's the selected day, which is filled).
                   !selected && isToday && { borderWidth: 2, borderColor: colors.accent },
                 ]}

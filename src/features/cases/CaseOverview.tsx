@@ -161,7 +161,7 @@ export function CaseOverview({
           onPress={() => setHearingSheetOpen(true)}
           style={[styles.nextHearing, { backgroundColor: hasUpcoming ? colors.surfaceAlt : colors.background, borderRadius: radius.md, padding: spacing.sm }]}
         >
-          <View style={[styles.iconBox, { backgroundColor: colors.brand }]}>
+          <View style={[styles.iconBox, { backgroundColor: colors.brandFill }]}>
             <Ionicons name="hammer-outline" size={18} color="#FFFFFF" />
           </View>
           <View style={{ flex: 1 }}>
@@ -226,7 +226,7 @@ export function CaseOverview({
           <Pressable
             onPress={handleUpload}
             disabled={isUploading}
-            style={[styles.uploadButton, { backgroundColor: colors.brand, borderRadius: radius.pill }]}
+            style={[styles.uploadButton, { backgroundColor: colors.brandFill, borderRadius: radius.pill }]}
             accessibilityLabel={t("overview.uploadDocument")}
           >
             {isUploading ? <ActivityIndicator size="small" color="#FFFFFF" /> : <Ionicons name="cloud-upload-outline" size={16} color="#FFFFFF" />}

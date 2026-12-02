@@ -80,7 +80,7 @@ export function ProfileDocket({ profile, email, audience, caseCount, connections
       <View style={[card, { overflow: "hidden" }]}>
         <View style={styles.accentBar}>
           <View style={{ flex: 1, backgroundColor: colors.accent }} />
-          <View style={{ flex: 1, backgroundColor: colors.brand }} />
+          <View style={{ flex: 1, backgroundColor: colors.brandFill }} />
           <View style={{ flex: 1, backgroundColor: "#F3D9A4" }} />
         </View>
         <View style={[styles.heroRow, { gap: spacing.md, marginTop: spacing.sm }]}>

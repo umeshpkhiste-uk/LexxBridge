@@ -158,11 +158,11 @@ export default function ProfileScreen() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.background }} contentContainerStyle={{ paddingBottom: spacing.xl }}>
       {profile?.profile_photo_url ? (
-        <ImageBackground source={{ uri: profile.profile_photo_url }} blurRadius={25} style={{ backgroundColor: colors.brand }}>
+        <ImageBackground source={{ uri: profile.profile_photo_url }} blurRadius={25} style={{ backgroundColor: colors.brandFill }}>
           <View style={styles.heroOverlay}>{heroContent}</View>
         </ImageBackground>
       ) : (
-        <View style={{ backgroundColor: colors.brand }}>{heroContent}</View>
+        <View style={{ backgroundColor: colors.brandFill }}>{heroContent}</View>
       )}
 
       <View style={{ paddingHorizontal: spacing.md, marginTop: -spacing.xl, gap: spacing.lg }}>

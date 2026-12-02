@@ -14,7 +14,7 @@ reachable without signing in, as required for the Google Play Store listing.
 ## 1. Who we are
 
 LexxBridge is developed and operated by **LexxBridge**. Contact us at
-**deepomeshcreation@gmail.com** for any privacy question or request.
+**support@lexxbridge.app** for any privacy question or request.
 
 ## 2. Information we collect
 
@@ -170,7 +170,7 @@ corrected and updated, to have your personal data erased, and to a
 readily-available means of grievance redressal (see "Grievance Officer"
 below). Depending on where you live, you may have additional rights (e.g.
 under GDPR or the CCPA) to access, correct, port or restrict processing of
-your personal data. Contact us at **deepomeshcreation@gmail.com** to
+your personal data. Contact us at **support@lexxbridge.app** to
 exercise any of these rights.
 
 **Withdrawing consent:** you can withdraw your consent at any time from
@@ -255,4 +255,4 @@ We may update this Privacy Policy from time to time. We will update the
 ## 13. Contact us
 
 **LexxBridge**
-Email: **deepomeshcreation@gmail.com**
+Email: **support@lexxbridge.app**

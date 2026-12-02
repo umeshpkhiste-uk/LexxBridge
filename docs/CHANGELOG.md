@@ -13,6 +13,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - Quick actions menu from the + button; today marked in the calendars.
 - Loading, slow-network, error and crash screens.
 - Refund & Cancellation Policy.
+- Legal pages and the website use support@lexxbridge.app (general) and grievance@lexxbridge.app (Terms, grievances) instead of a Gmail address.
 - Privacy Policy names the Grievance Officer (Deepalli Kkhiste, grievance@lexxbridge.app).
 - Privacy Policy states data is stored in India (Mumbai), backups are kept up to 30 days, and how long the Bar Council ID photo is kept.
 - Terms: verification is optional with no deadline, and users are solely responsible for the documents they upload; Privacy Policy lists the verification details collected.

@@ -8,7 +8,7 @@ promptly.
 
 **Please do not open a public GitHub issue for a security vulnerability.**
 
-Email **<deepomeshcreation@gmail.com>** with:
+Email **<support@lexxbridge.app>** with:
 
 - A description of the issue and its potential impact.
 - Steps to reproduce (a minimal example is ideal).

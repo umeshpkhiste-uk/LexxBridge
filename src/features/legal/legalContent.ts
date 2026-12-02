@@ -8,7 +8,7 @@
  * their structure drifts from this file, but it can't check the wording. */
 
 export const LEGAL_UPDATED = "2 December 2026";
-export const SUPPORT_EMAIL = "deepomeshcreation@gmail.com";
+export const SUPPORT_EMAIL = "support@lexxbridge.app";
 export const COMPANY_NAME = "LexxBridge";
 export const GRIEVANCE_OFFICER = "Deepalli Kkhiste";
 export const GRIEVANCE_EMAIL = "grievance@lexxbridge.app";

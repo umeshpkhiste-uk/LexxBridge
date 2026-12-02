@@ -46,7 +46,7 @@ We will refund a payment in full if:
 - the paid features were unavailable for most of the month because of a
   fault on our side.
 
-To request a refund, email **deepomeshcreation@gmail.com** within 30 days of
+To request a refund, email **support@lexxbridge.app** within 30 days of
 the charge, from your account's email address, with the date and amount (and
 the Razorpay payment ID from your receipt, if you have it). We'll reply
 within 7 working days. Approved refunds go back to the original payment
@@ -72,4 +72,4 @@ you can cancel before then.
 ## 8. Contact us
 
 **LexxBridge**
-Email: **deepomeshcreation@gmail.com**
+Email: **support@lexxbridge.app**

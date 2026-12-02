@@ -138,7 +138,7 @@ The notice must cover (Rule 7(1)), in clear and plain language:
 >
 > If you have any questions, reply to this email or raise a grievance in the app (Settings →
 > Privacy & your rights → Privacy grievance), quoting reference [B-...]. Our Grievance Officer can
-> be reached at deepomeshcreation@gmail.com.
+> be reached at grievance@lexxbridge.app.
 
 The app's language choice is stored only on each device, so the server can't tell who reads
 Hindi or Marathi. Either include all three versions (English, then हिन्दी, then मराठी) in each

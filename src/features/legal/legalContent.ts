@@ -228,7 +228,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
     heading: "14. Dispute resolution",
     paragraphs: [
       "Before initiating any legal proceeding against LexxBridge, you agree to first contact us at " +
-        SUPPORT_EMAIL +
+        GRIEVANCE_EMAIL +
         " and give us a reasonable opportunity — at least 30 days — to resolve the dispute informally.",
       "Any dispute, controversy or claim arising out of or relating to these Terms or the Service that cannot be resolved informally shall be referred to and finally resolved by arbitration in India under the Arbitration and Conciliation Act, 1996, by a sole arbitrator appointed by mutual agreement of the parties (or, failing such agreement within 30 days, in accordance with that Act). The arbitration shall be conducted in English, and the award shall be final and binding on both parties. Nothing in this clause prevents either party from seeking urgent interim or injunctive relief from a court of competent jurisdiction.",
     ],
@@ -246,7 +246,7 @@ export const TERMS_SECTIONS: LegalSection[] = [
   },
   {
     heading: "17. Contact us",
-    paragraphs: [`${COMPANY_NAME}\nEmail: ${SUPPORT_EMAIL}`],
+    paragraphs: [`${COMPANY_NAME}\nEmail: ${GRIEVANCE_EMAIL}`],
   },
 ];
 

@@ -248,7 +248,7 @@ credentials or device.
 ## 14. Dispute resolution
 
 Before initiating any legal proceeding against LexxBridge, you agree to
-first contact us at **deepomeshcreation@gmail.com** and give us a
+first contact us at **grievance@lexxbridge.app** and give us a
 reasonable opportunity — at least 30 days — to resolve the dispute
 informally.
 
@@ -284,4 +284,4 @@ conflict-of-law principles.
 ## 17. Contact us
 
 **LexxBridge**
-Email: **deepomeshcreation@gmail.com**
+Email: **grievance@lexxbridge.app**

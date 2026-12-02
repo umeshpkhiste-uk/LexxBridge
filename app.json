@@ -15,7 +15,11 @@
       "infoPlist": {
         "NSPhotoLibraryUsageDescription": "LexxBridge needs access to your photos so you can attach images to posts, chats, receipts and client profiles.",
         "ITSAppUsesNonExemptEncryption": false,
-        "CFBundleLocalizations": ["en", "hi", "mr"],
+        "CFBundleLocalizations": [
+          "en",
+          "hi",
+          "mr"
+        ],
         "NSCameraUsageDescription": "LexxBridge needs camera access so you can take photos for posts, chats and payment receipts."
       }
     },
@@ -76,7 +80,11 @@
           "defaultChannel": "default"
         }
       ],
-      "expo-sharing"
+      "expo-sharing",
+      "expo-image",
+      "expo-secure-store",
+      "expo-status-bar",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true,

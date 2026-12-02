@@ -22,6 +22,21 @@ const DOCS: Record<LegalLanguage, Record<LegalDoc, LegalSection[]>> = {
   mr: { privacy: PRIVACY_SECTIONS_MR, terms: TERMS_SECTIONS_MR, refund: REFUND_SECTIONS_MR, deleteAccount: DELETE_ACCOUNT_SECTIONS_MR },
 };
 
+const MONTHS_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const MONTHS: Record<"hi" | "mr", string[]> = {
+  hi: ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"],
+  mr: ["जानेवारी", "फेब्रुवारी", "मार्च", "एप्रिल", "मे", "जून", "जुलै", "ऑगस्ट", "सप्टेंबर", "ऑक्टोबर", "नोव्हेंबर", "डिसेंबर"],
+};
+
+/** LEGAL_UPDATED ("2 December 2026") with the month in Hindi / Marathi, so
+ * changing that one constant updates every language. Falls back to the
+ * English date if it isn't in that shape (translations.test.ts fails then). */
+export function localizedUpdatedDate(language: "hi" | "mr"): string {
+  const [day, month, year] = LEGAL_UPDATED.split(" ");
+  const index = MONTHS_EN.indexOf(month);
+  return index < 0 || !year ? LEGAL_UPDATED : `${day} ${MONTHS[language][index]} ${year}`;
+}
+
 export const LEGAL_UI: Record<
   LegalLanguage,
   { titles: Record<LegalDoc, string>; lastUpdated: string; updatedDate: string; prevails: string | null }
@@ -29,20 +44,19 @@ export const LEGAL_UI: Record<
   en: {
     titles: { privacy: "Privacy Policy", terms: "Terms of Service", refund: "Refund & Cancellation Policy", deleteAccount: "Delete your account & data" },
     lastUpdated: "Last updated",
-    // The Hindi/Marathi dates below must be changed by hand alongside this.
     updatedDate: LEGAL_UPDATED,
     prevails: null,
   },
   hi: {
     titles: { privacy: "गोपनीयता नीति", terms: "सेवा की शर्तें", refund: "रिफ़ंड और रद्दीकरण नीति", deleteAccount: "अपना खाता और डेटा हटाएँ" },
     lastUpdated: "अंतिम अद्यतन",
-    updatedDate: "30 नवंबर 2026",
+    updatedDate: localizedUpdatedDate("hi"),
     prevails: "यह अंग्रेज़ी संस्करण का अनुवाद है। किसी भी विरोधाभास की स्थिति में अंग्रेज़ी संस्करण मान्य होगा।",
   },
   mr: {
     titles: { privacy: "गोपनीयता धोरण", terms: "सेवेच्या अटी", refund: "परतावा आणि रद्दीकरण धोरण", deleteAccount: "तुमचे खाते आणि डेटा हटवा" },
     lastUpdated: "अंतिम अद्यतन",
-    updatedDate: "30 नोव्हेंबर 2026",
+    updatedDate: localizedUpdatedDate("mr"),
     prevails: "हे इंग्रजी आवृत्तीचे भाषांतर आहे. कोणत्याही विसंगतीच्या स्थितीत इंग्रजी आवृत्ती ग्राह्य धरली जाईल.",
   },
 };

@@ -1,4 +1,5 @@
-import { DELETE_ACCOUNT_SECTIONS, PRIVACY_SECTIONS, REFUND_SECTIONS, SUPPORT_EMAIL, TERMS_SECTIONS, type LegalSection } from "../legalContent";
+import { DELETE_ACCOUNT_SECTIONS, LEGAL_UPDATED, PRIVACY_SECTIONS, REFUND_SECTIONS, SUPPORT_EMAIL, TERMS_SECTIONS, type LegalSection } from "../legalContent";
+import { localizedUpdatedDate } from "../legalI18n";
 import { DELETE_ACCOUNT_SECTIONS_HI, PRIVACY_SECTIONS_HI, REFUND_SECTIONS_HI, TERMS_SECTIONS_HI } from "./hi";
 import { DELETE_ACCOUNT_SECTIONS_MR, PRIVACY_SECTIONS_MR, REFUND_SECTIONS_MR, TERMS_SECTIONS_MR } from "./mr";
 
@@ -32,5 +33,16 @@ describe.each(PAIRS)("%s translation", (_name, english, translated) => {
   it("keeps the same section numbering", () => {
     const num = (h: string) => h.match(/^\d+\./)?.[0] ?? null;
     expect(translated.map((s) => num(s.heading))).toEqual(english.map((s) => num(s.heading)));
+  });
+});
+
+describe("last-updated date", () => {
+  it("follows LEGAL_UPDATED in every language", () => {
+    const [day, , year] = LEGAL_UPDATED.split(" ");
+    for (const language of ["hi", "mr"] as const) {
+      const date = localizedUpdatedDate(language);
+      expect(date).not.toBe(LEGAL_UPDATED); // the English month was recognised and translated
+      expect(date.startsWith(`${day} `) && date.endsWith(` ${year}`)).toBe(true);
+    }
   });
 });

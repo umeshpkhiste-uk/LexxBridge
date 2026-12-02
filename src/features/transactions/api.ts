@@ -1,5 +1,6 @@
 import { decode } from "base64-arraybuffer";
 import * as Crypto from "expo-crypto";
+import { toDateOnly } from "@/shared/lib/dateInput";
 import { fileUriToBase64 } from "@/shared/lib/fileBase64";
 import { supabase } from "@/shared/lib/supabase";
 
@@ -95,7 +96,7 @@ export async function createTransaction(input: {
       category: input.category,
       amount: input.amount,
       status: input.status ?? "completed",
-      transaction_date: (input.transactionDate ?? new Date()).toISOString().slice(0, 10),
+      transaction_date: toDateOnly(input.transactionDate ?? new Date()),
       payment_method: input.paymentMethod?.trim() || null,
       reference_number: input.referenceNumber?.trim() || null,
       notes: input.notes?.trim() || null,
@@ -164,7 +165,7 @@ export async function updateTransaction(
     .update({
       category: input.category,
       amount: input.amount,
-      transaction_date: input.transactionDate.toISOString().slice(0, 10),
+      transaction_date: toDateOnly(input.transactionDate),
       payment_method: input.paymentMethod?.trim() || null,
       reference_number: input.referenceNumber?.trim() || null,
       notes: input.notes?.trim() || null,

@@ -202,7 +202,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
     setSheet("shareChannel");
   };
 
-  const currentMonthKey = new Date().toISOString().slice(0, 7);
+  const currentMonthKey = toDateOnly(new Date())!.slice(0, 7);
 
   // Tapping the share icon asks what to include before which app to send it
   // through: the complete history, the current month, a past month, or a

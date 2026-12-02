@@ -22,6 +22,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - After the first login on a phone, the app offers once to set a 6-digit MPIN, then fingerprint / Face ID, so later opens skip the password.
 
 ### Changed
+- Expo packages updated to the versions SDK 58 expects; critical/high dependency advisories resolved.
 - Admin is reached only through its link; admin accounts have no profile; admin blocking removed.
 - Photos are resized and compressed before upload.
 - Failed phone notifications are retried for 5 minutes.
@@ -31,6 +32,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Payment dates were saved a day early in India: editing a payment moved it back one day on every save, and payments recorded between midnight and 5:30 AM got the previous day's date.
 - Client statements (text and PDF) counted each expense twice: once as its own line and again inside "Outstanding balance (per agreed fee)".
 - Colour contrast: gold text (light mode) and blue text/icons (dark mode) now meet WCAG AA 4.5:1.
 - Hindi and Marathi legal pages showed an old "last updated" date; all languages now follow the English date.

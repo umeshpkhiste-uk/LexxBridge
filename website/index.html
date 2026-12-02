@@ -127,7 +127,7 @@
   a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--gold-ink);outline-offset:3px;border-radius:6px}
   .dark a:focus-visible,.dark button:focus-visible{outline-color:var(--gold-soft)}
   .anim-toggle{display:block;margin:10px auto 0;background:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:var(--muted);cursor:pointer}
-  .hero .anim-toggle{grid-column:2;margin-top:-18px}
+  .hero .anim-toggle{grid-column:2;margin-top:-18px;color:#C9D1DD;border-color:rgba(255,255,255,.28)} .hero .anim-toggle:hover{color:#fff}
 
   /* Security */
   .dark{background:linear-gradient(180deg,var(--navy),var(--navy-deep));color:#fff}
@@ -187,14 +187,14 @@
   footer .top{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;padding-bottom:24px;border-bottom:1px solid rgba(255,255,255,.08)}
   footer .brand{font-size:20px}
   footer .links{display:flex;gap:26px;flex-wrap:wrap} footer a{color:#C9D1DD;text-decoration:none} footer a:hover{color:#fff}
-  footer .bottom{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:24px}
+  footer .bottom{display:flex;justify-content:space-between;align-items:flex-start;gap:12px 20px;flex-wrap:wrap;padding-top:24px} footer .contacts{display:flex;flex-direction:column;gap:6px;text-align:right}
 
   .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s ease}
   .reveal.in{opacity:1;transform:none}
 
   @media (max-width:980px){
     .hero .wrap{grid-template-columns:1fr;text-align:center;min-height:0;padding-top:60px}
-    .hero .anim-toggle{grid-column:auto}
+    .hero .anim-toggle{grid-column:auto;margin-top:16px}
     .hero p.sub{margin:0 auto 30px} .ctas,.ticks{justify-content:center}
     .hero h1{font-size:42px} .stage{height:560px;max-width:520px;margin:0 auto;width:100%}
     .front{right:50%;transform:translateX(50%) rotate(3deg)} .back{display:none} .dots{right:50%;transform:translateX(50%)}
@@ -203,6 +203,14 @@
     .row,.caps,.split{grid-template-columns:1fr} .row.rev .text{order:0}
     .panel{padding:6px;overflow-x:auto} .panel th,.panel td{padding:13px 12px;font-size:14px} .amt{font-size:32px} .intro{display:none}
     h2{font-size:32px} .cta .box{padding:36px 26px} section{padding:56px 0} .visual{height:400px}
+  }
+  @media (max-width:560px){
+    .panel{padding:22px 4px 4px} .panel th,.panel td{padding:12px 8px;font-size:13.5px} .panel th:first-child,.panel td:first-child{padding-left:12px}
+    .panel .c{width:31%} .amt{font-size:27px} .amt small{display:block;font-size:12.5px;margin-top:4px}
+    .plan-note{font-size:12.5px;margin-bottom:12px} .panel .btn{display:flex;justify-content:center;width:100%;padding:10px 6px;font-size:13.5px;line-height:1.25;border-radius:12px;text-align:center}
+    footer .bottom{flex-direction:column} footer .contacts{text-align:left}
+    .badge{font-size:11px;padding:4px 9px;top:-12px}
+    .play-ic{width:60px;height:60px;margin:-30px 0 0 -30px} .play-ic::after{left:24px;top:18px;border-width:12px 0 12px 19px}
   }
   @media (prefers-reduced-motion:reduce){
     *{animation:none!important;transition:none!important} .float{opacity:1} .reveal{opacity:1;transform:none}
@@ -410,7 +418,7 @@
       <p style="margin:14px 0 0;max-width:340px">Practice management and professional network for advocates in India.</p></div>
     <div class="links"><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a><a href="/licenses.txt" target="_blank" rel="noopener">Open-source licenses</a><a href="/terms" target="_blank" rel="noopener">Terms</a><a href="/refund" target="_blank" rel="noopener">Refund &amp; Cancellation</a></div>
   </div>
-  <div class="bottom"><span>© 2026 LexxBridge · A Deepomesh Creation product</span><span>Contact: <a href="mailto:support@lexxbridge.app">support@lexxbridge.app</a> · Grievance Officer: <a href="mailto:grievance@lexxbridge.app">grievance@lexxbridge.app</a></span></div>
+  <div class="bottom"><span>© 2026 LexxBridge · A Deepomesh Creation product</span><span class="contacts"><span>Contact: <a href="mailto:support@lexxbridge.app">support@lexxbridge.app</a></span><span>Grievance Officer: <a href="mailto:grievance@lexxbridge.app">grievance@lexxbridge.app</a></span></span></div>
 </div></footer>
 
 <script>

@@ -51,9 +51,10 @@ export function ContextMenu({ visible, anchor, title, actions, onClose }: Props)
 
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [fired, setFired] = useState(false);
-  const [prevAnchor, setPrevAnchor] = useState<MenuAnchor | null>(null);
-  if (anchor !== prevAnchor) {
-    setPrevAnchor(anchor);
+  // A new title is a new open too — see ContextMenu.tsx.
+  const [prev, setPrev] = useState<{ anchor: MenuAnchor | null; title?: string }>({ anchor: null });
+  if (anchor !== prev.anchor || title !== prev.title) {
+    setPrev({ anchor, title });
     setSize(null);
     setFired(false);
   }

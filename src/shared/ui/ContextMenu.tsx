@@ -41,10 +41,13 @@ export function ContextMenu({ visible, anchor, title, actions, onClose }: Props)
   // Each new long-press passes a new anchor object, so resetting here —
   // adjusting state during render, per
   // https://react.dev/learn/you-might-not-need-an-effect#adjusting-some-state-when-a-prop-changes
-  // — re-measures the menu and re-arms the guard for the new open.
-  const [prevAnchor, setPrevAnchor] = useState<MenuAnchor | null>(null);
-  if (anchor !== prevAnchor) {
-    setPrevAnchor(anchor);
+  // — re-measures the menu and re-arms the guard for the new open. A menu
+  // opened from inside another's action (statement period → send-to) keeps
+  // the same anchor, so a new title also counts as a new open; otherwise
+  // every action in the second menu was swallowed.
+  const [prev, setPrev] = useState<{ anchor: MenuAnchor | null; title?: string }>({ anchor: null });
+  if (anchor !== prev.anchor || title !== prev.title) {
+    setPrev({ anchor, title });
     setSize(null);
     setFired(false);
   }

@@ -23,6 +23,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - After the first login on a phone, the app offers once to set a 6-digit MPIN, then fingerprint / Face ID, so later opens skip the password.
 
 ### Changed
+- Monthly plan price lowered from ₹499 to ₹299 a month (website; the app shows the live Razorpay plan price).
 - Expo packages updated to the versions SDK 58 expects; critical/high dependency advisories resolved.
 - Admin is reached only through its link; admin accounts have no profile; admin blocking removed.
 - Photos are resized and compressed before upload.

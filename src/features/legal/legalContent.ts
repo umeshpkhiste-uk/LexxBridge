@@ -7,7 +7,7 @@
  * Any change here must be made there too — translations.test.ts fails if
  * their structure drifts from this file, but it can't check the wording. */
 
-export const LEGAL_UPDATED = "3 December 2026";
+export const LEGAL_UPDATED = "4 December 2026";
 export const SUPPORT_EMAIL = "support@lexxbridge.app";
 export const COMPANY_NAME = "LexxBridge";
 export const GRIEVANCE_OFFICER = "Deepalli Kkhiste";
@@ -52,7 +52,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
     paragraphs: [
       "We use the following service providers (Data Processors) to run LexxBridge. Each processes personal data only on our behalf and only for the purpose listed:",
       "• Supabase — database, sign-in and file storage. Holds all account and practice data you store in LexxBridge.",
-      "• Vercel — hosts the LexxBridge website (lexxbridge.app). Receives standard web request data such as IP address and browser type.",
+      "• Vercel — hosts the LexxBridge website (lexxbridge.com) and web app (lexxbridge.app). Receives standard web request data such as IP address and browser type, and counts page visits with Vercel Web Analytics, which uses no cookies and does not identify individual visitors.",
       "• Resend — sends our emails (sign-up confirmation, password reset, account notices, replies to your feedback and grievances). Receives your email address and the email's content.",
       "• Expo — delivers push notifications to your phone, through Apple Push Notification service and Google Firebase Cloud Messaging. Receives your device's push token and the notification's title and short text — never your message content, which is end-to-end encrypted.",
       "• Google and Apple — only if you choose \"Continue with Google\" or \"Continue with Apple\": they confirm your identity and share your name and email address with us.",

@@ -1,4 +1,4 @@
-import { authErrorMessage, friendlyErrorMessage, GENERIC_ERROR_MESSAGE, MESSAGE_KEYS, NETWORK_ERROR_MESSAGE, UserFacingError, VALIDATION_KEYS } from "./errors";
+import { authErrorMessage, errorCodeSuffix, friendlyErrorMessage, GENERIC_ERROR_MESSAGE, MESSAGE_KEYS, NETWORK_ERROR_MESSAGE, UserFacingError, VALIDATION_KEYS } from "./errors";
 import { t } from "@/shared/i18n/instance";
 
 describe("friendlyErrorMessage", () => {
@@ -56,5 +56,14 @@ describe("fixed message translation keys", () => {
   it("each key's English text is the message itself", () => {
     const wrong = Object.entries({ ...MESSAGE_KEYS, ...VALIDATION_KEYS }).filter(([message, key]) => t(key) !== message);
     expect(wrong).toEqual([]);
+  });
+});
+
+describe("errorCodeSuffix", () => {
+  it("names a native error code", () => {
+    expect(errorCodeSuffix(Object.assign(new Error("x"), { code: "ERR_SHARING_MUL" }))).toBe(" (ERR_SHARING_MUL)");
+  });
+  it.each([new Error("x"), null, "boom", Object.assign(new Error("x"), { code: "42501 secret" })])("adds nothing otherwise: %p", (err) => {
+    expect(errorCodeSuffix(err)).toBe("");
   });
 });

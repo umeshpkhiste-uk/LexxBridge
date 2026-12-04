@@ -6,7 +6,7 @@ import { getCase } from "@/features/cases/api";
 import { getClient } from "@/features/clients/api";
 import { getMyProfile } from "@/features/profile/api";
 import { alertMessage } from "@/shared/lib/alert";
-import { friendlyErrorMessage } from "@/shared/lib/errors";
+import { errorCodeSuffix, friendlyErrorMessage } from "@/shared/lib/errors";
 import { formatINR } from "@/shared/lib/format";
 import { printHtmlOnWeb } from "@/shared/lib/printHtml";
 import { listTransactionsForCase, type Transaction } from "./api";
@@ -535,11 +535,13 @@ export async function downloadStatementPdf(input: StatementInput, title: string)
       return;
     }
     const { uri } = await Print.printToFileAsync({ html });
-    if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: title, UTI: "com.adobe.pdf" });
+    if (!(await Sharing.isAvailableAsync())) {
+      alertMessage("Sharing unavailable", "This device can't share files.");
+      return;
     }
+    await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: title, UTI: "com.adobe.pdf" });
   } catch (err) {
-    alertMessage("Couldn't create PDF", friendlyErrorMessage(err));
+    alertMessage(`Couldn't create PDF${errorCodeSuffix(err)}`, friendlyErrorMessage(err));
   }
 }
 
@@ -675,6 +677,6 @@ export async function shareStatementViaWhatsApp(input: StatementInput, phone: st
     }
     await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: title, UTI: "com.adobe.pdf" });
   } catch (err) {
-    alertMessage("Couldn't create PDF", friendlyErrorMessage(err));
+    alertMessage(`Couldn't create PDF${errorCodeSuffix(err)}`, friendlyErrorMessage(err));
   }
 }

@@ -35,6 +35,15 @@ export function friendlyErrorMessage(err: unknown): string {
   return GENERIC_ERROR_MESSAGE;
 }
 
+/** " (ERR_…)" for a native module error's code, else "". For alert titles of
+ * device-only failures (PDF, sharing): the code names the cause without
+ * exposing any data, so a report like "Couldn't create PDF (ERR_X)" is
+ * diagnosable. */
+export function errorCodeSuffix(err: unknown): string {
+  const code = (err as { code?: unknown } | null)?.code;
+  return typeof code === "string" && /^[A-Z][A-Z0-9_]+$/.test(code) ? ` (${code})` : "";
+}
+
 /** Supabase Auth failures the user can act on, by error code. */
 const AUTH_MESSAGES: Record<string, string> = {
   invalid_credentials: "Incorrect email or password.",

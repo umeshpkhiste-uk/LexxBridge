@@ -1,6 +1,4 @@
 import * as Clipboard from "expo-clipboard";
-import * as Print from "expo-print";
-import * as Sharing from "expo-sharing";
 import { Linking, Platform, Share } from "react-native";
 import { getCase } from "@/features/cases/api";
 import { getClient } from "@/features/clients/api";
@@ -9,6 +7,7 @@ import { alertMessage } from "@/shared/lib/alert";
 import { errorCodeSuffix, friendlyErrorMessage } from "@/shared/lib/errors";
 import { formatINR } from "@/shared/lib/format";
 import { printHtmlOnWeb } from "@/shared/lib/printHtml";
+import { sharePdf } from "@/shared/lib/sharePdf";
 import { listTransactionsForCase, type Transaction } from "./api";
 import { computeFeeTotals } from "./feeTotals";
 
@@ -534,12 +533,7 @@ export async function downloadStatementPdf(input: StatementInput, title: string)
       printHtmlOnWeb(html);
       return;
     }
-    const { uri } = await Print.printToFileAsync({ html });
-    if (!(await Sharing.isAvailableAsync())) {
-      alertMessage("Sharing unavailable", "This device can't share files.");
-      return;
-    }
-    await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: title, UTI: "com.adobe.pdf" });
+    await sharePdf(html, title);
   } catch (err) {
     alertMessage(`Couldn't create PDF${errorCodeSuffix(err)}`, friendlyErrorMessage(err));
   }
@@ -670,12 +664,7 @@ export async function shareStatementViaWhatsApp(input: StatementInput, phone: st
     return;
   }
   try {
-    const { uri } = await Print.printToFileAsync({ html: buildStatementHtml(input) });
-    if (!(await Sharing.isAvailableAsync())) {
-      alertMessage("Sharing unavailable", "This device can't share files.");
-      return;
-    }
-    await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: title, UTI: "com.adobe.pdf" });
+    await sharePdf(buildStatementHtml(input), title);
   } catch (err) {
     alertMessage(`Couldn't create PDF${errorCodeSuffix(err)}`, friendlyErrorMessage(err));
   }

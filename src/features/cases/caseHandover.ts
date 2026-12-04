@@ -1,5 +1,3 @@
-import * as Print from "expo-print";
-import * as Sharing from "expo-sharing";
 import { Platform } from "react-native";
 import { getClient } from "@/features/clients/api";
 import { Hearing, listHearingsForCase } from "@/features/hearings/api";
@@ -7,6 +5,7 @@ import { getMyProfile } from "@/features/profile/api";
 import { alertMessage } from "@/shared/lib/alert";
 import { errorCodeSuffix, friendlyErrorMessage } from "@/shared/lib/errors";
 import { printHtmlOnWeb } from "@/shared/lib/printHtml";
+import { sharePdf } from "@/shared/lib/sharePdf";
 import { getCase } from "./api";
 
 type HandoverInput = {
@@ -181,10 +180,7 @@ export async function downloadCaseHandoverPdf(caseId: string): Promise<void> {
       printHtmlOnWeb(html);
       return;
     }
-    const { uri } = await Print.printToFileAsync({ html });
-    if (await Sharing.isAvailableAsync()) {
-      await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: `Case summary — ${caseDetail.title}`, UTI: "com.adobe.pdf" });
-    }
+    await sharePdf(html, `Case summary — ${caseDetail.title}`);
   } catch (err) {
     alertMessage(`Couldn't create PDF${errorCodeSuffix(err)}`, friendlyErrorMessage(err));
   }

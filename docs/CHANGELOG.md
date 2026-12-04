@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 
 ### Fixed
 - Payment statement: after choosing a period (complete history, this month, a past month or a custom range), tapping Download PDF, WhatsApp, Email, SMS or More options did nothing. All of them work again. If creating the PDF fails on a phone, the alert now names the cause (e.g. "Couldn't create PDF (ERR_…)"), and Download PDF says so when the device can't share files instead of doing nothing.
+- PDFs (payment statement, case summary) failed on Android with "Couldn't create PDF (ERR_SHARING_INVALID_ARGS)". They now open the share sheet, and the file is named after the statement or case instead of a random code.
 - Payment dates were saved a day early in India: editing a payment moved it back one day on every save, and payments recorded between midnight and 5:30 AM got the previous day's date. Existing payments that had shifted are moved back to their correct dates (0094). Marking a pending fee as received between midnight and 5:30 AM also recorded the previous day; fixed (0095).
 - Hearing, meeting and task reminders on the phone now appear in Hindi or Marathi when the app is set to that language (they were always English).
 - Client statements (text and PDF) counted each expense twice: once as its own line and again inside "Outstanding balance (per agreed fee)".

@@ -2,6 +2,7 @@ import { Platform } from "react-native";
 import { getClient } from "@/features/clients/api";
 import { Hearing, listHearingsForCase } from "@/features/hearings/api";
 import { getMyProfile } from "@/features/profile/api";
+import { t } from "@/shared/i18n/instance";
 import { alertMessage } from "@/shared/lib/alert";
 import { errorCodeSuffix, friendlyErrorMessage } from "@/shared/lib/errors";
 import { printHtmlOnWeb } from "@/shared/lib/printHtml";
@@ -182,6 +183,6 @@ export async function downloadCaseHandoverPdf(caseId: string): Promise<void> {
     }
     await sharePdf(html, `Case summary — ${caseDetail.title}`);
   } catch (err) {
-    alertMessage(`Couldn't create PDF${errorCodeSuffix(err)}`, friendlyErrorMessage(err));
+    alertMessage(`${t("msg.pdfFailed")}${errorCodeSuffix(err)}`, friendlyErrorMessage(err));
   }
 }

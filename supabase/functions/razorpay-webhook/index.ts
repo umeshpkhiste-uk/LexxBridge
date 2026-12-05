@@ -51,7 +51,6 @@ Deno.serve(async (req) => {
   const sub = event.payload?.subscription?.entity;
   // Acknowledge (200) everything we don't act on, so Razorpay doesn't retry it.
   if (!event.event?.startsWith("subscription.") || !sub) return new Response("ignored");
-  if (sub.plan_id !== Deno.env.get("RAZORPAY_PLAN_ID")) return new Response("ignored: other plan");
   const userId = (sub.notes as Record<string, unknown> | undefined)?.user_id;
   if (typeof userId !== "string" || !UUID.test(userId) || typeof sub.id !== "string" || typeof sub.status !== "string") {
     return new Response("ignored: missing fields");
@@ -68,6 +67,11 @@ Deno.serve(async (req) => {
     .eq("razorpay_subscription_id", sub.id)
     .maybeSingle();
   if (readError) return new Response("Database error", { status: 500 }); // Razorpay retries
+
+  // Ignore other products on the Razorpay account, but keep following a
+  // subscription we already track after RAZORPAY_PLAN_ID moves to a new plan
+  // (e.g. a price change), or its renewals and cancellation would be lost.
+  if (sub.plan_id !== Deno.env.get("RAZORPAY_PLAN_ID") && !existing) return new Response("ignored: other plan");
 
   // Webhooks can arrive out of order — never let an older event overwrite a newer one.
   if (existing && new Date(existing.last_event_at) > new Date(eventAt)) return new Response("ignored: stale");

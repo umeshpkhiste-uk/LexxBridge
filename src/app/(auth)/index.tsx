@@ -73,13 +73,13 @@ export default function WelcomeScreen() {
       const current = enabled?.[provider] ? enabled : await getEnabledProviders();
       setEnabled(current);
       if (!current[provider]) {
-        alertMessage(`${label} sign-in unavailable`, `${label} sign-in isn't available yet. Please continue with your email for now.`);
+        alertMessage(t("msg.socialUnavailable", { provider: label }), t("msg.socialUnavailableBody", { provider: label }));
         return;
       }
       setBusy(provider);
       const result = await signInWithProvider(provider);
       // On success the auth listener switches the app to the signed-in screens.
-      if (result.status === "error") alertMessage(`Couldn't sign in with ${label}`, result.message);
+      if (result.status === "error") alertMessage(t("msg.socialFailed", { provider: label }), result.message);
     } finally {
       isActingRef.current = false;
       setBusy(null);

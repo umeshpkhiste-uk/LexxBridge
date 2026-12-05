@@ -154,7 +154,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
   const pickPhoto = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
-      alertMessage("Photo access needed", t("pe.photoBody"));
+      alertMessage(t("common.permissionNeeded"), t("pe.photoBody"));
       return;
     }
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.7 });

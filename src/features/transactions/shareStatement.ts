@@ -3,6 +3,7 @@ import { Linking, Platform, Share } from "react-native";
 import { getCase } from "@/features/cases/api";
 import { getClient } from "@/features/clients/api";
 import { getMyProfile } from "@/features/profile/api";
+import { t } from "@/shared/i18n/instance";
 import { alertMessage } from "@/shared/lib/alert";
 import { errorCodeSuffix, friendlyErrorMessage } from "@/shared/lib/errors";
 import { formatINR } from "@/shared/lib/format";
@@ -535,7 +536,7 @@ export async function downloadStatementPdf(input: StatementInput, title: string)
     }
     await sharePdf(html, title);
   } catch (err) {
-    alertMessage(`Couldn't create PDF${errorCodeSuffix(err)}`, friendlyErrorMessage(err));
+    alertMessage(`${t("msg.pdfFailed")}${errorCodeSuffix(err)}`, friendlyErrorMessage(err));
   }
 }
 
@@ -590,7 +591,7 @@ async function open(url: string, appName: string) {
   try {
     await Linking.openURL(url);
   } catch {
-    alertMessage(`Couldn't open ${appName}`, `Make sure ${appName} is installed, or use "More options".`);
+    alertMessage(t("msg.openAppFailed", { app: appName }), t("msg.openAppFailedBody", { app: appName }));
   }
 }
 
@@ -614,7 +615,7 @@ export async function shareViaSms(text: string, phone?: string | null) {
   // look like it did nothing. Copy the text instead of attempting it.
   if (Platform.OS === "web") {
     await Clipboard.setStringAsync(text);
-    alertMessage("Copied to clipboard", "Text messaging isn't available in a browser, so the statement text was copied instead.");
+    alertMessage(t("msg.copied"), t("msg.smsCopied"));
     return;
   }
   const separator = Platform.OS === "ios" ? "&" : "?";
@@ -631,10 +632,10 @@ export async function shareViaSystem(text: string, title: string) {
     // leaving the tap looking like it did nothing.
     if (Platform.OS === "web") {
       await Clipboard.setStringAsync(text);
-      alertMessage("Copied to clipboard", "Sharing isn't supported in this browser, so the statement text was copied instead.");
+      alertMessage(t("msg.copied"), t("msg.shareCopied"));
       return;
     }
-    alertMessage("Couldn't share", friendlyErrorMessage(err));
+    alertMessage(t("msg.shareFailed"), friendlyErrorMessage(err));
   }
 }
 
@@ -655,10 +656,7 @@ export async function shareViaSystem(text: string, title: string) {
  */
 export async function shareStatementViaWhatsApp(input: StatementInput, phone: string | null | undefined, title: string) {
   if (Platform.OS === "web") {
-    alertMessage(
-      "Save the PDF, then attach it",
-      "The print dialog opens next — choose \"Save as PDF\". WhatsApp will then open so you can attach the saved file to the chat."
-    );
+    alertMessage(t("msg.saveThenAttach"), t("msg.saveThenAttachBody"));
     printHtmlOnWeb(buildStatementHtml(input));
     await shareViaWhatsApp(`Sending the payment statement PDF for ${input.clientName}.`, phone);
     return;
@@ -666,6 +664,6 @@ export async function shareStatementViaWhatsApp(input: StatementInput, phone: st
   try {
     await sharePdf(buildStatementHtml(input), title);
   } catch (err) {
-    alertMessage(`Couldn't create PDF${errorCodeSuffix(err)}`, friendlyErrorMessage(err));
+    alertMessage(`${t("msg.pdfFailed")}${errorCodeSuffix(err)}`, friendlyErrorMessage(err));
   }
 }

@@ -1,6 +1,7 @@
 import * as FileSystem from "expo-file-system/legacy";
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
+import { t } from "@/shared/i18n/instance";
 import { alertMessage } from "./alert";
 
 /** "Payment statement — A. Kumar" → "Payment statement - A. Kumar.pdf" */
@@ -16,7 +17,7 @@ export function pdfFileName(title: string): string {
  * is written into our own cache folder instead, under a readable name. */
 export async function sharePdf(html: string, title: string) {
   if (!(await Sharing.isAvailableAsync())) {
-    alertMessage("Sharing unavailable", "This device can't share files.");
+    alertMessage(t("msg.sharingUnavailable"), t("msg.sharingUnavailableBody"));
     return;
   }
   const { base64 } = await Print.printToFileAsync({ html, base64: true });

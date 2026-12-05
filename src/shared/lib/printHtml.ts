@@ -1,3 +1,4 @@
+import { t } from "@/shared/i18n/instance";
 import { alertMessage } from "./alert";
 
 /**
@@ -18,7 +19,7 @@ export function printHtmlOnWeb(html: string) {
   // the one URL that's guaranteed to stay put.
   const win = window.open("about:blank", "_blank");
   if (!win) {
-    alertMessage("Pop-up blocked", "Allow pop-ups for this site, then try again.");
+    alertMessage(t("msg.popupBlocked"), t("msg.popupBlockedBody"));
     return;
   }
   win.document.open();

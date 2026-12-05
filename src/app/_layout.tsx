@@ -1,7 +1,9 @@
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from "expo-router";
 import { allowScreenCaptureAsync, enableAppSwitcherProtectionAsync, preventScreenCaptureAsync } from "expo-screen-capture";
 import { useEffect, useRef, useState } from "react";
-import { Alert, AppState, Platform, View } from "react-native";
+import { AppState, Platform, View } from "react-native";
+import { t } from "@/shared/i18n/instance";
+import { alertMessage } from "@/shared/lib/alert";
 import { AuthProvider, useAuth } from "@/features/auth/AuthProvider";
 import { getSavedLoginUser, isBiometricEnabledFor, loginWithSavedSession } from "@/features/biometric/biometric";
 import { getAppLockMethod, rememberLockedAccount } from "@/features/applock/appLock";
@@ -173,8 +175,8 @@ function RootNavigator() {
         onUnlock={async () => {
           const { error } = await loginWithSavedSession();
           // Stay on the lock screen: the saved login still works once online.
-          if (error === NETWORK_ERROR_MESSAGE) return Alert.alert("Couldn't log in", error);
-          if (error) Alert.alert("Please log in", error);
+          if (error === NETWORK_ERROR_MESSAGE) return alertMessage(t("msg.loginFailed"), error);
+          if (error) alertMessage(t("msg.pleaseLogIn"), error);
           setLockState("unlocked");
         }}
         onSignedOut={() => setLockState("unlocked")}

@@ -1,3 +1,4 @@
+import { t } from "@/shared/i18n/instance";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { deleteMyAccount } from "./api";
@@ -10,18 +11,18 @@ import { deleteMyAccount } from "./api";
  */
 export function confirmDeleteAccount(setBusy: (busy: boolean) => void) {
   confirmAlert(
-    "Delete your account?",
-    "This permanently deletes your profile, clients, cases, hearings, documents, payments, posts, chats and connections, plus every file you've uploaded. Any monthly subscription is cancelled too, with no refund for the rest of the month. It cannot be undone.",
+    t("msg.deleteTitle"),
+    t("msg.deleteBody"),
     [
-      { text: "Cancel", style: "cancel" },
+      { text: t("common.cancel"), style: "cancel" },
       {
-        text: "Continue",
+        text: t("msg.continue"),
         style: "destructive",
         onPress: () =>
-          confirmAlert("Are you absolutely sure?", "Your account and all its data will be erased and can't be recovered.", [
-            { text: "Cancel", style: "cancel" },
+          confirmAlert(t("msg.deleteSureTitle"), t("msg.deleteSureBody"), [
+            { text: t("common.cancel"), style: "cancel" },
             {
-              text: "Delete permanently",
+              text: t("msg.deletePermanently"),
               style: "destructive",
               onPress: async () => {
                 setBusy(true);
@@ -29,7 +30,7 @@ export function confirmDeleteAccount(setBusy: (busy: boolean) => void) {
                   await deleteMyAccount();
                 } catch (err) {
                   setBusy(false);
-                  alertMessage("Couldn't delete account", friendlyErrorMessage(err));
+                  alertMessage(t("msg.deleteFailed"), friendlyErrorMessage(err));
                 }
               },
             },

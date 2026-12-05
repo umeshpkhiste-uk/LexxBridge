@@ -122,6 +122,26 @@ export async function decryptFromParty(payload: EncryptedPayload, otherPartyPubl
   }
 }
 
+// --- Chat attachments ------------------------------------------------------
+//
+// A file is encrypted with its own random key, so only ciphertext is ever
+// uploaded; that key (with the file name) then travels inside the message,
+// sealed with encryptForRecipient like the text. Nobody with storage access
+// can open the file.
+
+export function encryptAttachment(bytes: Uint8Array): { data: Uint8Array; key: string; nonce: string } {
+  const key = nacl.randomBytes(nacl.secretbox.keyLength);
+  const nonce = nacl.randomBytes(nacl.secretbox.nonceLength);
+  // tweetnacl returns views into a larger buffer; .slice() gives callers a
+  // standalone copy, so `.buffer` is exactly the file.
+  return { data: nacl.secretbox(bytes, nonce, key).slice(), key: toBase64(key), nonce: toBase64(nonce) };
+}
+
+/** null when the key doesn't match (tampered or corrupt file). */
+export function decryptAttachment(data: Uint8Array, key: string, nonce: string): Uint8Array | null {
+  return nacl.secretbox.open(data, fromBase64(nonce), fromBase64(key))?.slice() ?? null;
+}
+
 // --- Passphrase-protected key backup -------------------------------------
 //
 // Reinstalling the app or signing in on a new device otherwise mints a new

@@ -1,8 +1,11 @@
-import { decode } from "base64-arraybuffer";
+import { decode, encode } from "base64-arraybuffer";
+import * as FileSystem from "expo-file-system/legacy";
+import * as Sharing from "expo-sharing";
+import { Linking, Platform } from "react-native";
 import { fileUriToBase64 } from "@/shared/lib/fileBase64";
 import { UserFacingError } from "@/shared/lib/errors";
 import { supabase } from "@/shared/lib/supabase";
-import { decryptFromParty, encryptForRecipient, getPublicKey } from "./encryption";
+import { decryptAttachment, decryptFromParty, encryptAttachment, encryptForRecipient, getPublicKey } from "./encryption";
 
 const ATTACHMENT_BUCKET = "message-attachments";
 
@@ -33,7 +36,37 @@ async function decryptText(content: string, nonce: string | null, otherPartyPubl
 async function decryptRow(row: EncryptedMessageRow, otherPartyPublicKey: string | null): Promise<Message> {
   const { nonce, ...message } = row;
   const { content, undecryptable } = await decryptText(message.content, nonce, otherPartyPublicKey);
-  return { ...message, content, is_undecryptable: undecryptable };
+  return { ...message, ...(await openAttachmentEnvelope(message.attachment_name, otherPartyPublicKey)), content, is_undecryptable: undecryptable };
+}
+
+/** Marks an attachment_name that holds the sealed {name, key, nonce} of an
+ * encrypted file. Without it, the name is plain and the file unencrypted
+ * (sent before attachments were encrypted). */
+const ENVELOPE_PREFIX = "e2e1:";
+type AttachmentSecret = { name: string; key: string; nonce: string };
+
+async function sealAttachmentEnvelope(secret: AttachmentSecret, otherPartyPublicKey: string): Promise<string> {
+  const sealed = await encryptForRecipient(JSON.stringify(secret), otherPartyPublicKey);
+  return ENVELOPE_PREFIX + JSON.stringify({ c: sealed.content, n: sealed.nonce });
+}
+
+async function openAttachmentEnvelope(
+  stored: string | null,
+  otherPartyPublicKey: string | null,
+): Promise<Pick<Message, "attachment_name" | "attachment_key">> {
+  if (!stored?.startsWith(ENVELOPE_PREFIX)) return { attachment_name: stored, attachment_key: null };
+  // Can't be opened on this device (other key): never fall back to treating
+  // the ciphertext as a plain file.
+  const locked = { attachment_name: null, attachment_key: "locked" as const };
+  try {
+    const { c, n } = JSON.parse(stored.slice(ENVELOPE_PREFIX.length)) as { c: string; n: string };
+    const plain = otherPartyPublicKey ? await decryptFromParty({ content: c, nonce: n }, otherPartyPublicKey) : null;
+    if (!plain) return locked;
+    const { name, key, nonce } = JSON.parse(plain) as AttachmentSecret;
+    return { attachment_name: name, attachment_key: { key, nonce } };
+  } catch {
+    return locked;
+  }
 }
 
 async function currentUserId(): Promise<string> {
@@ -224,6 +257,10 @@ export type Message = {
   attachment_name: string | null;
   attachment_size: number | null;
   attachment_mime: string | null;
+  /** Key of an encrypted attachment, opened from attachment_name; "locked"
+   * when it can't be opened on this device; null for an old unencrypted
+   * file. Never stored as such: only ever in memory. */
+  attachment_key?: { key: string; nonce: string } | "locked" | null;
 };
 
 const MESSAGE_COLUMNS =
@@ -306,14 +343,17 @@ export type Attachment = {
   kind: AttachmentKind;
 };
 
-async function uploadAttachment(conversationId: string, file: Attachment): Promise<string> {
-  const safeName = file.name.replace(/[^\w.\-]+/g, "_").slice(-80) || "file";
+/** Uploads only the encrypted file, under a random name (the real name
+ * travels sealed in the message). */
+async function uploadAttachment(conversationId: string, file: Attachment): Promise<{ path: string; key: string; nonce: string }> {
   // First folder = conversation id: that's what the storage policies check.
-  const path = `${conversationId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
-  const base64 = await fileUriToBase64(file.uri);
-  const { error } = await supabase.storage.from(ATTACHMENT_BUCKET).upload(path, decode(base64), { contentType: file.mimeType });
+  const path = `${conversationId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  const { data, key, nonce } = encryptAttachment(new Uint8Array(decode(await fileUriToBase64(file.uri))));
+  // The bucket only accepts the listed document/image types, so the
+  // ciphertext keeps the file's declared type.
+  const { error } = await supabase.storage.from(ATTACHMENT_BUCKET).upload(path, data.buffer as ArrayBuffer, { contentType: file.mimeType });
   if (error) throw new Error(error.message);
-  return path;
+  return { path, key, nonce };
 }
 
 export async function sendMessage(
@@ -323,20 +363,32 @@ export async function sendMessage(
 ): Promise<Message> {
   const me = await currentUserId();
   const attachment = options.attachment ?? null;
-  const path = attachment ? await uploadAttachment(conversationId, attachment) : null;
   const trimmed = content.trim();
+
+  // Text and attachments are both end-to-end encrypted, so either needs the
+  // recipient's key — checked before anything is uploaded.
+  const otherPartyPublicKey = await getPublicKey(await getConversationOtherParty(conversationId));
+  if (!otherPartyPublicKey) {
+    throw new UserFacingError("This advocate hasn't enabled secure messaging yet — ask them to open the app once, then try again.");
+  }
+  const upload = attachment ? await uploadAttachment(conversationId, attachment) : null;
+  const path = upload?.path ?? null;
 
   let sealedContent = "";
   let nonce: string | null = null;
-  if (trimmed) {
-    const otherPartyPublicKey = await getPublicKey(await getConversationOtherParty(conversationId));
-    if (!otherPartyPublicKey) {
-      if (path) await supabase.storage.from(ATTACHMENT_BUCKET).remove([path]);
-      throw new UserFacingError("This advocate hasn't enabled secure messaging yet — ask them to open the app once, then try again.");
+  let sealedName: string | null = null;
+  try {
+    if (trimmed) {
+      const sealed = await encryptForRecipient(trimmed, otherPartyPublicKey);
+      sealedContent = sealed.content;
+      nonce = sealed.nonce;
     }
-    const sealed = await encryptForRecipient(trimmed, otherPartyPublicKey);
-    sealedContent = sealed.content;
-    nonce = sealed.nonce;
+    if (attachment && upload) {
+      sealedName = await sealAttachmentEnvelope({ name: attachment.name, key: upload.key, nonce: upload.nonce }, otherPartyPublicKey);
+    }
+  } catch (err) {
+    if (path) await supabase.storage.from(ATTACHMENT_BUCKET).remove([path]);
+    throw err;
   }
 
   const { data, error } = await supabase
@@ -349,7 +401,7 @@ export async function sendMessage(
       reply_to_id: options.replyToId ?? null,
       attachment_path: path,
       attachment_kind: attachment?.kind ?? null,
-      attachment_name: attachment?.name ?? null,
+      attachment_name: sealedName,
       attachment_size: attachment?.size ?? null,
       attachment_mime: attachment?.mimeType ?? null,
     })
@@ -361,7 +413,13 @@ export async function sendMessage(
   }
   // We already know the plaintext we just sent — no need to decrypt our own message.
   const { nonce: _nonce, ...saved } = data as EncryptedMessageRow;
-  return { ...saved, content: trimmed, is_undecryptable: false };
+  return {
+    ...saved,
+    content: trimmed,
+    is_undecryptable: false,
+    attachment_name: attachment?.name ?? null,
+    attachment_key: upload ? { key: upload.key, nonce: upload.nonce } : null,
+  };
 }
 
 /** conversationId is needed to look up the recipient's public key to
@@ -380,14 +438,66 @@ export async function editMessage(conversationId: string, id: string, content: s
 
 const signedUrlCache = new Map<string, { url: string; expires: number }>();
 
-/** Short-lived signed URL for a chat photo/file (the bucket is private). */
-export async function getAttachmentUrl(path: string): Promise<string> {
+/** Short-lived signed URL for a stored chat file (the bucket is private). */
+async function signedAttachmentUrl(path: string): Promise<string> {
   const cached = signedUrlCache.get(path);
   if (cached && cached.expires > Date.now()) return cached.url;
   const { data, error } = await supabase.storage.from(ATTACHMENT_BUCKET).createSignedUrl(path, 60 * 60);
   if (error) throw new Error(error.message);
   signedUrlCache.set(path, { url: data.signedUrl, expires: Date.now() + 50 * 60 * 1000 });
   return data.signedUrl;
+}
+
+const decryptedCache = new Map<string, Promise<string>>();
+
+/** Downloads an encrypted attachment and decrypts it on this device: a
+ * file in the app cache on phones, an in-memory blob: URL on the web. */
+async function decryptedAttachmentUri(path: string, secret: { key: string; nonce: string }, mime: string | null): Promise<string> {
+  const url = await signedAttachmentUrl(path);
+  let encrypted: Uint8Array;
+  let local: string | null = null;
+  if (Platform.OS === "web") {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`Download failed (${res.status})`);
+    encrypted = new Uint8Array(await res.arrayBuffer());
+  } else {
+    local = `${FileSystem.cacheDirectory}chat-${path.replace(/\W+/g, "_")}`;
+    const res = await FileSystem.downloadAsync(url, local);
+    if (res.status !== 200) throw new Error(`Download failed (${res.status})`);
+    encrypted = new Uint8Array(decode(await FileSystem.readAsStringAsync(local, { encoding: "base64" })));
+  }
+  const plain = decryptAttachment(encrypted, secret.key, secret.nonce);
+  if (!plain) throw new Error("Attachment couldn't be decrypted");
+  if (Platform.OS === "web") return URL.createObjectURL(new Blob([plain.buffer as ArrayBuffer], { type: mime ?? "application/octet-stream" }));
+  // Same file, now holding the readable copy (only on this device).
+  await FileSystem.writeAsStringAsync(local!, encode(plain.buffer as ArrayBuffer), { encoding: "base64" });
+  return local!;
+}
+
+/** Where to show or open a chat photo/file. */
+export async function getAttachmentUrl(message: Pick<Message, "attachment_path" | "attachment_key" | "attachment_mime">): Promise<string> {
+  const { attachment_path: path, attachment_key: secret } = message;
+  if (!path) throw new Error("No attachment");
+  if (secret === "locked") throw new Error("Attachment can't be opened on this device");
+  if (!secret) return signedAttachmentUrl(path); // sent before attachments were encrypted
+  let uri = decryptedCache.get(path);
+  if (!uri) {
+    uri = decryptedAttachmentUri(path, secret, message.attachment_mime);
+    decryptedCache.set(path, uri);
+    uri.catch(() => decryptedCache.delete(path)); // let a retry download again
+  }
+  return uri;
+}
+
+/** Opens a chat file. A decrypted file on a phone is a local file, which
+ * the browser can't open, so it goes to the share sheet ("Open with…"). */
+export async function openAttachment(message: Pick<Message, "attachment_path" | "attachment_key" | "attachment_mime">): Promise<void> {
+  const uri = await getAttachmentUrl(message);
+  if (Platform.OS !== "web" && uri.startsWith("file:")) {
+    await Sharing.shareAsync(uri, { mimeType: message.attachment_mime ?? undefined });
+    return;
+  }
+  await Linking.openURL(uri);
 }
 
 /** Live updates for one chat: new/edited/read messages from Postgres, plus

@@ -16,11 +16,11 @@ import {
   ChatPartner,
   deleteMessage,
   editMessage,
-  getAttachmentUrl,
   getChatPartner,
   listMessages,
   markConversationRead,
   Message,
+  openAttachment,
   subscribeToConversation,
 } from "@/features/messaging/api";
 import { ChatBubble, ChatMessage } from "@/features/messaging/ChatBubble";
@@ -307,7 +307,7 @@ export default function ChatScreen() {
   const openFile = async (message: ChatMessage) => {
     if (!message.attachment_path) return;
     try {
-      await Linking.openURL(await getAttachmentUrl(message.attachment_path));
+      await openAttachment(message);
     } catch (err) {
       alertMessage(t("chat.openFileFailed"), friendlyErrorMessage(err));
     }

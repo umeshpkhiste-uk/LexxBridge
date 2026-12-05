@@ -183,12 +183,14 @@ function ChatImage({
   useEffect(() => {
     if (message.localUri || !message.attachment_path) return;
     let cancelled = false;
-    getAttachmentUrl(message.attachment_path)
+    getAttachmentUrl(message)
       .then((url) => !cancelled && setUri(url))
       .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
     };
+    // The key and type belong to the path, so the path identifies the file.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [message.attachment_path, message.localUri, attempt]);
 
   const retry = () => {

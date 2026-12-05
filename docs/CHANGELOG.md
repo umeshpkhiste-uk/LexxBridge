@@ -35,6 +35,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Chat photos and files are now end-to-end encrypted like message text, as the Privacy Policy says: each file is encrypted on the phone with its own key before upload, and its name travels inside the encrypted message, so the server stores neither the readable file nor its name. Sending a file to someone who hasn't set up secure messaging now asks them to open the app first, as text messages already did. On phones, a received file opens through the share sheet ("Open with…").
 - Payment statement: after choosing a period (complete history, this month, a past month or a custom range), tapping Download PDF, WhatsApp, Email, SMS or More options did nothing. All of them work again. If creating the PDF fails on a phone, the alert now names the cause (e.g. "Couldn't create PDF (ERR_…)"), and Download PDF says so when the device can't share files instead of doing nothing.
 - Old clients: tapping a case's summary download did nothing when the case couldn't be loaded (e.g. offline); it now says so.
 - Hindi and Marathi: alerts that were still in English are translated — the delete-account confirmation, PDF and sharing errors, "Copied to clipboard", pop-up blocked, Google sign-in and saved-login errors.

@@ -4,6 +4,8 @@ import { Pressable } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { downloadCaseHandoverPdf } from "@/features/cases/caseHandover";
+import { alertMessage } from "@/shared/lib/alert";
+import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { AppModal } from "@/shared/ui/AppModal";
 import { Badge } from "@/shared/ui/Badge";
 import { dataLabel } from "@/shared/i18n/dataLabels";
@@ -105,7 +107,9 @@ export function OldClientDetailSheet({ client, onClose }: Props) {
                       </Text>
                       <Pressable
                         onLongPress={holdLabel(t("old.downloadFor", { title: c.title }))}
-                        onPress={() => downloadCaseHandoverPdf(c.id)}
+                        onPress={() =>
+                          downloadCaseHandoverPdf(c.id).catch((err) => alertMessage(t("caseMenu.summaryFailed"), friendlyErrorMessage(err)))
+                        }
                         hitSlop={8}
                         accessibilityLabel={t("old.downloadFor", { title: c.title })}
                         style={({ pressed }) => ({

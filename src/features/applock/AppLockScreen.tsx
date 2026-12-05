@@ -11,7 +11,7 @@ import {
   isBiometricEnabledFor,
   signOutKeepingBiometric,
 } from "@/features/biometric/biometric";
-import { presentNow } from "@/features/notifications/device";
+import { clearDeviceNotifications, presentNow, unregisterPushToken } from "@/features/notifications/device";
 import { supabase } from "@/shared/lib/supabase";
 import { Button } from "@/shared/ui/Button";
 import { AppLogo } from "@/shared/ui/AppLogo";
@@ -58,7 +58,12 @@ export function AppLockScreen({ userId, mode = "unlock", onUnlock, onSignedOut }
   // Too many wrong tries: drop the saved login so only the password works.
   const lockOut = async () => {
     await forgetSavedLogin();
-    if (mode === "unlock") await supabase.auth.signOut();
+    if (mode === "unlock") {
+      // Whoever is guessing the PIN must not keep getting this account's alerts.
+      await unregisterPushToken().catch(() => {});
+      await clearDeviceNotifications().catch(() => {});
+      await supabase.auth.signOut();
+    }
     onSignedOut();
   };
 

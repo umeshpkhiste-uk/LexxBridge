@@ -73,10 +73,18 @@ export async function registerPushToken(userId: string): Promise<boolean> {
   if (!Notifications || !projectId || !Device.isDevice) return false;
   try {
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId });
+    // The function moves the phone's token to this account even if another
+    // account on this phone still holds it (RLS lets only the owner update
+    // the row, so a plain upsert failed and pushes kept going to them).
+    let { error } = await supabase.rpc("register_push_token", { p_token: token, p_platform: Platform.OS });
+    if (error) {
+      // Until migration 0098 is applied.
+      ({ error } = await supabase
+        .from("push_tokens")
+        .upsert({ token, user_id: userId, platform: Platform.OS, updated_at: new Date().toISOString() }, { onConflict: "token" }));
+    }
+    if (error) throw new Error(error.message);
     registeredToken = token;
-    await supabase
-      .from("push_tokens")
-      .upsert({ token, user_id: userId, platform: Platform.OS, updated_at: new Date().toISOString() }, { onConflict: "token" });
     return true;
   } catch (err) {
     console.warn("Push registration failed", err);
@@ -84,10 +92,17 @@ export async function registerPushToken(userId: string): Promise<boolean> {
   }
 }
 
-/** Stop pushes to this phone (on log out). */
+/** Stop pushes to this phone (on log out). Must run while still signed in.
+ * After a restart the token isn't remembered (e.g. signing out from the
+ * lock screen), so it's looked up again rather than skipped. */
 export async function unregisterPushToken(): Promise<void> {
-  if (!registeredToken) return;
-  await supabase.from("push_tokens").delete().eq("token", registeredToken);
+  let token = registeredToken;
+  const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
+  if (!token && Notifications && projectId && Device.isDevice) {
+    token = (await Notifications.getExpoPushTokenAsync({ projectId }).catch(() => null))?.data ?? null;
+  }
+  if (!token) return;
+  await supabase.from("push_tokens").delete().eq("token", token);
   registeredToken = null;
 }
 

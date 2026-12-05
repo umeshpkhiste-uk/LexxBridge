@@ -291,7 +291,9 @@ export async function getMyPinnedAt(conversationIds: string[]): Promise<Map<stri
 export async function setConversationPinned(conversationId: string, pinned: boolean): Promise<void> {
   const me = await currentUserId();
   const { error } = pinned
-    ? await supabase.from("conversation_pins").upsert({ user_id: me, conversation_id: conversationId }, { onConflict: "user_id,conversation_id" })
+    ? // Already pinned (e.g. on another device) is fine as it is; pins have no
+      // update policy, so a conflicting upsert would fail.
+      await supabase.from("conversation_pins").upsert({ user_id: me, conversation_id: conversationId }, { onConflict: "user_id,conversation_id", ignoreDuplicates: true })
     : await supabase.from("conversation_pins").delete().eq("user_id", me).eq("conversation_id", conversationId);
   if (error) throw new Error(error.message);
 }

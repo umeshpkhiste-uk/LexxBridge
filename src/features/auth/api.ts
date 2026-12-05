@@ -1,5 +1,6 @@
 import { onPasswordSignIn } from "@/features/biometric/biometric";
 import { CURRENT_POLICY_VERSION, SIGNUP_CONSENT_METADATA_KEY } from "@/features/legal/consent";
+import { clearDeviceNotifications, unregisterPushToken } from "@/features/notifications/device";
 import { Platform } from "react-native";
 import { authErrorMessage } from "@/shared/lib/errors";
 import { supabase } from "@/shared/lib/supabase";
@@ -49,6 +50,9 @@ export async function signInWithEmail(params: { email: string; password: string 
 }
 
 export async function signOut(): Promise<AuthResult> {
+  // Stop this phone's pushes and reminders for the account while still signed in.
+  await unregisterPushToken().catch(() => {});
+  await clearDeviceNotifications().catch(() => {});
   const { error } = await supabase.auth.signOut();
   return { error: authErrorMessage(error) };
 }

@@ -140,7 +140,7 @@ async function removeAll(bucket: string, paths: string[]) {
 async function deleteMyStorageFiles(): Promise<void> {
   const me = await currentUserId();
 
-  for (const bucket of ["documents", "post-images", "post-videos", "profile-photos", "verification-documents"] as const) {
+  for (const bucket of ["documents", "post-images", "post-videos", "post-attachments", "profile-photos", "verification-documents"] as const) {
     await removeAll(bucket, await listAllFiles(bucket, me));
   }
 

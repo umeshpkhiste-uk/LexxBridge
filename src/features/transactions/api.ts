@@ -40,29 +40,47 @@ export type Transaction = {
 const COLUMNS =
   "id, case_id, client_id, type, category, amount, currency, status, transaction_date, payment_method, reference_number, notes, receipt_path, is_refund, created_at";
 
+const PAGE = 1000;
+
+/** Every row, a page at a time. Ledger totals and statements are computed
+ * from these lists, so a capped list (Supabase returns at most 1000 rows
+ * per request) would silently drop older payments from the totals. */
+async function allPages<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T[]> {
+  const rows: T[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await page(from, from + PAGE - 1);
+    if (error) throw new Error(error.message);
+    rows.push(...(data as T[]));
+    if ((data as T[]).length < PAGE) return rows;
+  }
+}
+
 export async function listTransactionsForCase(caseId: string): Promise<Transaction[]> {
-  const { data, error } = await supabase
-    .from("transactions")
-    .select(COLUMNS)
-    .eq("case_id", caseId)
-    .order("transaction_date", { ascending: false })
-    .order("created_at", { ascending: false });
-  if (error) throw new Error(error.message);
-  return data as Transaction[];
+  return allPages<Transaction>((from, to) =>
+    supabase
+      .from("transactions")
+      .select(COLUMNS)
+      .eq("case_id", caseId)
+      .order("transaction_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id") // stable order across pages
+      .range(from, to),
+  );
 }
 
 export type ClientTransaction = Transaction & { cases: { title: string } | null };
 
 export async function listTransactionsForClient(clientId: string): Promise<ClientTransaction[]> {
-  const { data, error } = await supabase
-    .from("transactions")
-    .select(`${COLUMNS}, cases(title)`)
-    .eq("client_id", clientId)
-    .order("transaction_date", { ascending: false })
-    .order("created_at", { ascending: false })
-    .limit(100);
-  if (error) throw new Error(error.message);
-  return data as unknown as ClientTransaction[];
+  return allPages<ClientTransaction>((from, to) =>
+    supabase
+      .from("transactions")
+      .select(`${COLUMNS}, cases(title)`)
+      .eq("client_id", clientId)
+      .order("transaction_date", { ascending: false })
+      .order("created_at", { ascending: false })
+      .order("id") // stable order across pages
+      .range(from, to),
+  );
 }
 
 export async function createTransaction(input: {

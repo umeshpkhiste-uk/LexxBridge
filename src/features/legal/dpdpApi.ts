@@ -1,5 +1,6 @@
 import { UserFacingError } from "@/shared/lib/errors";
 import { supabase } from "@/shared/lib/supabase";
+import { t } from "@/shared/i18n/instance";
 
 async function currentUserId(): Promise<string> {
   const { data, error } = await supabase.auth.getUser();
@@ -27,10 +28,10 @@ export async function saveMyNominee(input: { fullName: string; relationship: str
   const relationship = input.relationship.trim();
   const email = input.email.trim().toLowerCase() || null;
   const phone = input.phone.trim() || null;
-  if (!fullName) throw new UserFacingError("Enter your nominee's full name.");
-  if (!relationship) throw new UserFacingError("Enter how they're related to you.");
-  if (!email && !phone) throw new UserFacingError("Add an email or phone number so we can verify your nominee.");
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new UserFacingError("Enter a valid email address.");
+  if (!fullName) throw new UserFacingError(t("ufe.nomineeName"));
+  if (!relationship) throw new UserFacingError(t("ufe.nomineeRelation"));
+  if (!email && !phone) throw new UserFacingError(t("ufe.nomineeContact"));
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new UserFacingError(t("valid.email"));
 
   const userId = await currentUserId();
   const { error } = await supabase
@@ -88,8 +89,8 @@ export async function listMyGrievances(): Promise<Grievance[]> {
  * the stored row is the authoritative record either way. */
 export async function fileGrievance(category: GrievanceCategory, description: string): Promise<Grievance> {
   const text = description.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim();
-  if (text.length < 10) throw new UserFacingError("Please describe the issue in a little more detail.");
-  if (text.length > 4000) throw new UserFacingError("Please keep it under 4000 characters.");
+  if (text.length < 10) throw new UserFacingError(t("ufe.grievShort"));
+  if (text.length > 4000) throw new UserFacingError(t("ufe.grievLong"));
 
   const userId = await currentUserId();
   const { data, error } = await supabase

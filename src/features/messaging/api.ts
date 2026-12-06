@@ -6,6 +6,7 @@ import { fileUriToBase64 } from "@/shared/lib/fileBase64";
 import { UserFacingError } from "@/shared/lib/errors";
 import { supabase } from "@/shared/lib/supabase";
 import { decryptAttachment, decryptFromParty, encryptAttachment, encryptForRecipient, getPublicKey } from "./encryption";
+import { t } from "@/shared/i18n/instance";
 
 const ATTACHMENT_BUCKET = "message-attachments";
 
@@ -373,7 +374,7 @@ export async function sendMessage(
   // recipient's key — checked before anything is uploaded.
   const otherPartyPublicKey = await getPublicKey(await getConversationOtherParty(conversationId));
   if (!otherPartyPublicKey) {
-    throw new UserFacingError("This advocate hasn't enabled secure messaging yet — ask them to open the app once, then try again.");
+    throw new UserFacingError(t("ufe.noSecureMessagingAsk"));
   }
   const upload = attachment ? await uploadAttachment(conversationId, attachment) : null;
   const path = upload?.path ?? null;
@@ -439,7 +440,7 @@ export async function sendMessage(
 export async function editMessage(conversationId: string, id: string, content: string): Promise<void> {
   const trimmed = content.trim();
   const otherPartyPublicKey = await getPublicKey(await getConversationOtherParty(conversationId));
-  if (!otherPartyPublicKey) throw new UserFacingError("This advocate hasn't enabled secure messaging yet.");
+  if (!otherPartyPublicKey) throw new UserFacingError(t("ufe.noSecureMessaging"));
   const sealed = await encryptForRecipient(trimmed, otherPartyPublicKey);
   const { error } = await supabase
     .from("messages")

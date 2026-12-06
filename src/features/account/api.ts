@@ -4,6 +4,7 @@ import { clearDeviceNotifications } from "@/features/notifications/device";
 import { cancelSubscription, getMyPlan } from "@/features/subscription/api";
 import { UserFacingError } from "@/shared/lib/errors";
 import { supabase } from "@/shared/lib/supabase";
+import { t } from "@/shared/i18n/instance";
 
 async function currentUserId(): Promise<string> {
   const { data, error } = await supabase.auth.getUser();
@@ -153,7 +154,7 @@ export async function deleteMyAccount(): Promise<void> {
   const plan = await getMyPlan().catch(() => null);
   if (plan?.plan === "paid" && plan.status !== "cancelled") {
     await cancelSubscription().catch(() => {
-      throw new UserFacingError("Couldn't cancel your subscription, so your account wasn't deleted. Please try again.");
+      throw new UserFacingError(t("ufe.cancelBeforeDelete"));
     });
   }
   await deleteMyStorageFiles();

@@ -1,5 +1,6 @@
 import { UserFacingError } from "@/shared/lib/errors";
 import { supabase } from "@/shared/lib/supabase";
+import { t } from "@/shared/i18n/instance";
 
 export const FEEDBACK_MAX_WORDS = 500;
 /** Hard character cap, independent of the word count — a single no-space
@@ -26,12 +27,12 @@ export function sanitizeFeedback(text: string): string {
  * matters. */
 export async function submitFeedback(comment: string): Promise<void> {
   const trimmed = sanitizeFeedback(comment);
-  if (!trimmed) throw new UserFacingError("Write a comment before sending.");
+  if (!trimmed) throw new UserFacingError(t("ufe.feedbackEmpty"));
   if (trimmed.length > FEEDBACK_MAX_CHARS) {
-    throw new UserFacingError(`Please keep your comment under ${FEEDBACK_MAX_CHARS} characters.`);
+    throw new UserFacingError(t("ufe.feedbackChars", { max: FEEDBACK_MAX_CHARS }));
   }
   if (countWords(trimmed) > FEEDBACK_MAX_WORDS) {
-    throw new UserFacingError(`Please keep your comment under ${FEEDBACK_MAX_WORDS} words.`);
+    throw new UserFacingError(t("ufe.feedbackWords", { max: FEEDBACK_MAX_WORDS }));
   }
   const { error } = await supabase.functions.invoke("send-feedback", { body: { comment: trimmed } });
   if (error) throw new Error(error.message || "Couldn't send your comment. Try again.");

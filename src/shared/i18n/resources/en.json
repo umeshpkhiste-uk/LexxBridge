@@ -1309,5 +1309,27 @@
     "deleteFailed": "Couldn't delete account",
     "saveThenAttach": "Save the PDF, then attach it",
     "saveThenAttachBody": "The print dialog opens next — choose \"Save as PDF\". WhatsApp will then open so you can attach the saved file to the chat."
+  },
+  "ufe": {
+    "videoTooLarge": "This video is larger than the upload limit (50 MB).",
+    "videoMax": "Videos must be smaller than 50 MB.",
+    "fileTooLarge": "{{name}} is larger than the 20 MB attachment limit.",
+    "postEmpty": "Post can't be empty",
+    "commentEmpty": "Comment can't be empty",
+    "feedbackEmpty": "Write a comment before sending.",
+    "feedbackChars": "Please keep your comment under {{max}} characters.",
+    "feedbackWords": "Please keep your comment under {{max}} words.",
+    "imageFormat": "Unsupported file format. Please upload a PNG or JPEG/JPG image, or take a new photo.",
+    "paymentPageFailed": "Couldn't load the payment page. Check your connection and try again.",
+    "subscribeOnWeb": "Subscribing is available on lexxbridge.app for now.",
+    "paymentServiceFailed": "Couldn't reach the payment service. Please try again.",
+    "cancelBeforeDelete": "Couldn't cancel your subscription, so your account wasn't deleted. Please try again.",
+    "noSecureMessagingAsk": "This advocate hasn't enabled secure messaging yet — ask them to open the app once, then try again.",
+    "noSecureMessaging": "This advocate hasn't enabled secure messaging yet.",
+    "nomineeName": "Enter your nominee's full name.",
+    "nomineeRelation": "Enter how they're related to you.",
+    "nomineeContact": "Add an email or phone number so we can verify your nominee.",
+    "grievShort": "Please describe the issue in a little more detail.",
+    "grievLong": "Please keep it under 4000 characters."
   }
 }

@@ -127,7 +127,7 @@ export default function PrivacyGrievanceScreen() {
                 </Text>
               </View>
               <Text style={[typography.caption, { color: colors.textSecondary }]}>
-                {GRIEVANCE_CATEGORIES.find((c) => c.key === g.category)?.label} · {date(g.created_at)}
+                {t(`griev.cat_${g.category}`)} ·{date(g.created_at)}
               </Text>
               <Text style={[typography.body, { color: colors.textPrimary }]} numberOfLines={3}>
                 {g.description}

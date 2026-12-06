@@ -1,5 +1,6 @@
 import { UserFacingError } from "@/shared/lib/errors";
 import { supabase } from "@/shared/lib/supabase";
+import { t } from "@/shared/i18n/instance";
 
 /** Clients allowed on the free plan — must match the clients_free_plan_limit
  * trigger (migration 0086), which is what actually enforces it. */
@@ -38,7 +39,7 @@ async function callSubscription<T>(action: "plan" | "create" | "cancel"): Promis
     // The function's own message ("You already have an active subscription."
     // etc.) is written for the user; fall back to a generic one.
     const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
-    throw new UserFacingError(body?.error ?? "Couldn't reach the payment service. Please try again.");
+    throw new UserFacingError(body?.error ?? t("ufe.paymentServiceFailed"));
   }
   return data as T;
 }

@@ -20,8 +20,19 @@ export async function sharePdf(html: string, title: string) {
     alertMessage(t("msg.sharingUnavailable"), t("msg.sharingUnavailableBody"));
     return;
   }
-  const { base64 } = await Print.printToFileAsync({ html, base64: true });
+  const { uri: printed, base64 } = await Print.printToFileAsync({ html, base64: true });
+  // Only its contents are needed; the file itself (client names, amounts) stayed behind.
+  FileSystem.deleteAsync(printed, { idempotent: true }).catch(() => {});
   const uri = `${FileSystem.cacheDirectory}${pdfFileName(title)}`;
   await FileSystem.writeAsStringAsync(uri, base64 ?? "", { encoding: "base64" });
   await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: title, UTI: "com.adobe.pdf" });
+}
+
+/** Deletes shared PDFs kept in the app's cache, on sign-out. They can't go
+ * right after sharing (the receiving app may still be reading the file). */
+export async function clearSharedPdfs(): Promise<void> {
+  const dir = FileSystem.cacheDirectory;
+  if (!dir) return;
+  const names = await FileSystem.readDirectoryAsync(dir);
+  await Promise.all(names.filter((n) => n.endsWith(".pdf")).map((n) => FileSystem.deleteAsync(`${dir}${n}`, { idempotent: true })));
 }

@@ -3,7 +3,7 @@ import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
 import { pdfFileName, sharePdf } from "./sharePdf";
 
-jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "file:///cache/", writeAsStringAsync: jest.fn() }));
+jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "file:///cache/", writeAsStringAsync: jest.fn(), deleteAsync: jest.fn(() => Promise.resolve()) }));
 jest.mock("expo-print", () => ({ printToFileAsync: jest.fn() }));
 jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(), shareAsync: jest.fn() }));
 
@@ -22,5 +22,7 @@ describe("sharePdf", () => {
     await sharePdf("<p>x</p>", "Statement");
     expect(FileSystem.writeAsStringAsync).toHaveBeenCalledWith("file:///cache/Statement.pdf", "JVBERi0=", { encoding: "base64" });
     expect(Sharing.shareAsync).toHaveBeenCalledWith("file:///cache/Statement.pdf", expect.objectContaining({ mimeType: "application/pdf" }));
+    // expo-print's own copy (client names, amounts) isn't left behind.
+    expect(FileSystem.deleteAsync).toHaveBeenCalledWith("file:///elsewhere/Print/x.pdf", { idempotent: true });
   });
 });

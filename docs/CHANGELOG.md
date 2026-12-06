@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Every payment statement or case summary PDF you shared stayed on the phone in the app's cache (two copies, with client names and amounts), even after signing out. The extra copy is now deleted at once and the shared one on sign-out.
 - Chat photos and files you had opened stayed on the phone, decrypted, in the app's cache after signing out or deleting your account. They're now deleted on sign-out.
 - Secure messaging with two accounts on one phone or browser: the second account reused the first account's encryption key (publishing it as its own and, with backup on, backing it up), and was never offered its own message backup. Each account now has its own key on the device; the existing key stays with the first account to open the app after this update.
 - After tapping a notification, signing out and back in (or switching account) without closing the app jumped to that old notification's screen again.

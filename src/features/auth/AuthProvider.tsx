@@ -4,6 +4,7 @@ import { createContext, PropsWithChildren, useContext, useEffect, useState } fro
 import { AppState } from "react-native";
 import { ensureConsentRecorded } from "@/features/legal/consent";
 import { clearChatFiles } from "@/features/messaging/api";
+import { clearSharedPdfs } from "@/shared/lib/sharePdf";
 import { consumeAuthDeepLink } from "@/shared/lib/authDeepLink";
 import { supabase } from "@/shared/lib/supabase";
 
@@ -85,7 +86,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
     let active = true;
     const { data: authSubscription } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (event === "PASSWORD_RECOVERY") setIsPasswordRecovery(true);
-      if (event === "SIGNED_OUT") clearChatFiles().catch(() => {});
+      if (event === "SIGNED_OUT") {
+        clearChatFiles().catch(() => {});
+        clearSharedPdfs().catch(() => {});
+      }
       setSession(nextSession);
     });
 

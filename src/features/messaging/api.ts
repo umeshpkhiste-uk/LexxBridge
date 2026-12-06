@@ -361,7 +361,9 @@ async function uploadAttachment(conversationId: string, file: Attachment): Promi
 export async function sendMessage(
   conversationId: string,
   content: string,
-  options: { replyToId?: string | null; attachment?: Attachment | null } = {}
+  /** id: fixed per queued message, so a retry of a send that did reach the
+   * server is recognised instead of creating a duplicate. */
+  options: { replyToId?: string | null; attachment?: Attachment | null; id?: string } = {}
 ): Promise<Message> {
   const me = await currentUserId();
   const attachment = options.attachment ?? null;
@@ -396,6 +398,7 @@ export async function sendMessage(
   const { data, error } = await supabase
     .from("messages")
     .insert({
+      ...(options.id ? { id: options.id } : {}),
       conversation_id: conversationId,
       sender_id: me,
       content: sealedContent,
@@ -411,6 +414,13 @@ export async function sendMessage(
     .single();
   if (error) {
     if (path) await supabase.storage.from(ATTACHMENT_BUCKET).remove([path]);
+    // Unique violation on our own id: an earlier attempt was saved but its
+    // reply never arrived. That message is the delivered one.
+    if (error.code === "23505" && options.id) {
+      const { data: existing, error: readError } = await supabase.from("messages").select(MESSAGE_COLUMNS).eq("id", options.id).single();
+      if (readError) throw new Error(readError.message);
+      return decryptRow(existing as EncryptedMessageRow, otherPartyPublicKey);
+    }
     throw new Error(error.message);
   }
   // We already know the plaintext we just sent — no need to decrypt our own message.

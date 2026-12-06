@@ -7,6 +7,7 @@
  * already queued here. When the device's network comes back, every failed
  * or offline message across every conversation is retried automatically.
  */
+import * as Crypto from "expo-crypto";
 import * as Network from "expo-network";
 import { Attachment, Message, sendMessage } from "./api";
 import type { ChatMessage } from "./ChatBubble";
@@ -16,6 +17,10 @@ type DeliveredListener = (message: Message) => void;
 
 const pendingByConversation = new Map<string, ChatMessage[]>();
 const fileByMessageId = new Map<string, Attachment | null>();
+/** The server id each queued message is sent with, fixed when it's queued:
+ * if an attempt reached the server but its reply was lost, the retry is
+ * recognised as already delivered instead of sending it twice. */
+const serverIdByMessageId = new Map<string, string>();
 const pendingListeners = new Map<string, Set<PendingListener>>();
 const deliveredListeners = new Map<string, Set<DeliveredListener>>();
 
@@ -68,6 +73,7 @@ function removeMessage(conversationId: string, id: string) {
     list.filter((m) => m.id !== id)
   );
   fileByMessageId.delete(id);
+  serverIdByMessageId.delete(id);
   notifyPending(conversationId);
 }
 
@@ -102,7 +108,7 @@ async function attemptDeliver(conversationId: string, temp: ChatMessage): Promis
   setMessage(conversationId, { ...temp, localStatus: "sending" });
   const file = fileByMessageId.get(temp.id) ?? null;
   try {
-    const saved = await sendMessage(conversationId, temp.content, { replyToId: temp.reply_to_id, attachment: file });
+    const saved = await sendMessage(conversationId, temp.content, { replyToId: temp.reply_to_id, attachment: file, id: serverIdByMessageId.get(temp.id) });
     removeMessage(conversationId, temp.id);
     deliveredListeners.get(conversationId)?.forEach((listener) => listener(saved));
   } catch (err) {
@@ -114,6 +120,7 @@ async function attemptDeliver(conversationId: string, temp: ChatMessage): Promis
 /** Queues a new outgoing message and makes the first delivery attempt. */
 export function queueMessage(conversationId: string, temp: ChatMessage, file: Attachment | null): Promise<void> {
   fileByMessageId.set(temp.id, file);
+  serverIdByMessageId.set(temp.id, Crypto.randomUUID());
   setMessage(conversationId, temp);
   return attemptDeliver(conversationId, temp);
 }

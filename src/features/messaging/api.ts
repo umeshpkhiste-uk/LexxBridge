@@ -334,9 +334,11 @@ export async function listMessages(conversationId: string): Promise<Message[]> {
   const clearedAt = (await getMyClearedAt([conversationId])).get(conversationId);
   let query = supabase.from("messages").select(MESSAGE_COLUMNS).eq("conversation_id", conversationId);
   if (clearedAt) query = query.gt("created_at", clearedAt);
-  const { data, error } = await query.order("created_at", { ascending: true }).limit(500);
+  // The latest 500, shown oldest first: ascending + limit kept the FIRST 500,
+  // so a longer chat never showed its new messages when reopened.
+  const { data, error } = await query.order("created_at", { ascending: false }).limit(500);
   if (error) throw new Error(error.message);
-  const rows = data as EncryptedMessageRow[];
+  const rows = (data as EncryptedMessageRow[]).reverse();
   if (!rows.length) return [];
   const otherPartyPublicKey = await getPublicKey(await getConversationOtherParty(conversationId));
   return Promise.all(rows.map((row) => decryptRow(row, otherPartyPublicKey)));

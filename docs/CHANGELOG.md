@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 ### Fixed
 - Deleting your account, or a network post, left its photos, videos and files online at their public links, and a replaced profile photo was never removed: the app wasn't allowed to list those files, so it silently deleted none. They are now removed (0104).
 - Hindi and Marathi: "Change photo" and "Save changes" on the profile screen were still in English.
+- Hindi and Marathi: the Notifications list and in-app banners were in English ("Vikram Joshi sent you a message", "… commented on your post", connection requests, follows, reactions). They now follow the app language. (Phone push notifications, once set up, are still English.)
 - A message that arrived (or one of yours that finished sending) in the moment a chat was still opening could be missing until the chat was reopened.
 - A chat with more than 500 messages showed only its first 500 when opened, so newer messages (including new ones) were missing after reopening it. It now shows the latest 500.
 - Chats list: once your chats held more than 1000 messages in total, older chats lost their last-message preview, and a chat you had deleted could stay hidden even after new messages arrived. The list also downloaded every message of every chat each time; it now loads only each chat's latest message.

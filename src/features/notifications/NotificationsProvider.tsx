@@ -7,6 +7,7 @@ import { toDateParam } from "@/shared/lib/format";
 import { supabase } from "@/shared/lib/supabase";
 import { getMyProfile } from "@/features/profile/api";
 import { getActiveConversation } from "./activeChat";
+import { notificationBody, notificationTitle } from "./notificationText";
 import { Notifications } from "./notificationsModule";
 import { configureNotifications, ensurePermission, isPushActive, presentNow, registerPushToken, syncCalendarReminders } from "./device";
 
@@ -65,7 +66,7 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
           const n = payload.new as { type: string; title: string; body: string | null; data: Record<string, unknown> | null };
           if (!enabled || isPushActive()) return;
           if (n.type === "new_message" && n.data?.conversation_id === getActiveConversation()) return;
-          presentNow(n.title, n.body ?? "", { ...(n.data ?? {}), type: n.type }, n.type === "new_message" ? "messages" : "default");
+          presentNow(notificationTitle(n.title), notificationBody(n.body ?? ""),{ ...(n.data ?? {}), type: n.type }, n.type === "new_message" ? "messages" : "default");
         },
       )
       .subscribe();

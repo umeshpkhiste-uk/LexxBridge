@@ -14,6 +14,7 @@ import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { LoadState } from "@/shared/ui/LoadState";
 import { timeAgo } from "@/features/network/NetworkCards";
+import { notificationBody, notificationTitle } from "@/features/notifications/notificationText";
 import { useTheme } from "@/shared/ui/theme";
 
 const ICON_BY_TYPE: Record<string, keyof typeof Ionicons.glyphMap> = {
@@ -103,9 +104,9 @@ export default function NotificationsScreen() {
             style={{ marginRight: spacing.md, marginTop: 2 }}
           />
           <View style={{ flex: 1 }}>
-            <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{item.title}</Text>
+            <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{notificationTitle(item.title)}</Text>
             {item.body ? (
-              <Text style={[typography.body, { color: colors.textSecondary }]}>{item.body}</Text>
+              <Text style={[typography.body, { color: colors.textSecondary }]}>{notificationBody(item.body)}</Text>
             ) : null}
             <Text style={[typography.caption, { color: colors.textSecondary, marginTop: spacing.xs }]}>
               {timeAgo(item.created_at)}

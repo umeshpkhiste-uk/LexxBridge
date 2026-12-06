@@ -1333,5 +1333,20 @@
     "nomineeContact": "Add an email or phone number so we can verify your nominee.",
     "grievShort": "Please describe the issue in a little more detail.",
     "grievLong": "Please keep it under 4000 characters."
+  },
+  "notifText": {
+    "message": "{{name}} sent you a message",
+    "commented": "{{name}} commented on your post",
+    "connRequest": "{{name}} sent you a connection request",
+    "connAccepted": "{{name}} accepted your connection request",
+    "followed": "{{name}} followed you",
+    "loved": "{{name}} loved your post",
+    "noted": "{{name}} noted your post",
+    "thanked": "{{name}} thanked you for your post",
+    "endorsed": "{{name}} endorsed your post",
+    "bodyMessage": "Sent you a message",
+    "bodyPhoto": "Sent you a photo",
+    "bodyFile": "Sent you a file",
+    "someone": "Someone"
   }
 }

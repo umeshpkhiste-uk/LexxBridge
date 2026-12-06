@@ -115,7 +115,10 @@ export default function HomeScreen() {
       listConversations(),
     ]).then(([profile, agenda, caseList, pending, hearings, conversations]) => {
       if (profile.status === "fulfilled") setName(profile.value.full_name);
-      if (agenda.status === "fulfilled") setTodayItems(agenda.value);
+      // Like upcoming hearings and reminders: a cancelled or adjourned hearing,
+      // or anything on a handed-over case, isn't on today's schedule.
+      if (agenda.status === "fulfilled")
+        setTodayItems(agenda.value.filter((i) => !i.caseArchived && !(i.type === "hearing" && ["cancelled", "adjourned"].includes(i.status))));
       if (caseList.status === "fulfilled") setCases(caseList.value);
       if (pending.status === "fulfilled") setPendingByCase(pending.value);
       if (hearings.status === "fulfilled") setUpcoming(hearings.value);

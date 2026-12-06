@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 ### Fixed
 - Deleting your account, or a network post, left its photos, videos and files online at their public links, and a replaced profile photo was never removed: the app wasn't allowed to list those files, so it silently deleted none. They are now removed (0104).
 - Hindi and Marathi: "Change photo" and "Save changes" on the profile screen were still in English.
+- Home's "Today" list showed hearings that had been cancelled or adjourned, and items on handed-over cases, as if they were still on; they're now left out (the calendar still shows them with their status).
 - Hindi and Marathi: the "Check your email" page opened by the sign-up confirmation link, and the "Login email" label on your profile, were in English; so were screen-reader labels ("Go back", "Close menu", "Close", "Online", "Language").
 - Hindi and Marathi: the Notifications list and in-app banners were in English ("Vikram Joshi sent you a message", "… commented on your post", connection requests, follows, reactions). They now follow the app language. (Phone push notifications, once set up, are still English.)
 - A message that arrived (or one of yours that finished sending) in the moment a chat was still opening could be missing until the chat was reopened.

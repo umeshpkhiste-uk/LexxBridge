@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { forwardRef, useState } from "react";
 import { StyleSheet, Text, TextInput, TextInputProps, View, type TextInputInstance } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";

@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, type ErrorBoundaryProps } from "expo-router";
 import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";

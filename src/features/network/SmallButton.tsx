@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, StyleSheet, Text } from "react-native";
 import { useGuardedPress } from "@/shared/lib/useGuardedPress";
 import { useTheme } from "@/shared/ui/theme";

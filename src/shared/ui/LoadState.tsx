@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useNetworkState } from "expo-network";
 import { ActivityIndicator, StyleProp, Text, View, ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";

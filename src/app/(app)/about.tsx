@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Constants from "expo-constants";
 import * as WebBrowser from "expo-web-browser";
 import { ScrollView, Text, View } from "react-native";

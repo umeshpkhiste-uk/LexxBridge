@@ -24,6 +24,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - After the first login on a phone, the app offers once to set a 6-digit MPIN, then fingerprint / Face ID, so later opens skip the password.
 
 ### Changed
+- The app is about 4 MB smaller: it no longer bundles 18 icon fonts it never used (only Ionicons is used).
 - Marking a hearing completed: the "Next hearing" date can't be today; choosing today shows "The next hearing can't be today. Choose a later date."
 - Monthly plan price lowered from ₹499 to ₹299 a month (website; the app shows the live Razorpay plan price).
 - Expo packages updated to the versions SDK 58 expects; critical/high dependency advisories resolved.

@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import type { BottomTabBarProps } from "expo-router/tabs";
 import { useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type ViewInstance } from "react-native";

@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { StyleProp, Text, View, ViewStyle } from "react-native";
 import { useTranslation } from "react-i18next";
 import { localizeMessage } from "@/shared/lib/errors";

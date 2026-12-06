@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { Modal, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";

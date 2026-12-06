@@ -118,6 +118,10 @@ export const VALIDATION_KEYS: Record<string, string> = {
   "Enter a valid 15-character GSTIN, e.g. 27AAAAA0000A1Z5": "valid.gstin",
   "Enter a valid 10-character PAN, e.g. ABCDE1234F": "valid.pan",
   "Enter a valid UPI ID, e.g. yourname@okaxis": "valid.upi",
+  // App lock rules (applock/rules.ts) a user can actually hit.
+  "Avoid a PIN of one repeated digit": "valid.pinRepeated",
+  "Avoid a simple sequence like 123456": "valid.pinSequence",
+  "Connect at least 4 dots": "lock.connect4",
 };
 
 /** A fixed message (above, or a form validation message) in the app

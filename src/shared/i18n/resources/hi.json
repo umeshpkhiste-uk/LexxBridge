@@ -548,7 +548,9 @@
     "caseNumber": "CNR (16 अक्षरों का कोड) या NUMBER/YEAR इस्तेमाल करें, जैसे W.P.(C) 1234/2025 या DLST010012342024",
     "gstin": "मान्य 15 अक्षरों का GSTIN दर्ज करें, जैसे 27AAAAA0000A1Z5",
     "pan": "मान्य 10 अक्षरों का PAN दर्ज करें, जैसे ABCDE1234F",
-    "upi": "मान्य UPI ID दर्ज करें, जैसे yourname@okaxis"
+    "upi": "मान्य UPI ID दर्ज करें, जैसे yourname@okaxis",
+    "pinRepeated": "एक ही अंक दोहराने वाला PIN न रखें",
+    "pinSequence": "123456 जैसा आसान क्रम न रखें"
   },
   "field": {
     "showPassword": "पासवर्ड दिखाएँ",

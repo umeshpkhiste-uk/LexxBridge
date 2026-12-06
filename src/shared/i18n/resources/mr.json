@@ -548,7 +548,9 @@
     "caseNumber": "CNR (16 अक्षरी कोड) किंवा NUMBER/YEAR वापरा, उदा. W.P.(C) 1234/2025 किंवा DLST010012342024",
     "gstin": "वैध 15 अक्षरी GSTIN टाका, उदा. 27AAAAA0000A1Z5",
     "pan": "वैध 10 अक्षरी PAN टाका, उदा. ABCDE1234F",
-    "upi": "वैध UPI ID टाका, उदा. yourname@okaxis"
+    "upi": "वैध UPI ID टाका, उदा. yourname@okaxis",
+    "pinRepeated": "एकच अंक पुन्हा पुन्हा असलेला PIN टाळा",
+    "pinSequence": "123456 सारखा सोपा क्रम टाळा"
   },
   "field": {
     "showPassword": "पासवर्ड दाखवा",

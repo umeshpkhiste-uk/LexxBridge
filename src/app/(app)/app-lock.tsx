@@ -12,7 +12,7 @@ import { authenticateBiometric, enableBiometric, getBiometricSupport } from "@/f
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { Button } from "@/shared/ui/Button";
 import { SettingsGroup, SettingsRow } from "@/shared/ui/SettingsGroup";
-import { friendlyErrorMessage } from "@/shared/lib/errors";
+import { friendlyErrorMessage, localizeMessage } from "@/shared/lib/errors";
 import { LoadState } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
 
@@ -88,7 +88,7 @@ export default function AppLockScreen() {
     if (step.kind === "enter") {
       if (problem) {
         setPin("");
-        return setMessage(problem);
+        return setMessage(localizeMessage(problem));
       }
       return go({ kind: "confirm", method: step.method, first: secret });
     }

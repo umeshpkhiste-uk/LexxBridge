@@ -1,4 +1,4 @@
-import { dateLocale } from "@/shared/i18n/instance";
+import { dateLocale, t } from "@/shared/i18n/instance";
 /** Formatting and list-building helpers for the chat screens. */
 
 function startOfDay(date: Date) {
@@ -9,8 +9,8 @@ function startOfDay(date: Date) {
 export function dayLabel(iso: string, now: Date = new Date()): string {
   const date = new Date(iso);
   const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000);
-  if (days === 0) return "Today";
-  if (days === 1) return "Yesterday";
+  if (days === 0) return t("common.today");
+  if (days === 1) return t("common.yesterday");
   if (days > 1 && days < 7) return date.toLocaleDateString(dateLocale(), { weekday: "long" });
   return date.toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" });
 }
@@ -22,11 +22,9 @@ export function bubbleTime(iso: string): string {
 
 /** Chat-list timestamp: time today, "Yesterday", weekday, or short date. */
 export function listTime(iso: string, now: Date = new Date()): string {
-  const label = dayLabel(iso, now);
-  if (label === "Today") return bubbleTime(iso);
-  if (label === "Yesterday") return label;
   const days = Math.round((startOfDay(now) - startOfDay(new Date(iso))) / 86_400_000);
-  if (days < 7) return label;
+  if (days === 0) return bubbleTime(iso);
+  if (days < 7) return dayLabel(iso, now);
   return new Date(iso).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" });
 }
 

@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 ### Fixed
 - Signing out from the lock screen (including after too many wrong PIN tries) or declining the updated policies left the phone receiving that account's notifications; it now stops them. A second account signing in on the same phone now gets its notifications instead of none (0098).
 - Pinning a chat that was already pinned on another device showed an error.
+- A chat message sent on a weak connection could arrive twice: if it reached the server but the reply was lost, retrying (or reconnecting) sent it again. A retry is now recognised as the same message.
 - A client's payment summary and statement counted only their latest 100 transactions, so a long-running client with more could show too little received and too much pending; all transactions now count.
 - Deleting your account now also deletes files attached to your network posts (they were left behind).
 - Chat photos and files are now end-to-end encrypted like message text, as the Privacy Policy says: each file is encrypted on the phone with its own key before upload, and its name travels inside the encrypted message, so the server stores neither the readable file nor its name. Sending a file to someone who hasn't set up secure messaging now asks them to open the app first, as text messages already did. On phones, a received file opens through the share sheet ("Open with…").

@@ -105,11 +105,18 @@ export async function listConversations(): Promise<ConversationSummary[]> {
 export async function listConversationsWithHidden(): Promise<{ conversations: ConversationSummary[]; hiddenPartnerIds: string[] }> {
   const me = await currentUserId();
 
+  // Each chat's newest message comes embedded (limit 1 per chat). Fetching
+  // every message of every chat hit the 1000-row cap, so older chats lost
+  // their preview and a deleted chat with new messages could stay hidden.
   const { data: rows, error } = await supabase
     .from("conversations")
-    .select("id, participant_one_id, participant_two_id, last_message_at")
+    .select(
+      "id, participant_one_id, participant_two_id, last_message_at, messages(conversation_id, content, nonce, is_deleted, sender_id, read_at, created_at, attachment_kind)",
+    )
     .or(`participant_one_id.eq.${me},participant_two_id.eq.${me}`)
     .order("last_message_at", { ascending: false })
+    .order("created_at", { referencedTable: "messages", ascending: false })
+    .limit(1, { referencedTable: "messages" })
     .limit(100);
   if (error) throw new Error(error.message);
   if (!rows.length) return { conversations: [], hiddenPartnerIds: [] };
@@ -117,14 +124,9 @@ export async function listConversationsWithHidden(): Promise<{ conversations: Co
   const otherIds = rows.map((r) => (r.participant_one_id === me ? r.participant_two_id : r.participant_one_id));
   const conversationIds = rows.map((r) => r.id);
 
-  const [profilesResult, phonesResult, lastMessagesResult, unreadResult, clearedAtById, pinnedAtById] = await Promise.all([
+  const [profilesResult, phonesResult, unreadResult, clearedAtById, pinnedAtById] = await Promise.all([
     supabase.from("public_advocate_profiles").select("id, full_name, profile_photo_url, messaging_public_key").in("id", otherIds),
     supabase.rpc("connection_phone_numbers", { p_ids: otherIds }),
-    supabase
-      .from("messages")
-      .select("conversation_id, content, nonce, is_deleted, sender_id, read_at, created_at, attachment_kind")
-      .in("conversation_id", conversationIds)
-      .order("created_at", { ascending: false }),
     supabase
       .from("messages")
       .select("conversation_id, created_at")
@@ -136,7 +138,6 @@ export async function listConversationsWithHidden(): Promise<{ conversations: Co
   ]);
   if (profilesResult.error) throw new Error(profilesResult.error.message);
   if (phonesResult.error) throw new Error(phonesResult.error.message);
-  if (lastMessagesResult.error) throw new Error(lastMessagesResult.error.message);
   if (unreadResult.error) throw new Error(unreadResult.error.message);
 
   const phoneById = new Map((phonesResult.data as { id: string; phone: string }[]).map((p) => [p.id, p.phone]));
@@ -148,9 +149,12 @@ export async function listConversationsWithHidden(): Promise<{ conversations: Co
     const clearedAt = clearedAtById.get(m.conversation_id);
     return !clearedAt || new Date(m.created_at).getTime() > new Date(clearedAt).getTime();
   };
-  const lastMessageByConversation = new Map<string, (typeof lastMessagesResult.data)[number]>();
-  for (const m of lastMessagesResult.data) {
-    if (!lastMessageByConversation.has(m.conversation_id) && isVisible(m)) lastMessageByConversation.set(m.conversation_id, m);
+  // The newest message is visible exactly when any message after the
+  // "Delete chat" time exists, so checking just it is enough.
+  const lastMessageByConversation = new Map<string, (typeof rows)[number]["messages"][number]>();
+  for (const r of rows) {
+    const m = r.messages[0];
+    if (m && isVisible(m)) lastMessageByConversation.set(r.id, m);
   }
   const unreadCountByConversation = new Map<string, number>();
   for (const m of unreadResult.data) {

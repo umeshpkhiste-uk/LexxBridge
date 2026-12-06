@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Comments by an advocate you blocked (or who blocked you) still showed under posts of advocates you're both connected to; they're now hidden.
 - Payment statement, custom range: picking the end date before the start date gave a statement of the start date alone, headed with the reversed range ("10 Dec – 1 Dec"). The dates are now swapped, so it covers 1–10 Dec.
 - Blocking a connected advocate left you connected: they kept seeing your phone number in their Connections. Blocking now ends the connection (and any pending request) and your follow of them.
 - Language setting: it offered Gujarati, Tamil, Telugu, Kannada, Bengali, Malayalam and Punjabi (when on your profile), though only a few labels are translated into them, so the app stayed almost all English. It now offers only English, Hindi and Marathi; anyone who had picked another language is back in English. English is always offered too — someone whose profile listed only Hindi or Marathi couldn't switch back to English.

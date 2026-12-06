@@ -350,12 +350,24 @@ export type PostComment = {
 export async function listComments(postId: string): Promise<PostComment[]> {
   const me = await currentUserId();
 
-  const { data: comments, error } = await supabase
+  const { data, error } = await supabase
     .from("comments")
     .select("id, post_id, author_id, content, created_at, updated_at")
     .eq("post_id", postId)
     .order("created_at", { ascending: true });
   if (error) throw new Error(error.message);
+  let comments = data;
+  if (!comments.length) return [];
+
+  // Hide comments by anyone I've blocked or who blocked me (under a third
+  // advocate's post the database still shows them).
+  const { data: blockRows, error: blockError } = await supabase
+    .from("blocks")
+    .select("blocker_id, blocked_id")
+    .or(`blocker_id.eq.${me},blocked_id.eq.${me}`);
+  if (blockError) throw new Error(blockError.message);
+  const blocked = new Set(blockRows.map((b) => (b.blocker_id === me ? b.blocked_id : b.blocker_id)));
+  comments = comments.filter((c) => !blocked.has(c.author_id));
   if (!comments.length) return [];
 
   const commentIds = comments.map((c) => c.id);

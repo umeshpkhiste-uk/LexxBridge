@@ -35,6 +35,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Network posts with several files: if one file failed (e.g. over 20 MB), the post was cancelled but the files that had already uploaded stayed online at their public links. They are now removed too, and a file over 20 MB is refused before anything is uploaded.
 - Payment reminders ("Hearing tomorrow — ₹X pending"): a reminder kept firing after its hearing was cancelled or the case handed over, and a hearing moved to a new date was reminded on the old date only. The amount shown is now also current. After signing out, the previous account's payment reminders (with case name and amount) no longer appear on the phone.
 - Connections: the sender of a connection request could mark it accepted themselves (seeing the other advocate's phone number and connections-only posts without their consent). Only the person who receives a request can now accept or decline it (0103). After a request was declined, tapping Connect showed an error for both advocates forever; it now sends a new request.
 - A case with more than one hearing scheduled showed "Not scheduled" once the first of them had passed; it now moves on to the next scheduled hearing within the hour (0101).

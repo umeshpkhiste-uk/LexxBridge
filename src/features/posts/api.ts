@@ -210,6 +210,8 @@ export async function createPost(input: {
   files?: PickedFile[];
 }): Promise<void> {
   const me = await currentUserId();
+  const tooBig = input.files?.find((f) => f.size && f.size > MAX_ATTACHMENT_BYTES);
+  if (tooBig) throw new UserFacingError(`${tooBig.name} is larger than the 20 MB attachment limit.`);
 
   let imagePath: string | null = null;
   if (input.imageUri) {
@@ -249,17 +251,20 @@ export async function createPost(input: {
 
   const files = input.files ?? [];
   if (files.length) {
-    try {
-      await Promise.all(files.map((f) => addPostAttachment(post.id, me, f)));
-    } catch (err) {
-      await deletePost({ id: post.id, image_path: imagePath, video_path: videoPath });
-      throw err;
+    // Wait for every upload, then remove the ones that did land if any failed
+    // (they were left behind in the public bucket).
+    const results = await Promise.allSettled(files.map((f) => addPostAttachment(post.id, me, f)));
+    const failed = results.find((r) => r.status === "rejected");
+    if (failed) {
+      const uploaded = results.flatMap((r) => (r.status === "fulfilled" ? [{ file_path: r.value }] : []));
+      await deletePost({ id: post.id, image_path: imagePath, video_path: videoPath, attachments: uploaded as PostAttachment[] });
+      throw failed.reason;
     }
   }
 }
 
-async function addPostAttachment(postId: string, authorId: string, file: PickedFile): Promise<void> {
-  if (file.size && file.size > MAX_ATTACHMENT_BYTES) throw new UserFacingError(`${file.name} is larger than the 20 MB attachment limit.`);
+/** Uploads one attachment and returns its storage path. */
+async function addPostAttachment(postId: string, authorId: string, file: PickedFile): Promise<string> {
   const safeName = file.name.replace(/[^\w.\-]+/g, "_").slice(-80) || "file";
   const path = `${authorId}/${postId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
   const base64 = await fileUriToBase64(file.uri);
@@ -274,6 +279,7 @@ async function addPostAttachment(postId: string, authorId: string, file: PickedF
     await supabase.storage.from(ATTACHMENT_BUCKET).remove([path]);
     throw new Error(error.message);
   }
+  return path;
 }
 
 /** A post counts as edited when it changed after publishing (a small grace

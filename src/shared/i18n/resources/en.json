@@ -727,7 +727,8 @@
     "ordersPh": "e.g. Interim stay granted till next date",
     "nextAction": "Next action",
     "nextActionPh": "e.g. File rejoinder before next hearing",
-    "complete": "Mark hearing completed"
+    "complete": "Mark hearing completed",
+    "nextNotToday": "The next hearing can't be today. Choose a later date."
   },
   "net": {
     "startConversation": "Start a conversation",

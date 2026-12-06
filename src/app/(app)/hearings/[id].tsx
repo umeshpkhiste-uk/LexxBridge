@@ -50,6 +50,10 @@ export default function HearingDetailScreen() {
 
   const handleComplete = async () => {
     if (!hearing) return;
+    if (nextHearingAt && nextHearingAt.toDateString() === new Date().toDateString()) {
+      setError(t("hearingDetail.nextNotToday"));
+      return;
+    }
 
     setError(null);
     setIsSubmitting(true);

@@ -15,6 +15,7 @@ import { useTheme } from "@/shared/ui/theme";
 import { LegalLanguagePicker } from "./LegalLanguagePicker";
 import { LegalPage } from "./LegalPage";
 import { defaultLegalLanguage, LEGAL_UI, LegalDoc, LegalLanguage } from "./legalI18n";
+import { t } from "@/shared/i18n/instance";
 
 const COPY: Record<
   LegalLanguage,
@@ -185,7 +186,7 @@ export function ConsentScreen() {
             onLongPress={holdLabel("Go back")}
             hitSlop={12}
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={t("ledger.goBack")}
           >
             <Ionicons name="chevron-back" size={26} color={colors.textPrimary} />
           </Pressable>

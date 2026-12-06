@@ -190,7 +190,7 @@ export function SelectField<T extends string>({
             overlayRef.current?.measureInWindow((x, y) => setOrigin({ x, y }))
           }
           onPress={() => setOpen(false)}
-          accessibilityLabel="Close"
+          accessibilityLabel={t("common.close")}
         >
           {anchor && origin
             ? (() => {

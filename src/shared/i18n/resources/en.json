@@ -102,7 +102,9 @@
     "noCasesYet": "No cases yet",
     "editItem": "Edit {{name}}",
     "save": "Save",
-    "close": "Close"
+    "close": "Close",
+    "closeMenu": "Close menu",
+    "online": "Online"
   },
   "load": {
     "offlineTitle": "You're offline",
@@ -1348,5 +1350,9 @@
     "bodyPhoto": "Sent you a photo",
     "bodyFile": "Sent you a file",
     "someone": "Someone"
+  },
+  "verifyEmail": {
+    "body": "We sent a confirmation link to your email address. Verify it, then sign in to continue.",
+    "button": "Go to sign in"
   }
 }

@@ -1,6 +1,7 @@
 import { View } from "react-native";
 import { useTheme } from "@/shared/ui/theme";
 import { useIsOnline } from "./PresenceProvider";
+import { t } from "@/shared/i18n/instance";
 
 /**
  * Green "online" dot for the bottom-right corner of an avatar. Renders
@@ -14,7 +15,7 @@ export function OnlineDot({ userId, avatarSize, inset = 0 }: { userId: string | 
   const size = Math.max(10, Math.round(avatarSize * 0.26));
   return (
     <View
-      accessibilityLabel="Online"
+      accessibilityLabel={t("common.online")}
       style={{
         position: "absolute",
         right: inset - size * 0.15,

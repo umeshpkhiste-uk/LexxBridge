@@ -254,7 +254,7 @@ export function ProfileDocket({ profile, email, audience, caseCount, connections
         <Section icon="home-outline" title={t("pe.chambers")} trailingIcon="lock-closed-outline">
           <View style={{ gap: spacing.sm }}>
             <ContactRow icon="business-outline" label={t("pd.courtChambers")} value={profile.chamber_address} />
-            <ContactRow icon="mail-outline" label="Login email" value={email} masked={email ? maskEmail(email) : null} />
+            <ContactRow icon="mail-outline" label={t("settings.loginEmail")} value={email} masked={email ? maskEmail(email) : null} />
             <ContactRow icon="call-outline" label={t("pd.mobile")} value={profile.phone} masked={profile.phone ? maskPhone(profile.phone) : null} />
             <ContactRow icon="cash-outline" label="UPI ID" value={profile.upi_id} />
           </View>

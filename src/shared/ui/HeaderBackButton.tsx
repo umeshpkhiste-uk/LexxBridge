@@ -4,6 +4,7 @@ import { Pressable } from "react-native";
 import { useGuardedPress } from "@/shared/lib/useGuardedPress";
 import { useTheme } from "./theme";
 import { holdLabel } from "./HoldLabel";
+import { t } from "@/shared/i18n/instance";
 
 /**
  * Back arrow for stack headers. Modal screens get no native back button on
@@ -19,7 +20,7 @@ export function HeaderBackButton() {
       onPress={onPress}
       hitSlop={12}
       accessibilityRole="button"
-      accessibilityLabel="Go back"
+      accessibilityLabel={t("ledger.goBack")}
       style={{ paddingRight: 8 }}
     >
       <Ionicons name="chevron-back" size={26} color={colors.textPrimary} />

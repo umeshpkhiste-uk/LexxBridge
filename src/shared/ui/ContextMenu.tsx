@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { SheetAction } from "./ActionSheet";
 import type { MenuAnchor } from "./menuAnchor";
 import { useTheme } from "./theme";
+import { t } from "@/shared/i18n/instance";
 
 export { anchorFromEvent, measureAnchor, type MenuAnchor } from "./menuAnchor";
 
@@ -71,7 +72,7 @@ export function ContextMenu({ visible, anchor, title, actions, onClose }: Props)
 
   return (
     <Modal visible transparent animationType="none" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close menu">
+      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t("common.closeMenu")}>
         <View
           onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}
           style={[

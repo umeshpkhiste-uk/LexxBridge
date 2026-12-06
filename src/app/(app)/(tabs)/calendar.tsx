@@ -10,6 +10,7 @@ import { MonthCalendar, startOfDay } from "@/features/calendar/MonthCalendar";
 import { fromDateParam } from "@/shared/lib/format";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { useTheme } from "@/shared/ui/theme";
+import { t } from "@/shared/i18n/instance";
 
 
 export default function CalendarScreen() {
@@ -68,7 +69,7 @@ export default function CalendarScreen() {
         <Pressable
           onPress={() => (router.canGoBack() ? router.back() : router.navigate("/(app)/(tabs)"))}
           hitSlop={10}
-          accessibilityLabel="Go back"
+          accessibilityLabel={t("ledger.goBack")}
           style={[styles.backRow, { marginBottom: spacing.md }]}
         >
           <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />

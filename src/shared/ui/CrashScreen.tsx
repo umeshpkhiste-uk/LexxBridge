@@ -9,6 +9,7 @@ import { isStaleBundleError } from "@/shared/lib/staleBundle";
 import { holdLabel } from "./HoldLabel";
 import { ErrorView, LoadingView } from "./LoadState";
 import { useTheme } from "./theme";
+import { t } from "@/shared/i18n/instance";
 
 const RELOAD_KEY = "crash.staleReloadAt";
 
@@ -58,7 +59,7 @@ export function CrashScreen({ error, retry }: ErrorBoundaryProps) {
         onLongPress={holdLabel("Go back")}
         hitSlop={12}
         accessibilityRole="button"
-        accessibilityLabel="Go back"
+        accessibilityLabel={t("ledger.goBack")}
         style={{ position: "absolute", zIndex: 1, top: insets.top + 12, left: 16 }}
       >
         <Ionicons name="chevron-back" size={26} color={colors.textPrimary} />

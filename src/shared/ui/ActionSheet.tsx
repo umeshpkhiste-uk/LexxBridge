@@ -5,6 +5,7 @@ import { Pressable } from "@/shared/ui/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AppModal } from "./AppModal";
 import { useTheme } from "./theme";
+import { t } from "@/shared/i18n/instance";
 
 export type SheetAction = {
   label: string;
@@ -41,7 +42,7 @@ export function ActionSheet({ visible, title, actions, onClose }: Props) {
   }, [visible, title]);
 
   const content = (
-    <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Close menu">
+    <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={t("common.closeMenu")}>
       <Pressable
         style={[
           styles.sheet,

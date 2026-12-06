@@ -13,26 +13,62 @@ const SECRET_KEY_STORE_KEY = "messaging-secret-key-v1";
 // swaps in a different storage adapter for web. localStorage isn't
 // OS-keychain-backed, but the key still never leaves the device, which is
 // what actually matters for this protocol.
-async function getStoredSecretKey(): Promise<string | null> {
+async function readItem(name: string): Promise<string | null> {
   if (Platform.OS === "web") {
     try {
-      return window.localStorage.getItem(SECRET_KEY_STORE_KEY);
+      return window.localStorage.getItem(name);
     } catch {
       return null;
     }
   }
-  return SecureStore.getItemAsync(SECRET_KEY_STORE_KEY);
+  return SecureStore.getItemAsync(name);
 }
 
-async function storeSecretKey(value: string): Promise<void> {
+async function writeItem(name: string, value: string): Promise<void> {
   if (Platform.OS === "web") {
-    window.localStorage.setItem(SECRET_KEY_STORE_KEY, value);
+    window.localStorage.setItem(name, value);
     return;
   }
-  await SecureStore.setItemAsync(SECRET_KEY_STORE_KEY, value);
+  await SecureStore.setItemAsync(name, value);
 }
 
-let cachedKeyPair: nacl.BoxKeyPair | null = null;
+async function removeItem(name: string): Promise<void> {
+  if (Platform.OS === "web") {
+    window.localStorage.removeItem(name);
+    return;
+  }
+  await SecureStore.deleteItemAsync(name);
+}
+
+/** One key per account: with one key per device, a second account signing
+ * in on the same phone reused (and published, and backed up) the first
+ * account's key, and was never offered its own backup. */
+const storeName = (userId: string) => `${SECRET_KEY_STORE_KEY}-${userId}`;
+
+async function sessionUserId(): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  const id = data.session?.user.id;
+  if (!id) throw new Error("Not signed in");
+  return id;
+}
+
+async function getStoredSecretKey(userId: string): Promise<string | null> {
+  const own = await readItem(storeName(userId));
+  if (own) return own;
+  // The old single per-device key goes to the first account to open the app
+  // after the update — on a personal phone, the owner who was signed in.
+  const legacy = await readItem(SECRET_KEY_STORE_KEY);
+  if (!legacy) return null;
+  await writeItem(storeName(userId), legacy);
+  await removeItem(SECRET_KEY_STORE_KEY);
+  return legacy;
+}
+
+async function storeSecretKey(userId: string, value: string): Promise<void> {
+  await writeItem(storeName(userId), value);
+}
+
+let cached: { userId: string; keyPair: nacl.BoxKeyPair } | null = null;
 const publicKeyCache = new Map<string, string | null>();
 
 function toBase64(bytes: Uint8Array): string {
@@ -55,12 +91,13 @@ function fromBase64(value: string): Uint8Array {
  * actually end-to-end: there is no server-side copy to recover from.
  */
 export async function ensureKeyPair(): Promise<nacl.BoxKeyPair> {
-  if (cachedKeyPair) return cachedKeyPair;
+  const userId = await sessionUserId();
+  if (cached?.userId === userId) return cached.keyPair;
 
-  const stored = await getStoredSecretKey();
+  const stored = await getStoredSecretKey(userId);
   const keyPair = stored ? nacl.box.keyPair.fromSecretKey(fromBase64(stored)) : nacl.box.keyPair();
-  if (!stored) await storeSecretKey(toBase64(keyPair.secretKey));
-  cachedKeyPair = keyPair;
+  if (!stored) await storeSecretKey(userId, toBase64(keyPair.secretKey));
+  cached = { userId, keyPair };
   await publishPublicKey(keyPair);
   return keyPair;
 }
@@ -69,8 +106,9 @@ export async function ensureKeyPair(): Promise<nacl.BoxKeyPair> {
  * generating one if it doesn't — used to decide whether a backup needs to
  * be restored before `ensureKeyPair()` would otherwise mint a fresh one. */
 export async function hasLocalKey(): Promise<boolean> {
-  if (cachedKeyPair) return true;
-  return (await getStoredSecretKey()) !== null;
+  const userId = await sessionUserId();
+  if (cached?.userId === userId) return true;
+  return (await getStoredSecretKey(userId)) !== null;
 }
 
 async function publishPublicKey(keyPair: nacl.BoxKeyPair): Promise<void> {
@@ -206,8 +244,8 @@ export async function restoreKeyPairFromBackup(userId: string, passphrase: strin
   if (!opened) return false;
 
   const keyPair = nacl.box.keyPair.fromSecretKey(opened);
-  await storeSecretKey(toBase64(keyPair.secretKey));
-  cachedKeyPair = keyPair;
+  await storeSecretKey(userId, toBase64(keyPair.secretKey));
+  cached = { userId, keyPair };
   await publishPublicKey(keyPair);
   return true;
 }

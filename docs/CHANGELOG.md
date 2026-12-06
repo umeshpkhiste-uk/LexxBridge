@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Hindi and Marathi: Change password showed its errors ("Choose a password that's different from your current one", slow-network) in English.
 - Marking a pending fee as partly received on a weak connection: if the payment reached the server but the reply was lost, tapping Save again recorded it a second time (and lowered the pending amount twice). A retry from the same screen is now recognised as the same payment.
 - Marking a hearing completed with a "Next hearing" date only noted the date on the old hearing: no new hearing was scheduled, so the case showed "Not scheduled" and the date was missing from the calendar, Home and reminders. It now schedules the next hearing (same court and courtroom).
 - A to-do added from a day's to-do list reminded at 11 PM the night before instead of 9 AM on its day.

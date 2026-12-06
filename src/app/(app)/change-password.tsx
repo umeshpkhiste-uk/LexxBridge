@@ -14,7 +14,7 @@ import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { Button } from "@/shared/ui/Button";
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { TextField } from "@/shared/ui/TextField";
-import { NETWORK_ERROR_MESSAGE } from "@/shared/lib/errors";
+import { localizeMessage, NETWORK_ERROR_MESSAGE } from "@/shared/lib/errors";
 import { useTheme } from "@/shared/ui/theme";
 
 const schema = z
@@ -156,7 +156,7 @@ export default function ChangePasswordScreen() {
         )}
       />
 
-      {submitError ? <Text style={[typography.caption, { color: colors.danger, marginBottom: spacing.md }]}>{submitError}</Text> : null}
+      {submitError ? <Text style={[typography.caption, { color: colors.danger, marginBottom: spacing.md }]}>{localizeMessage(submitError)}</Text> : null}
 
       <Button label={t("reset.update")} onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
 

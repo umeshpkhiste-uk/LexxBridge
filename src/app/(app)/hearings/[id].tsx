@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
-import { completeHearing, getHearing, Hearing } from "@/features/hearings/api";
+import { completeHearing, createHearing, getHearing, Hearing } from "@/features/hearings/api";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
@@ -62,6 +62,11 @@ export default function HearingDetailScreen() {
         nextAction,
         nextHearingAt,
       });
+      // The next date must be its own hearing, or the case shows "Not
+      // scheduled" and nothing is in the calendar or reminded.
+      if (nextHearingAt) {
+        await createHearing({ caseId: hearing.case_id, hearingAt: nextHearingAt, court: hearing.court ?? undefined, courtroom: hearing.courtroom ?? undefined });
+      }
       router.back();
     } catch (err) {
       setError(friendlyErrorMessage(err));

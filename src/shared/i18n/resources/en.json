@@ -1370,6 +1370,7 @@
   "ufe": {
     "videoTooLarge": "This video is larger than the upload limit (50 MB).",
     "videoMax": "Videos must be smaller than 50 MB.",
+    "documentMax": "Files must be under 50 MB.",
     "fileTooLarge": "{{name}} is larger than the 20 MB attachment limit.",
     "postEmpty": "Post can't be empty",
     "commentEmpty": "Comment can't be empty",

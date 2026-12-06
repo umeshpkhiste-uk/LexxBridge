@@ -1,6 +1,12 @@
 import { decode } from "base64-arraybuffer";
 import { fileUriToBase64 } from "@/shared/lib/fileBase64";
+import { UserFacingError } from "@/shared/lib/errors";
 import { supabase } from "@/shared/lib/supabase";
+import { t } from "@/shared/i18n/instance";
+
+/** The project-wide upload limit (the documents bucket has none of its own):
+ * a bigger file failed with "Something went wrong". */
+export const MAX_DOCUMENT_BYTES = 50 * 1024 * 1024;
 
 export type DocumentCategory =
   | "pleadings" | "orders" | "evidence" | "agreements" | "notices" | "identification" | "correspondence" | "other";
@@ -40,6 +46,7 @@ export async function uploadDocument(input: {
   fileSize?: number;
   category: DocumentCategory;
 }): Promise<CaseDocument> {
+  if (input.fileSize && input.fileSize > MAX_DOCUMENT_BYTES) throw new UserFacingError(t("ufe.documentMax"));
   const { data: userData, error: userError } = await supabase.auth.getUser();
   if (userError || !userData.user) throw new Error(userError?.message ?? "Not signed in");
 

@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Marking a pending fee as partly received on a weak connection: if the payment reached the server but the reply was lost, tapping Save again recorded it a second time (and lowered the pending amount twice). A retry from the same screen is now recognised as the same payment.
 - Marking a hearing completed with a "Next hearing" date only noted the date on the old hearing: no new hearing was scheduled, so the case showed "Not scheduled" and the date was missing from the calendar, Home and reminders. It now schedules the next hearing (same court and courtroom).
 - A to-do added from a day's to-do list reminded at 11 PM the night before instead of 9 AM on its day.
 - Phone reminders were only updated when the app was opened: a hearing, meeting or to-do added just before leaving the app got no reminder, and a to-do marked done or deleted still reminded, until the app was opened again. They now update on leaving the app too, and opening the app offline no longer wipes the existing reminders.

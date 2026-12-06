@@ -1,3 +1,4 @@
+import * as Crypto from "expo-crypto";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
@@ -44,6 +45,8 @@ export default function EditPendingPaymentScreen() {
   const [attempt, setAttempt] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [amountTouched, setAmountTouched] = useState(false);
+  // One key per visit: tapping Save again after a lost reply replays it instead of paying twice.
+  const [paymentKey] = useState(() => Crypto.randomUUID());
 
   useEffect(() => {
     getTransaction(id)
@@ -97,7 +100,7 @@ export default function EditPendingPaymentScreen() {
     setIsSubmitting(true);
     try {
       if (category !== tx.category) await updateTransactionCategory(tx.id, category);
-      if (status === "received") await recordPartialPayment(tx.id, received, { paymentMethod, receipt });
+      if (status === "received") await recordPartialPayment(tx.id, received, { paymentMethod, receipt, idempotencyKey: paymentKey });
       router.back();
     } catch (err) {
       setError(friendlyErrorMessage(err));

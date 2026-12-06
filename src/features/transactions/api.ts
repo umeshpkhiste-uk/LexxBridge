@@ -260,7 +260,12 @@ export async function getExpensePendingByCase(): Promise<Record<string, number>>
 export async function recordPartialPayment(
   transactionId: string,
   amountReceived: number,
-  options: { paymentMethod?: string | null; receipt?: { uri: string; mimeType: string } | null } = {},
+  options: {
+    paymentMethod?: string | null;
+    receipt?: { uri: string; mimeType: string } | null;
+    /** The same for every retry from one screen, so a resend after a lost reply isn't recorded twice. */
+    idempotencyKey?: string;
+  } = {},
 ): Promise<void> {
   let receiptPath: string | null = null;
   if (options.receipt) {
@@ -273,7 +278,7 @@ export async function recordPartialPayment(
     p_amount_received: amountReceived,
     p_payment_method: options.paymentMethod ?? null,
     p_receipt_path: receiptPath,
-    p_idempotency_key: Crypto.randomUUID(),
+    p_idempotency_key: options.idempotencyKey ?? Crypto.randomUUID(),
   });
   if (error) {
     if (receiptPath) await supabase.storage.from(RECEIPT_BUCKET).remove([receiptPath]);

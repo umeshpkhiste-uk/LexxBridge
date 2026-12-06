@@ -34,13 +34,17 @@ export default function TodoDayScreen() {
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const newInputRef = useRef<TextInputInstance>(null);
 
+  // Only the latest load may update the list: tapping days quickly let an
+  // earlier day's slower answer show under the newly selected day.
+  const loadId = useRef(0);
   const load = useCallback(() => {
+    const id = ++loadId.current;
     setIsLoading(true);
     setError(null);
     listTasksForDate(date)
-      .then(setItems)
-      .catch((err) => setError(friendlyErrorMessage(err)))
-      .finally(() => setIsLoading(false));
+      .then((tasks) => id === loadId.current && setItems(tasks))
+      .catch((err) => id === loadId.current && setError(friendlyErrorMessage(err)))
+      .finally(() => id === loadId.current && setIsLoading(false));
     // Also for the month calendar's dots, across the whole month, not just this day.
     listPendingTasks()
       .then(setPendingTasks)

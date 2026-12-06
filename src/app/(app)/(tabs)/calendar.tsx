@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -34,15 +34,19 @@ export default function CalendarScreen() {
     }
   }
 
+  // Only the latest load may update the screen: flipping months quickly let an
+  // earlier month's slower answer overwrite the month being looked at.
+  const loadId = useRef(0);
   const load = useCallback(() => {
+    const id = ++loadId.current;
     setIsLoading(true);
     setError(null);
     const from = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
     const to = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0, 23, 59, 59, 999);
     listAgendaItems({ from, to })
-      .then(setMonthItems)
-      .catch((err) => setError(friendlyErrorMessage(err)))
-      .finally(() => setIsLoading(false));
+      .then((items) => id === loadId.current && setMonthItems(items))
+      .catch((err) => id === loadId.current && setError(friendlyErrorMessage(err)))
+      .finally(() => id === loadId.current && setIsLoading(false));
   }, [visibleMonth]);
 
   useFocusEffect(

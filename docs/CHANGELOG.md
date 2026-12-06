@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Calendar and the day's to-do list: flipping months or days quickly on a slow connection could show an earlier month's hearings and meetings, or an earlier day's to-dos, under the one selected. Only the latest one now shows.
 - Log out signed you out on every device, not just this one, whenever Face ID or an app lock wasn't set (always on the web): logging out of lexxbridge.app on a computer also logged out your phone. It now signs out only the device you're on; Settings → "Sign out other devices" still signs out the rest.
 - Opening a sign-up confirmation or password-reset link with no internet said the link had expired, so people requested a new email for nothing. It now says the connection is the problem; the same link works once back online.
 - Message backup: turning it off said it was off even when removing the backup failed (e.g. offline), leaving the encrypted key backup on the server. It now shows an error so you can try again.

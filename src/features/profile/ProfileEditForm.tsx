@@ -266,7 +266,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
             </View>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={[typography.bodyStrong, { color: colors.brand }]}>{photoUrl ? "Change photo" : t("pe.addPhoto")}</Text>
+            <Text style={[typography.bodyStrong, { color: colors.brand }]}>{photoUrl ? t("cases.changePhoto") : t("pe.addPhoto")}</Text>
             <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("pe.photoTip")}</Text>
           </View>
         </Pressable>

@@ -98,7 +98,7 @@ export default function BasicInfoScreen() {
         <ProfileEditForm
           profile={profile}
           email={email}
-          submitLabel={isOnboarding ? t("basic.saveContinue") : "Save changes"}
+          submitLabel={isOnboarding ? t("basic.saveContinue") : t("caseForm.saveChanges")}
           secondaryLabel={isOnboarding ? t("basic.skip") : t("common.cancel")}
           extraOnSave={isOnboarding ? { onboarding_completed_at: new Date().toISOString() } : undefined}
           onSaved={(updated) => {

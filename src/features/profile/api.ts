@@ -114,6 +114,10 @@ export async function uploadProfilePhoto(uri: string, mimeType?: string | null):
 
   const url = supabase.storage.from(PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;
   await updateMyProfile({ profile_photo_url: url });
+  // Remove replaced photos: they stayed online at their public links (0104).
+  const { data: files } = await supabase.storage.from(PHOTO_BUCKET).list(me, { limit: 100 });
+  const old = (files ?? []).map((f) => `${me}/${f.name}`).filter((p) => p !== path);
+  if (old.length) await supabase.storage.from(PHOTO_BUCKET).remove(old).catch(() => {});
   return url;
 }
 

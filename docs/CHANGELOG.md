@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Chat: a long message in Hindi or Marathi (over about 1,500 letters) couldn't be sent or saved after editing — encrypted, it went over the server's size limit. The message box now stops at 1,490 characters, which always fits (it allowed 2,000).
 - A new post over 3,000 characters, a comment over 1,000 (on a post's own page or in the feed), a report reason over 1,000 or a Bar Council number over 100 failed with "Something went wrong"; those boxes now stop at the limit.
 - Comments by an advocate you blocked (or who blocked you) still showed under posts of advocates you're both connected to; they're now hidden.
 - Payment statement, custom range: picking the end date before the start date gave a statement of the start date alone, headed with the reversed range ("10 Dec – 1 Dec"). The dates are now swapped, so it covers 1–10 Dec.

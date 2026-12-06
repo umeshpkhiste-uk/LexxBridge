@@ -606,7 +606,9 @@ export default function ChatScreen() {
             placeholder={attachment ? t("chat.addCaption") : t("net.message")}
             placeholderTextColor={colors.textSecondary}
             multiline
-            maxLength={2000}
+            // Encrypted, a Hindi/Marathi letter (3 bytes) takes ~4 stored characters and the
+            // database allows 6000: 1490 always fits (2000 Hindi letters failed to send).
+            maxLength={1490}
             style={[typography.body, styles.input, { color: colors.textPrimary }]}
           />
           {!editing && !draft ? (

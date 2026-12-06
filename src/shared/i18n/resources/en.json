@@ -1354,5 +1354,12 @@
   "verifyEmail": {
     "body": "We sent a confirmation link to your email address. Verify it, then sign in to continue.",
     "button": "Go to sign in"
+  },
+  "hearingStatus": {
+    "scheduled": "Scheduled",
+    "completed": "Completed",
+    "adjourned": "Adjourned",
+    "cancelled": "Cancelled",
+    "unknown": "Status unknown"
   }
 }

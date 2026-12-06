@@ -100,6 +100,8 @@ export function DayAgenda({
                     <Text style={[typography.caption, { color: colors.textSecondary, marginTop: spacing.sm }]}>
                       {formatTime(item.at)}
                       {item.subtitle ? ` · ${item.subtitle}` : ""}
+                      {/* A hearing that's no longer ahead says so instead of looking scheduled. */}
+                      {item.type === "hearing" && item.status !== "scheduled" ? ` · ${t(`hearingStatus.${item.status}`)}` : ""}
                     </Text>
                   </View>
                   <Pressable

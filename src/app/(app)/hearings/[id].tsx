@@ -80,7 +80,7 @@ export default function HearingDetailScreen() {
 
   return (
     <ScreenContainer scroll>
-      <Badge label={hearing.status} tone={hearing.status === "completed" ? "success" : "brand"} />
+      <Badge label={t(`hearingStatus.${hearing.status}`)} tone={hearing.status === "completed" ? "success" : "brand"} />
       <Text style={[typography.title, { color: colors.textPrimary, marginTop: spacing.sm, marginBottom: spacing.lg }]}>
         {hearing.hearing_type ?? t("common.hearing")}
       </Text>

@@ -145,7 +145,9 @@ export async function syncCalendarReminders(enabled: boolean): Promise<void> {
 /** Clear everything for this device (on log out / account switch). */
 export async function clearDeviceNotifications(): Promise<void> {
   if (!Notifications) return;
-  await cancelReminders();
+  // All of them: payment reminders ("payment:…") showed the last account's
+  // case and amount after sign-out too.
+  await Notifications.cancelAllScheduledNotificationsAsync();
   await Notifications.dismissAllNotificationsAsync();
 }
 

@@ -141,33 +141,30 @@ function dayOfTrigger(hearingAt: Date): Date {
 
 /** Recomputes the two fixed payment-reminder notifications (evening
  * before, morning of) for every upcoming hearing in the next 2 days, based
- * on a live pending-fee check. Idempotent — safe to call on every
- * foreground, same cadence as syncCalendarReminders. Schedules what's
- * missing and still owed, cancels what's no longer owed, leaves alone
- * anything whose window already passed (no retroactive catch-up). */
+ * on a live pending-fee check. Replaces all of them on every foreground,
+ * same cadence as syncCalendarReminders; a window that already passed is
+ * skipped (no retroactive catch-up). */
 export async function syncPaymentReminders(enabled: boolean): Promise<void> {
   if (!Notifications) return;
   try {
     // Free plan: treated as switched off, which also cancels any already scheduled.
     if (enabled && !(await canUseMoneyTools({ silent: true }))) enabled = false;
-    if (!enabled) {
-      const scheduled = await Notifications.getAllScheduledNotificationsAsync();
-      await Promise.all(
-        scheduled
-          .filter((n) => n.identifier.startsWith(PAYMENT_PREFIX))
-          .map((n) => Notifications!.cancelScheduledNotificationAsync(n.identifier)),
-      );
-      return;
-    }
-
     const now = new Date();
-    const [hearings, pendingByCase, expensePendingByCase, scheduled] = await Promise.all([
-      listUpcomingHearings({ from: now, to: new Date(now.getTime() + 2 * 86_400_000) }),
-      getPendingByCase(),
-      getExpensePendingByCase(),
-      Notifications.getAllScheduledNotificationsAsync(),
-    ]);
-    const scheduledIds = new Set(scheduled.map((n) => n.identifier));
+    const [hearings, pendingByCase, expensePendingByCase] = enabled
+      ? await Promise.all([
+          listUpcomingHearings({ from: now, to: new Date(now.getTime() + 2 * 86_400_000) }),
+          getPendingByCase(),
+          getExpensePendingByCase(),
+        ])
+      : [[], {} as Record<string, number>, {} as Record<string, number>];
+    // Replace them all (like calendar reminders): keeping already-scheduled
+    // ones left reminders for cancelled or moved hearings firing at the old time.
+    const scheduled = await Notifications.getAllScheduledNotificationsAsync();
+    await Promise.all(
+      scheduled
+        .filter((n) => n.identifier.startsWith(PAYMENT_PREFIX))
+        .map((n) => Notifications!.cancelScheduledNotificationAsync(n.identifier)),
+    );
 
     for (const hearing of hearings) {
       if (!hearing.cases) continue;
@@ -179,17 +176,9 @@ export async function syncPaymentReminders(enabled: boolean): Promise<void> {
       ];
 
       for (const occ of occurrences) {
-        if (occ.at.getTime() <= now.getTime()) continue; // window already passed
-        const identifier = `${PAYMENT_PREFIX}${hearing.id}:${occ.suffix}`;
-        const isScheduled = scheduledIds.has(identifier);
-
-        if (pending <= 0) {
-          if (isScheduled) await Notifications.cancelScheduledNotificationAsync(identifier);
-          continue;
-        }
-        if (isScheduled) continue;
+        if (occ.at.getTime() <= now.getTime() || pending <= 0) continue; // window passed / nothing owed
         await Notifications.scheduleNotificationAsync({
-          identifier,
+          identifier: `${PAYMENT_PREFIX}${hearing.id}:${occ.suffix}`,
           content: {
             title: occ.title,
             body: t("reminder.notifBody", { case: hearing.cases.title, amount: formatINR(pending) }),

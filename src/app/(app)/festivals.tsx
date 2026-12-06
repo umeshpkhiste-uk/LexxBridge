@@ -61,8 +61,7 @@ export default function FestivalsScreen() {
   return (
     <ScreenContainer scroll>
       <Text style={[typography.caption, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-        A reference calendar only — not editable. Lunar-calendar festivals can shift by a day depending on region or local
-        moon sighting.
+        {t("fest.disclaimer")}
       </Text>
 
       <View style={styles.header}>
@@ -130,12 +129,12 @@ export default function FestivalsScreen() {
             style={[styles.festivalRow, { borderColor: colors.border, backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.md, marginBottom: spacing.sm }]}
           >
             <View style={[styles.dateBadge, { backgroundColor: colors.surfaceAlt, borderRadius: radius.md }]}>
-              <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{new Date(f.date).getDate()}</Text>
+              <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{Number(f.date.slice(8))}</Text>
             </View>
             <View style={{ flex: 1, marginLeft: spacing.md }}>
-              <Text style={[typography.bodyStrong, { color: colors.textPrimary, fontSize: 16 }]}>{f.name}</Text>
+              <Text style={[typography.bodyStrong, { color: colors.textPrimary, fontSize: 16 }]}>{t(`festName.${f.key}`)}</Text>
               <Text numberOfLines={2} style={[typography.caption, { color: colors.textSecondary, marginTop: spacing.xs }]}>
-                {f.description}
+                {t(`festDesc.${f.key}`)}
               </Text>
             </View>
           </View>

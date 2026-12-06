@@ -1,6 +1,8 @@
 export type Religion = "Hindu" | "Islam" | "Christian" | "Sikh" | "Jain" | "Buddhist";
 
 export type Festival = {
+  /** Translation key: festName.<key>, festDesc.<key>. */
+  key: string;
   /** YYYY-MM-DD */
   date: string;
   name: string;
@@ -48,6 +50,7 @@ const DESC = {
 
 function yearFestivals(year: number, dates: Record<keyof typeof DESC, string>): Festival[] {
   const entry = (key: keyof typeof DESC, name: string, religion: Religion): Festival => ({
+    key,
     date: `${year}-${dates[key]}`,
     name,
     religion,

@@ -17,6 +17,15 @@ export type AgendaItem = {
   caseArchived: boolean;
 };
 
+const MEETING_LABEL: Record<string, string> = {
+  client_meeting: "meeting.client",
+  consultation: "meeting.consultation",
+  opposite_counsel_meeting: "meeting.opposite",
+  internal_meeting: "meeting.internal",
+  court_related_meeting: "meeting.court",
+  other: "meeting.other",
+};
+
 export async function listAgendaItems(params: { from: Date; to: Date }): Promise<AgendaItem[]> {
   const fromIso = params.from.toISOString();
   const toIso = params.to.toISOString();
@@ -51,7 +60,8 @@ export async function listAgendaItems(params: { from: Date; to: Date }): Promise
     ...(meetings.data as any[]).map((m) => ({
       id: m.id,
       type: "meeting" as const,
-      title: (m.meeting_type as string)?.replace(/_/g, " ") ?? t("calendar.meeting"),
+      // Same labels as the meeting form (was the raw type, e.g. "client meeting", in English).
+      title: MEETING_LABEL[m.meeting_type as string] ? t(MEETING_LABEL[m.meeting_type as string]) : t("calendar.meeting"),
       subtitle: m.cases?.title ?? m.clients?.full_name ?? null,
       at: m.meeting_at,
       status: "scheduled",

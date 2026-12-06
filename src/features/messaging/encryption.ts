@@ -188,7 +188,9 @@ export async function backupKeyPair(userId: string, passphrase: string): Promise
 
 /** Deletes this user's key backup (e.g. the user turns the feature off). */
 export async function deleteKeyBackup(userId: string): Promise<void> {
-  await supabase.from("messaging_key_backups").delete().eq("user_id", userId);
+  // Throws on failure: message-backup.tsx said "turned off" while the backup stayed.
+  const { error } = await supabase.from("messaging_key_backups").delete().eq("user_id", userId);
+  if (error) throw new Error(error.message);
 }
 
 /**

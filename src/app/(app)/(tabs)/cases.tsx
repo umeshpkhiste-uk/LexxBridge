@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import * as ImagePicker from "expo-image-picker";
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, GestureResponderEvent, Linking, SectionList, Text, View } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -77,14 +77,22 @@ export default function CasesScreen() {
     return unsubscribe;
   }, [navigation, setSegment]);
 
+  // Only the latest load may update the list: typing fast let an earlier,
+  // slower search's results replace those for what's now in the box.
+  const loadId = useRef(0);
   const load = useCallback(() => {
+    const id = ++loadId.current;
     setIsLoading(true);
     setError(null);
     const request = segment === "cases" ? listCases({ search }) : listClients({ search });
     request
-      .then((data) => (segment === "cases" ? setCases(data as CaseSummary[]) : setClients(data as ClientListItem[])))
-      .catch((err) => setError(friendlyErrorMessage(err)))
-      .finally(() => setIsLoading(false));
+      .then((data) => {
+        if (id !== loadId.current) return;
+        if (segment === "cases") setCases(data as CaseSummary[]);
+        else setClients(data as ClientListItem[]);
+      })
+      .catch((err) => id === loadId.current && setError(friendlyErrorMessage(err)))
+      .finally(() => id === loadId.current && setIsLoading(false));
   }, [segment, search]);
 
   useFocusEffect(
@@ -100,7 +108,7 @@ export default function CasesScreen() {
     if (targets.length === 1) return router.push(`/(app)/cases/${targets[0].id}`);
     setClientMenu({
       anchor: anchorFromEvent(event),
-      title: `${client.full_name} · choose a case`,
+      title: t("misc.chooseCase", { name: client.full_name }),
       actions: targets.map((c) => ({
         label: c.title,
         icon: "briefcase-outline" as const,

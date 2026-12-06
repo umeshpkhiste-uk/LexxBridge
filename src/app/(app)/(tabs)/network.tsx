@@ -181,7 +181,11 @@ export default function NetworkScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [navigation]);
 
+  // Bumped on every keystroke, so a slower earlier search (or one still
+  // running when the box is cleared) can't replace the current results.
+  const searchId = useRef(0);
   const onSearchChange = (text: string) => {
+    const id = ++searchId.current;
     setSearch(text);
     if (searchTimer.current) clearTimeout(searchTimer.current);
     if (!text.trim()) {
@@ -192,6 +196,7 @@ export default function NetworkScreen() {
     searchTimer.current = setTimeout(() => {
       searchAdvocates(text)
         .then((results) => {
+          if (id !== searchId.current) return null;
           setSearchResults(results);
           const ids = results.map((p) => p.id);
           getFollowerCounts(ids)
@@ -199,8 +204,8 @@ export default function NetworkScreen() {
             .catch(() => {});
           return getMutualConnectionCounts(ids);
         })
-        .then((counts) => setMutualCounts((prev) => ({ ...prev, ...counts })))
-        .catch(() => setSearchResults((prev) => prev ?? []));
+        .then((counts) => counts && setMutualCounts((prev) => ({ ...prev, ...counts })))
+        .catch(() => id === searchId.current && setSearchResults((prev) => prev ?? []));
     }, 300);
   };
 

@@ -1433,6 +1433,7 @@
     "goHome": "Go to Home",
     "patternGrid": "Pattern grid, drag to connect dots",
     "notFoundTitle": "Page not found",
-    "notFoundBody": "This page doesn't exist, or the link is broken."
+    "notFoundBody": "This page doesn't exist, or the link is broken.",
+    "chooseCase": "{{name}} · choose a case"
   }
 }

@@ -35,6 +35,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- A to-do added from a day's to-do list reminded at 11 PM the night before instead of 9 AM on its day.
 - Phone reminders were only updated when the app was opened: a hearing, meeting or to-do added just before leaving the app got no reminder, and a to-do marked done or deleted still reminded, until the app was opened again. They now update on leaving the app too, and opening the app offline no longer wipes the existing reminders.
 - Deleting your account, or a network post, left its photos, videos and files online at their public links, and a replaced profile photo was never removed: the app wasn't allowed to list those files, so it silently deleted none. They are now removed (0104).
 - Hindi and Marathi: "Change photo" and "Save changes" on the profile screen were still in English.

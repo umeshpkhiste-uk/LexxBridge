@@ -37,6 +37,11 @@ describe("buildReminders", () => {
     ]);
   });
 
+  it("reminds a to-do saved for a day (midnight) at 9 AM that day, not the night before", () => {
+    const [r] = buildReminders([item({ id: "d", type: "task", subtitle: null, at: new Date(2026, 8, 28, 0, 0).toISOString() })], now);
+    expect([r.at.getDate(), r.at.getHours()]).toEqual([28, 9]);
+  });
+
   it("reminds only for scheduled hearings on active cases", () => {
     for (const status of ["cancelled", "adjourned", "completed"]) {
       expect(buildReminders([item({ status })], now)).toEqual([]);

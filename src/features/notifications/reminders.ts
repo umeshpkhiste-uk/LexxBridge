@@ -76,7 +76,10 @@ export function buildReminders(items: ReminderSourceItem[], now: Date = new Date
     } else {
       const morning = new Date(at);
       morning.setHours(9, 0, 0, 0);
-      const when = morning < at ? morning : new Date(at.getTime() - 60 * 60 * 1000);
+      // Midnight = no time given (the day's to-do list saves that), so 9 AM
+      // that day, not 11 PM the night before.
+      const allDay = at.getHours() === 0 && at.getMinutes() === 0;
+      const when = morning < at || allDay ? morning : new Date(at.getTime() - 60 * 60 * 1000);
       out.push({ id: `task-${item.id}-due`, at: when, title: t("reminder.taskDue"), body: cap(item.title), data });
     }
   }

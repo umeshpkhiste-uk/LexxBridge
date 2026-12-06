@@ -75,12 +75,18 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
       )
       .subscribe();
 
-    const tapped = N.addNotificationResponseReceivedListener((response) =>
-      openFromNotification(response.notification.request.content.data as Record<string, unknown>),
-    );
+    const tapped = N.addNotificationResponseReceivedListener((response) => {
+      N.clearLastNotificationResponse();
+      openFromNotification(response.notification.request.content.data as Record<string, unknown>);
+    });
     // Opened the app by tapping a notification while it was closed.
+    // Cleared once handled: it's kept until then, so signing out and back in
+    // (or a second account) jumped to an old notification's screen again.
     const last = N.getLastNotificationResponse();
-    if (last) openFromNotification(last.notification.request.content.data as Record<string, unknown>);
+    if (last) {
+      N.clearLastNotificationResponse();
+      openFromNotification(last.notification.request.content.data as Record<string, unknown>);
+    }
 
     // Payment reminders show a richer in-app confirm instead of their OS
     // banner (suppressed in device.ts) while the app is foregrounded.

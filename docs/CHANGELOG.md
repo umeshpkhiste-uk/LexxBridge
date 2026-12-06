@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- After tapping a notification, signing out and back in (or switching account) without closing the app jumped to that old notification's screen again.
 - Tapping a to-do reminder opened the Calendar on that day, which doesn't show to-dos; it now opens that day's to-do list.
 - Settings → Theme on Android: the picker had four buttons (System, Light, Dark, Cancel) but Android's alert shows at most three, so one was missing. It's now a bottom sheet with all three themes (tap outside to cancel).
 - Subscriptions: if Razorpay delivered the "authenticated" notice after "activated" within the same second, a subscriber who had just paid could show as unpaid until the next monthly renewal. The earlier status no longer overrides an active one (razorpay-webhook).

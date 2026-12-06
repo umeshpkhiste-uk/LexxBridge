@@ -7,6 +7,7 @@ import { ImageBackground, ScrollView, StyleSheet, Text, View } from "react-nativ
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/features/auth/AuthProvider";
 import { signOutKeepingBiometric } from "@/features/biometric/biometric";
+import { syncPaymentReminders } from "@/features/hearings/paymentReminder";
 import { syncCalendarReminders } from "@/features/notifications/device";
 import { OnlineDot } from "@/features/presence/OnlineDot";
 import { AdvocateProfile, getMyProfile, updateMyProfile } from "@/features/profile/api";
@@ -91,8 +92,10 @@ export default function ProfileScreen() {
     setNotificationsOn(enabled);
     try {
       await updateMyProfile({ notifications_enabled: enabled });
-      // Turn calendar reminders on this phone on / off straight away.
+      // Turn reminders on this phone on / off straight away (payment ones
+      // kept firing until the app was next reopened).
       await syncCalendarReminders(enabled).catch(() => {});
+      await syncPaymentReminders(enabled).catch(() => {});
     } catch (err) {
       setNotificationsOn(!enabled);
       alertMessage(t("profile.notificationsFailed"), friendlyErrorMessage(err));

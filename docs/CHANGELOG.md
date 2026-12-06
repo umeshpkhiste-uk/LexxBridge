@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Turning Notifications off on your profile left payment reminders ("Hearing tomorrow — ₹X pending") scheduled until the app was next reopened; they now stop (and come back) straight away, like the other reminders.
 - Deleting your account left your private messaging key on the phone; it's now removed with the rest of the account's data on the device.
 - Every payment statement or case summary PDF you shared stayed on the phone in the app's cache (two copies, with client names and amounts), even after signing out. The extra copy is now deleted at once and the shared one on sign-out.
 - Chat photos and files you had opened stayed on the phone, decrypted, in the app's cache after signing out or deleting your account. They're now deleted on sign-out.

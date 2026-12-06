@@ -97,9 +97,16 @@ export default function ChatScreen() {
   const partnerTypingTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isPartnerOnline = useIsOnline(partner?.id ?? null);
 
+  // Messages that arrive (live, or our own just delivered) while the first
+  // load is still running; they used to be dropped, so a message sent in
+  // that moment was missing until the chat was reopened.
+  const earlyArrivals = useRef(new Map<string, ChatMessage>());
   const upsert = useCallback((incoming: ChatMessage) => {
     setMessages((prev) => {
-      if (!prev) return prev;
+      if (!prev) {
+        earlyArrivals.current.set(incoming.id, incoming);
+        return prev;
+      }
       const index = prev.findIndex((m) => m.id === incoming.id);
       if (index === -1) return [...prev, incoming].sort((a, b) => a.created_at.localeCompare(b.created_at));
       const next = [...prev];
@@ -117,10 +124,14 @@ export default function ChatScreen() {
   // Initial load + live updates (new messages, edits, deletes, read ticks, typing).
   useEffect(() => {
     let active = true;
+    earlyArrivals.current.clear();
     Promise.all([listMessages(id), getChatPartner(id)])
       .then(([rows, other]) => {
         if (!active) return;
-        setMessages(rows);
+        const loaded = new Set(rows.map((m) => m.id));
+        const missed = [...earlyArrivals.current.values()].filter((m) => !loaded.has(m.id));
+        earlyArrivals.current.clear();
+        setMessages(missed.length ? [...rows, ...missed].sort((a, b) => a.created_at.localeCompare(b.created_at)) : rows);
         setPartner(other);
         markConversationRead(id).catch(() => {});
       })

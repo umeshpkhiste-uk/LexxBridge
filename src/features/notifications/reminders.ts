@@ -12,6 +12,10 @@ export type ReminderSourceItem = {
   subtitle: string | null;
   at: string;
   caseId: string | null;
+  /** Hearings: cancelled, adjourned and completed ones aren't reminded. */
+  status?: string;
+  /** Case archived or discontinued (handed over): nothing to remind. */
+  caseArchived?: boolean;
 };
 
 export type Reminder = {
@@ -42,6 +46,9 @@ const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 export function buildReminders(items: ReminderSourceItem[], now: Date = new Date()): Reminder[] {
   const out: Reminder[] = [];
   for (const item of items) {
+    if (item.caseArchived) continue;
+    // Same as upcoming hearings: "scheduled" and "unknown" still happen.
+    if (item.type === "hearing" && ["cancelled", "adjourned", "completed"].includes(item.status ?? "")) continue;
     const at = new Date(item.at);
     const data = { kind: "agenda" as const, type: item.type, itemId: item.id, caseId: item.caseId, at: item.at };
     const where = item.subtitle ? ` · ${item.subtitle}` : "";

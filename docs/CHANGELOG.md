@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 ### Fixed
 - Signing out from the lock screen (including after too many wrong PIN tries) or declining the updated policies left the phone receiving that account's notifications; it now stops them. A second account signing in on the same phone now gets its notifications instead of none (0098).
 - Pinning a chat that was already pinned on another device showed an error.
+- Hearing reminders ("Hearing tomorrow", "Hearing in 1 hour") still fired for hearings marked cancelled, adjourned or completed, and for cases that were archived or handed over; Home's upcoming hearings and payment reminders also still listed handed-over cases. Only hearings that are still on now remind.
 - Admin reports: dismissing one report of a post or comment brought it back even if the admin had removed it through another report, or 3+ other advocates still reported it; it now stays hidden in those cases (0100).
 - Deleting a case or your account could leave uploaded files (case documents, receipts, the Bar Council ID photo) behind in storage if finding or removing them failed, with nothing left pointing to them. Deletion now stops with an error instead, so it can be retried.
 - "Export my data" could silently leave a section out if it failed to load, and stopped at 1000 rows per section; it now includes every row or reports an error. It also now includes the parties on your cases, your communities, your account's security log and your registered devices.

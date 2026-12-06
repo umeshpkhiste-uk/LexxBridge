@@ -13,6 +13,8 @@ export type AgendaItem = {
   at: string;
   status: string;
   caseId: string | null;
+  /** The case was archived or discontinued (handed over): no reminders. */
+  caseArchived: boolean;
 };
 
 export async function listAgendaItems(params: { from: Date; to: Date }): Promise<AgendaItem[]> {
@@ -22,12 +24,12 @@ export async function listAgendaItems(params: { from: Date; to: Date }): Promise
   const [hearings, meetings] = await Promise.all([
     supabase
       .from("hearings")
-      .select("id, case_id, hearing_at, hearing_type, status, cases(title)")
+      .select("id, case_id, hearing_at, hearing_type, status, cases(title, is_archived)")
       .gte("hearing_at", fromIso)
       .lte("hearing_at", toIso),
     supabase
       .from("meetings")
-      .select("id, case_id, meeting_at, meeting_type, cases(title), clients(full_name)")
+      .select("id, case_id, meeting_at, meeting_type, cases(title, is_archived), clients(full_name)")
       .gte("meeting_at", fromIso)
       .lte("meeting_at", toIso),
   ]);
@@ -44,6 +46,7 @@ export async function listAgendaItems(params: { from: Date; to: Date }): Promise
       at: h.hearing_at,
       status: h.status,
       caseId: h.case_id,
+      caseArchived: !!h.cases?.is_archived,
     })),
     ...(meetings.data as any[]).map((m) => ({
       id: m.id,
@@ -53,6 +56,7 @@ export async function listAgendaItems(params: { from: Date; to: Date }): Promise
       at: m.meeting_at,
       status: "scheduled",
       caseId: m.case_id,
+      caseArchived: !!m.cases?.is_archived,
     })),
   ];
 

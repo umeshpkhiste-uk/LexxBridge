@@ -54,7 +54,10 @@ export type UpcomingHearing = Hearing & {
 export async function listUpcomingHearings(params: { from: Date; to: Date }): Promise<UpcomingHearing[]> {
   const { data, error } = await supabase
     .from("hearings")
-    .select(`${COLUMNS}, cases(title, case_type, case_number, court, client_id, clients(full_name))`)
+    // Inner join: hearings of archived / discontinued (handed-over) cases
+    // aren't upcoming for this advocate any more.
+    .select(`${COLUMNS}, cases!inner(title, case_type, case_number, court, client_id, clients(full_name))`)
+    .eq("cases.is_archived", false)
     .in("status", ["scheduled", "unknown"])
     .gte("hearing_at", params.from.toISOString())
     .lte("hearing_at", params.to.toISOString())

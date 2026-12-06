@@ -37,6 +37,15 @@ describe("buildReminders", () => {
     ]);
   });
 
+  it("reminds only for scheduled hearings on active cases", () => {
+    for (const status of ["cancelled", "adjourned", "completed"]) {
+      expect(buildReminders([item({ status })], now)).toEqual([]);
+    }
+    expect(buildReminders([item({ status: "scheduled", caseArchived: true })], now)).toEqual([]);
+    expect(buildReminders([item({ type: "meeting", caseArchived: true })], now)).toEqual([]);
+    expect(buildReminders([item({ status: "scheduled" })], now)).toHaveLength(2);
+  });
+
   it("drops reminders that are already in the past", () => {
     const r = buildReminders([item({ at: new Date(2026, 8, 26, 10, 30).toISOString() })], now);
     expect(r).toEqual([]);

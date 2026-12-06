@@ -127,7 +127,9 @@ export async function signOutKeepingBiometric(): Promise<{ error: string | null 
     await clearSessionOnDeviceOnly();
     return { error: null };
   }
-  const { error } = await supabase.auth.signOut();
+  // This device only: the default ("global") also signed out every other
+  // phone and browser — "Sign out other devices" is its own setting.
+  const { error } = await supabase.auth.signOut({ scope: "local" });
   return { error: authErrorMessage(error) };
 }
 

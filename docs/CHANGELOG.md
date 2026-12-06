@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Log out signed you out on every device, not just this one, whenever Face ID or an app lock wasn't set (always on the web): logging out of lexxbridge.app on a computer also logged out your phone. It now signs out only the device you're on; Settings → "Sign out other devices" still signs out the rest.
 - Opening a sign-up confirmation or password-reset link with no internet said the link had expired, so people requested a new email for nothing. It now says the connection is the problem; the same link works once back online.
 - Message backup: turning it off said it was off even when removing the backup failed (e.g. offline), leaving the encrypted key backup on the server. It now shows an error so you can try again.
 - Chat: a long message in Hindi or Marathi (over about 1,500 letters) couldn't be sent or saved after editing — encrypted, it went over the server's size limit. The message box now stops at 1,490 characters, which always fits (it allowed 2,000).

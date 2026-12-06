@@ -40,7 +40,7 @@
     "title": "Language",
     "subtitle": "Only languages you added to your profile are available here.",
     "noneAvailable": "None of the languages on your profile have app translations yet.",
-    "addInProfile": "Add a supported language in your profile to unlock it here: English, Hindi, Marathi, Gujarati, Tamil, Telugu, Kannada, Bengali, Malayalam, Punjabi."
+    "addInProfile": "Add Hindi or Marathi to the languages on your profile to use the app in it."
   },
   "signIn": {
     "email": "Email",

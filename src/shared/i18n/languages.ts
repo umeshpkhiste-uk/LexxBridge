@@ -20,6 +20,11 @@ export const SUPPORTED_LANGUAGES: { code: LanguageCode; name: string; native: st
   { code: "pa", name: "Punjabi", native: "ਪੰਜਾਬੀ" },
 ];
 
+/** Languages the app is fully translated into: the only ones the Language
+ * setting offers or the app follows (the others translate only a few labels,
+ * so choosing one left the app almost all English). */
+export const APP_LANGUAGES: LanguageCode[] = ["en", "hi", "mr"];
+
 export function codeForLanguageName(name: string): LanguageCode | null {
   const needle = name.trim().toLowerCase();
   return SUPPORTED_LANGUAGES.find((l) => l.name.toLowerCase() === needle)?.code ?? null;

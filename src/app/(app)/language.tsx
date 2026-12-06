@@ -6,7 +6,7 @@ import { Text, View } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";
 import { getMyProfile } from "@/features/profile/api";
 import { changeAppLanguage, currentLanguageCode } from "@/shared/i18n/i18n";
-import { codeForLanguageName, LanguageCode, SUPPORTED_LANGUAGES } from "@/shared/i18n/languages";
+import { APP_LANGUAGES, codeForLanguageName, LanguageCode, SUPPORTED_LANGUAGES } from "@/shared/i18n/languages";
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { LoadState } from "@/shared/ui/LoadState";
@@ -29,7 +29,8 @@ export default function LanguageScreen() {
     getMyProfile()
       .then((profile) => {
         const codes = new Set(profile.languages.map(codeForLanguageName).filter((c): c is LanguageCode => !!c));
-        setAvailable(SUPPORTED_LANGUAGES.filter((l) => codes.has(l.code)));
+        // English always, so whoever switched away can always switch back.
+        setAvailable(SUPPORTED_LANGUAGES.filter((l) => APP_LANGUAGES.includes(l.code) && (l.code === "en" || codes.has(l.code))));
       })
       .catch((err) => setError(friendlyErrorMessage(err)));
   }, [attempt]);
@@ -51,7 +52,7 @@ export default function LanguageScreen() {
 
       {available === null ? (
         <LoadState error={error} onRetry={retryLoad} />
-      ) : available.length === 0 ? (
+      ) : available.length === 1 ? (
         <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md, gap: spacing.xs }}>
           <Text style={[typography.bodyStrong, { color: colors.textPrimary }]}>{t("language.noneAvailable")}</Text>
           <Text style={[typography.caption, { color: colors.textSecondary }]}>{t("language.addInProfile")}</Text>

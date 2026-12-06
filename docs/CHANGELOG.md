@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Language setting: it offered Gujarati, Tamil, Telugu, Kannada, Bengali, Malayalam and Punjabi (when on your profile), though only a few labels are translated into them, so the app stayed almost all English. It now offers only English, Hindi and Marathi; anyone who had picked another language is back in English. English is always offered too — someone whose profile listed only Hindi or Marathi couldn't switch back to English.
 - Hindi and Marathi: the last English text is translated — the hints on Forgot password, Mobile sign-in, Verification ("under review"), Help & support, the client form and the UPI field; "Log in with Face ID / Fingerprint", its prompt and its errors; "Page not found"; and screen-reader labels for the Home button and the pattern grid. The Face Unlock login button also showed a fingerprint icon in Hindi and Marathi; it now shows the face icon.
 - Hindi and Marathi: the Festivals calendar showed every festival name, its description and the note at the top in English. (Its day numbers also showed the day before on a phone set to a time zone behind UTC.)
 - Hindi and Marathi: Change password showed its errors ("Choose a password that's different from your current one", slow-network) in English.

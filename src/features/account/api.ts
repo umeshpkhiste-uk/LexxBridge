@@ -1,4 +1,5 @@
 import { disableBiometric, forgetSavedLogin } from "@/features/biometric/biometric";
+import { forgetMessagingKey } from "@/features/messaging/encryption";
 import { clearAppLock } from "@/features/applock/appLock";
 import { clearDeviceNotifications } from "@/features/notifications/device";
 import { cancelSubscription, getMyPlan } from "@/features/subscription/api";
@@ -170,6 +171,7 @@ export async function deleteMyAccount(): Promise<void> {
   await disableBiometric().catch(() => {});
   await forgetSavedLogin().catch(() => {});
   await clearAppLock(me).catch(() => {});
+  await forgetMessagingKey(me).catch(() => {});
   await clearDeviceNotifications().catch(() => {});
   await supabase.auth.signOut({ scope: "local" });
 }

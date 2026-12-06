@@ -2,6 +2,7 @@ import { exportMyData } from "./api";
 
 jest.mock("@/features/biometric/biometric", () => ({}));
 jest.mock("@/features/applock/appLock", () => ({}));
+jest.mock("@/features/messaging/encryption", () => ({}));
 jest.mock("@/features/notifications/device", () => ({}));
 jest.mock("@/features/subscription/api", () => ({}));
 

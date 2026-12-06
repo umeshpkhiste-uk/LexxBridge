@@ -69,6 +69,12 @@ async function storeSecretKey(userId: string, value: string): Promise<void> {
 }
 
 let cached: { userId: string; keyPair: nacl.BoxKeyPair } | null = null;
+
+/** Removes an account's private key from this device (account deletion). */
+export async function forgetMessagingKey(userId: string): Promise<void> {
+  if (cached?.userId === userId) cached = null;
+  await removeItem(storeName(userId));
+}
 const publicKeyCache = new Map<string, string | null>();
 
 function toBase64(bytes: Uint8Array): string {

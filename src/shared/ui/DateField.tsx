@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "./theme";
 import { holdLabel } from "./HoldLabel";
+import { dateLocale } from "@/shared/i18n/instance";
 
 export { fromDateOnly, toDateOnly } from "@/shared/lib/dateInput";
 
@@ -26,8 +27,8 @@ type Props = {
 };
 
 function format(value: Date, mode: Mode) {
-  const date = value.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
-  const time = value.toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  const date = value.toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" });
+  const time = value.toLocaleTimeString(dateLocale(), { hour: "numeric", minute: "2-digit" });
   return mode === "date" ? date : mode === "time" ? time : `${date}, ${time}`;
 }
 

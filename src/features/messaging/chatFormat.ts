@@ -1,3 +1,4 @@
+import { dateLocale } from "@/shared/i18n/instance";
 /** Formatting and list-building helpers for the chat screens. */
 
 function startOfDay(date: Date) {
@@ -10,13 +11,13 @@ export function dayLabel(iso: string, now: Date = new Date()): string {
   const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000);
   if (days === 0) return "Today";
   if (days === 1) return "Yesterday";
-  if (days > 1 && days < 7) return date.toLocaleDateString("en-IN", { weekday: "long" });
-  return date.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  if (days > 1 && days < 7) return date.toLocaleDateString(dateLocale(), { weekday: "long" });
+  return date.toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" });
 }
 
 /** Time inside a bubble, e.g. "4:05 pm". */
 export function bubbleTime(iso: string): string {
-  return new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
+  return new Date(iso).toLocaleTimeString(dateLocale(), { hour: "numeric", minute: "2-digit" });
 }
 
 /** Chat-list timestamp: time today, "Yesterday", weekday, or short date. */
@@ -26,7 +27,7 @@ export function listTime(iso: string, now: Date = new Date()): string {
   if (label === "Yesterday") return label;
   const days = Math.round((startOfDay(now) - startOfDay(new Date(iso))) / 86_400_000);
   if (days < 7) return label;
-  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+  return new Date(iso).toLocaleDateString(dateLocale(), { day: "numeric", month: "short" });
 }
 
 export function fileSizeLabel(bytes: number | null | undefined): string | null {

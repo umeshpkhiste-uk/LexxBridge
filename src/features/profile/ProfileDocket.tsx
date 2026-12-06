@@ -9,6 +9,7 @@ import { RemoteImage } from "@/shared/ui/RemoteImage";
 import { useTheme } from "@/shared/ui/theme";
 import type { AdvocateProfile } from "./api";
 import { holdLabel } from "@/shared/ui/HoldLabel";
+import { dateLocale } from "@/shared/i18n/instance";
 
 export type DocketAudience = "private" | "public";
 
@@ -56,7 +57,7 @@ function maskPhone(phone: string) {
 }
 function formatDob(value: string) {
   const [y, m, d] = value.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+  return new Date(y, m - 1, d).toLocaleDateString(dateLocale(), { day: "numeric", month: "long", year: "numeric" });
 }
 
 /**

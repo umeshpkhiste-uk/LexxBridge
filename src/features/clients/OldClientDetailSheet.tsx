@@ -13,11 +13,12 @@ import { useTheme } from "@/shared/ui/theme";
 import { ClientListItem } from "./api";
 import { ClientAvatar } from "./ClientAvatar";
 import { holdLabel } from "@/shared/ui/HoldLabel";
+import { dateLocale } from "@/shared/i18n/instance";
 
 type Props = { client: ClientListItem; onClose: () => void };
 
 function formatDay(dateStr: string) {
-  return new Date(dateStr).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  return new Date(dateStr).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" });
 }
 
 /** Full detail popup for an "old" client (every case discontinued) — contact

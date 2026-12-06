@@ -19,6 +19,7 @@ import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { TextField } from "@/shared/ui/TextField";
 import { ErrorView } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
+import { dateLocale } from "@/shared/i18n/instance";
 
 const STATUS_LABEL: Record<Grievance["status"], string> = { open: "griev.received", in_progress: "griev.inProgress", resolved: "griev.resolved" };
 
@@ -62,7 +63,7 @@ export default function PrivacyGrievanceScreen() {
     }
   };
 
-  const date = (iso: string) => new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+  const date = (iso: string) => new Date(iso).toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" });
 
   return (
     <ScreenContainer scroll>

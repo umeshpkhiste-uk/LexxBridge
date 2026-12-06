@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 ### Fixed
 - Signing out from the lock screen (including after too many wrong PIN tries) or declining the updated policies left the phone receiving that account's notifications; it now stops them. A second account signing in on the same phone now gets its notifications instead of none (0098).
 - Pinning a chat that was already pinned on another device showed an error.
+- "Export my data" could silently leave a section out if it failed to load, and stopped at 1000 rows per section; it now includes every row or reports an error. It also now includes the parties on your cases, your communities, your account's security log and your registered devices.
 - Blocking an advocate now really stops their messages: in a chat that already existed, a blocked advocate could still send messages (0099).
 - A chat message sent on a weak connection could arrive twice: if it reached the server but the reply was lost, retrying (or reconnecting) sent it again. A retry is now recognised as the same message.
 - A client's payment summary and statement counted only their latest 100 transactions, so a long-running client with more could show too little received and too much pending; all transactions now count.

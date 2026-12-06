@@ -11,94 +11,80 @@ async function currentUserId(): Promise<string> {
   return data.user.id;
 }
 
+type Page = PromiseLike<{ data: unknown; error: { message: string } | null }>;
+
+/** Every row of one export section, a page at a time (Supabase returns at
+ * most 1000 rows per request). A section that fails stops the export: a
+ * silently incomplete copy of someone's data is worse than an error. */
+async function allRows(page: (from: number, to: number) => Page): Promise<unknown[]> {
+  const rows: unknown[] = [];
+  for (let from = 0; ; from += 1000) {
+    const { data, error } = await page(from, from + 999);
+    if (error) throw new Error(error.message);
+    rows.push(...((data as unknown[]) ?? []));
+    if (((data as unknown[]) ?? []).length < 1000) return rows;
+  }
+}
+
 /**
  * Everything the advocate owns, as one JSON object — spec §35's "data
- * export". Deliberately excludes other advocates' data even where a table
- * join might reach it (e.g. messages only include ones sent to/by this
- * user) — this is an export of *your* data, not a data-processing loophole.
+ * export" (DPDP Act §11). Deliberately excludes other advocates' data even
+ * where a table join might reach it — this is an export of *your* data, not
+ * a data-processing loophole. Row-level security limits every read below to
+ * the caller's own rows.
  */
 export async function exportMyData(): Promise<Record<string, unknown>> {
   const me = await currentUserId();
+  const table = (name: string, columns = "*") => supabase.from(name).select(columns);
 
-  const [
-    profile,
-    clients,
-    cases,
-    hearings,
-    meetings,
-    communications,
-    tasks,
-    transactions,
-    documents,
-    posts,
-    connections,
-    comments,
-    reactions,
-    commentReactions,
-    follows,
-    blocks,
-    notifications,
-    verificationRequests,
-    grievances,
-    nominee,
-    consents,
-    subscriptions,
-    reports,
-    feedback,
-  ] = await Promise.all([
-    supabase.from("advocate_profiles").select("*").eq("id", me).single(),
-    supabase.from("clients").select("*").eq("advocate_id", me),
-    supabase.from("cases").select("*").eq("advocate_id", me),
-    supabase.from("hearings").select("*").eq("advocate_id", me),
-    supabase.from("meetings").select("*").eq("advocate_id", me),
-    supabase.from("communications").select("*").eq("advocate_id", me),
-    supabase.from("tasks").select("*").eq("advocate_id", me),
-    supabase.from("transactions").select("*").eq("advocate_id", me),
-    supabase.from("documents").select("id, file_name, category, case_id, client_id, created_at").eq("advocate_id", me),
-    supabase.from("posts").select("*").eq("author_id", me),
-    supabase.from("connections").select("*").or(`requester_id.eq.${me},addressee_id.eq.${me}`),
-    // DPDP Act §11: everything else held about this user, not just practice data.
-    supabase.from("comments").select("id, post_id, content, created_at, updated_at").eq("author_id", me),
-    supabase.from("reactions").select("post_id, kind, created_at").eq("user_id", me),
-    supabase.from("comment_reactions").select("comment_id, kind, created_at").eq("user_id", me),
-    supabase.from("follows").select("*").or(`follower_id.eq.${me},following_id.eq.${me}`),
-    supabase.from("blocks").select("blocked_id, created_at").eq("blocker_id", me),
-    supabase.from("notifications").select("type, title, body, is_read, created_at").eq("recipient_id", me),
-    supabase.from("verification_requests").select("bar_registration_number, bar_council_state, status, review_notes, reviewed_at, created_at").eq("advocate_id", me),
-    supabase.from("data_grievances").select("reference, category, description, status, created_at, resolved_at").eq("user_id", me),
-    supabase.from("data_nominees").select("full_name, relationship, email, phone, updated_at").eq("user_id", me),
-    supabase.from("user_consents").select("policy_version, age_confirmed, source, accepted_at").eq("user_id", me),
-    supabase.from("subscriptions").select("status, current_period_end, created_at").eq("user_id", me),
-    supabase.from("reports").select("target_type, target_id, reason, status, created_at").eq("reporter_id", me),
-    supabase.from("feedback_submissions").select("created_at").eq("user_id", me),
-  ]);
+  const profile = await supabase.from("advocate_profiles").select("*").eq("id", me).maybeSingle();
+  if (profile.error) throw new Error(profile.error.message);
+
+  const sections = {
+    clients: (f: number, t: number) => table("clients").eq("advocate_id", me).order("created_at").range(f, t),
+    cases: (f: number, t: number) => table("cases").eq("advocate_id", me).order("created_at").range(f, t),
+    // Parties and counsel recorded on your cases (RLS: your cases only).
+    case_participants: (f: number, t: number) => table("case_participants", "case_id, name, role, notes, created_at").order("created_at").range(f, t),
+    hearings: (f: number, t: number) => table("hearings").eq("advocate_id", me).order("created_at").range(f, t),
+    meetings: (f: number, t: number) => table("meetings").eq("advocate_id", me).order("created_at").range(f, t),
+    communications: (f: number, t: number) => table("communications").eq("advocate_id", me).order("created_at").range(f, t),
+    tasks: (f: number, t: number) => table("tasks").eq("advocate_id", me).order("created_at").range(f, t),
+    transactions: (f: number, t: number) => table("transactions").eq("advocate_id", me).order("created_at").range(f, t),
+    documents: (f: number, t: number) => table("documents", "id, file_name, category, case_id, client_id, created_at").eq("advocate_id", me).order("created_at").range(f, t),
+    posts: (f: number, t: number) => table("posts").eq("author_id", me).order("created_at").range(f, t),
+    connections: (f: number, t: number) => table("connections").or(`requester_id.eq.${me},addressee_id.eq.${me}`).order("created_at").range(f, t),
+    comments: (f: number, t: number) => table("comments", "id, post_id, content, created_at, updated_at").eq("author_id", me).order("created_at").range(f, t),
+    reactions: (f: number, t: number) => table("reactions", "post_id, kind, created_at").eq("user_id", me).order("created_at").range(f, t),
+    comment_reactions: (f: number, t: number) => table("comment_reactions", "comment_id, kind, created_at").eq("user_id", me).order("created_at").range(f, t),
+    follows: (f: number, t: number) => table("follows").or(`follower_id.eq.${me},following_id.eq.${me}`).order("created_at").range(f, t),
+    blocks: (f: number, t: number) => table("blocks", "blocked_id, created_at").eq("blocker_id", me).order("created_at").range(f, t),
+    communities_created: (f: number, t: number) => table("communities", "id, name, created_at").eq("creator_id", me).order("created_at").range(f, t),
+    community_memberships: (f: number, t: number) => table("community_members", "community_id, added_at").eq("advocate_id", me).order("added_at").range(f, t),
+    notifications: (f: number, t: number) => table("notifications", "type, title, body, is_read, created_at").eq("recipient_id", me).order("created_at").range(f, t),
+    verification_requests: (f: number, t: number) =>
+      table("verification_requests", "bar_registration_number, bar_council_state, status, review_notes, reviewed_at, created_at").eq("advocate_id", me).order("created_at").range(f, t),
+    privacy_grievances: (f: number, t: number) =>
+      table("data_grievances", "reference, category, description, status, created_at, resolved_at").eq("user_id", me).order("created_at").range(f, t),
+    nominee: (f: number, t: number) => table("data_nominees", "full_name, relationship, email, phone, updated_at").eq("user_id", me).range(f, t),
+    consent_records: (f: number, t: number) => table("user_consents", "policy_version, age_confirmed, source, accepted_at").eq("user_id", me).order("accepted_at").range(f, t),
+    subscription: (f: number, t: number) => table("subscriptions", "status, current_period_end, created_at").eq("user_id", me).order("created_at").range(f, t),
+    reports_you_made: (f: number, t: number) => table("reports", "target_type, target_id, reason, status, created_at").eq("reporter_id", me).order("created_at").range(f, t),
+    feedback_sent: (f: number, t: number) => table("feedback_submissions", "created_at").eq("user_id", me).order("created_at").range(f, t),
+    // Sign-ins, password/email changes and similar account events.
+    security_log: (f: number, t: number) => table("audit_logs", "action, resource_type, resource_id, metadata, created_at").eq("user_id", me).order("created_at").range(f, t),
+    // Phones registered for notifications (never the push token itself).
+    devices: (f: number, t: number) => table("push_tokens", "platform, updated_at").eq("user_id", me).order("updated_at").range(f, t),
+  };
+
+  const entries = await Promise.all(Object.entries(sections).map(async ([key, page]) => [key, await allRows(page)] as const));
+  const data: Record<string, unknown> = Object.fromEntries(entries);
+  // One nominee at most: keep the object shape the export always had.
+  data.nominee = (data.nominee as unknown[])[0] ?? null;
 
   return {
     exported_at: new Date().toISOString(),
     profile: profile.data,
-    clients: clients.data,
-    cases: cases.data,
-    hearings: hearings.data,
-    meetings: meetings.data,
-    communications: communications.data,
-    tasks: tasks.data,
-    transactions: transactions.data,
-    documents: documents.data,
-    posts: posts.data,
-    connections: connections.data,
-    comments: comments.data,
-    reactions: reactions.data,
-    comment_reactions: commentReactions.data,
-    follows: follows.data,
-    blocks: blocks.data,
-    notifications: notifications.data,
-    verification_requests: verificationRequests.data,
-    privacy_grievances: grievances.data,
-    nominee: nominee.data,
-    consent_records: consents.data,
-    subscription: subscriptions.data,
-    reports_you_made: reports.data,
-    feedback_sent: feedback.data,
+    ...data,
     messages_note: "Messages are end-to-end encrypted, so we cannot read or export them. They stay readable in your app.",
   };
 }

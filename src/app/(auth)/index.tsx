@@ -13,6 +13,7 @@ import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { AppLogo } from "@/shared/ui/AppLogo";
 import { useAppWidth } from "@/shared/ui/appFrame";
 import { alertMessage } from "@/shared/lib/alert";
+import { localizeMessage } from "@/shared/lib/errors";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
@@ -172,7 +173,7 @@ export default function WelcomeScreen() {
           >
             <Ionicons name="warning-outline" size={20} color={colors.danger} />
             <View style={{ flex: 1, gap: 4 }}>
-              <Text style={[typography.caption, { color: colors.textPrimary }]}>{deepLinkError}</Text>
+              <Text style={[typography.caption, { color: colors.textPrimary }]}>{localizeMessage(deepLinkError)}</Text>
               <Link href="/(auth)/forgot-password" onPress={clearDeepLinkError}>
                 <Text style={[typography.caption, { color: colors.accent, fontWeight: "600" }]}>{t("welcome.requestNewLink")}</Text>
               </Link>

@@ -134,7 +134,8 @@
     "tooManyCodes": "Too many codes requested. Please wait a few minutes and try again.",
     "phoneExists": "This number is already used by another account.",
     "phoneDisabled": "Mobile sign-in isn't available yet.",
-    "sessionEnded": "Your session has ended. Please sign in again."
+    "sessionEnded": "Your session has ended. Please sign in again.",
+    "linkExpired": "That link has expired or already been used. Please request a new one."
   },
   "home": {
     "hiName": "Hi {{name}}!",

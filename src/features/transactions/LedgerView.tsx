@@ -677,11 +677,11 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
         onCancel={() => setCustomRangeOpen(false)}
         onConfirm={() => {
           if (!customFrom || !customTo) return;
-          const from = toDateOnly(customFrom)!;
-          const to = toDateOnly(customTo)!;
-          const label = `${customFrom.toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" })} – ${customTo.toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" })}`;
+          // Dates picked the wrong way round: swap them (the label used to show the reversed range).
+          const [start, end] = customTo < customFrom ? [customTo, customFrom] : [customFrom, customTo];
+          const day = (d: Date) => d.toLocaleDateString(dateLocale(), { day: "numeric", month: "short", year: "numeric" });
           setCustomRangeOpen(false);
-          choosePeriod({ label, range: { from, to: to < from ? from : to } });
+          choosePeriod({ label: `${day(start)} – ${day(end)}`, range: { from: toDateOnly(start)!, to: toDateOnly(end)! } });
         }}
       />
 

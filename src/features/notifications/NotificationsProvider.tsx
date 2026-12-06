@@ -16,6 +16,8 @@ function openFromNotification(data: Record<string, unknown> | undefined) {
   if (!data) return router.push("/(app)/notifications");
   if (data.kind === "agenda") {
     if (data.type === "hearing" && typeof data.itemId === "string") return router.push(`/(app)/hearings/${data.itemId}`);
+    // To-dos aren't on the calendar: open that day's to-do list.
+    if (data.type === "task" && typeof data.at === "string") return router.push(`/(app)/todos/${toDateParam(data.at)}`);
     if (typeof data.caseId === "string") return router.push(`/(app)/cases/${data.caseId}`);
     if (typeof data.at === "string") return router.push(`/(app)/(tabs)/calendar?date=${toDateParam(data.at)}`);
   }

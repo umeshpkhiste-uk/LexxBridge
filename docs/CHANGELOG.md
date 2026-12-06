@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Settings → Theme on Android: the picker had four buttons (System, Light, Dark, Cancel) but Android's alert shows at most three, so one was missing. It's now a bottom sheet with all three themes (tap outside to cancel).
 - Subscriptions: if Razorpay delivered the "authenticated" notice after "activated" within the same second, a subscriber who had just paid could show as unpaid until the next monthly renewal. The earlier status no longer overrides an active one (razorpay-webhook).
 - Searching cases, clients or advocates: typing quickly on a slow connection could leave an earlier search's results on screen, and clearing the advocate search box could bring old results back. Only the current search's results now show. Hindi and Marathi: the "… · choose a case" title when opening a client with several cases was in English.
 - Calendar and the day's to-do list: flipping months or days quickly on a slow connection could show an earlier month's hearings and meetings, or an earlier day's to-dos, under the one selected. Only the latest one now shows.

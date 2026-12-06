@@ -14,6 +14,7 @@ import { confirmDeleteAccount } from "@/features/account/confirmDeleteAccount";
 import { getMyLatestConsent } from "@/features/legal/dpdpApi";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
+import { ActionSheet } from "@/shared/ui/ActionSheet";
 import { SettingsGroup, SettingsRow } from "@/shared/ui/SettingsGroup";
 import { useTheme } from "@/shared/ui/theme";
 import { getThemePreference, setThemePreference, ThemePreference } from "@/shared/ui/themePreference";
@@ -32,6 +33,7 @@ export default function SettingsScreen() {
   const [isExporting, setIsExporting] = useState(false);
   const [isSigningOutOthers, setIsSigningOutOthers] = useState(false);
   const [themePref, setThemePref] = useState<ThemePreference>("system");
+  const [themeSheetOpen, setThemeSheetOpen] = useState(false);
   const [biometric, setBiometric] = useState({ available: false, label: t("set.biometrics"), enabled: false });
   const [lockMethod, setLockMethod] = useState<LockMethod | null>(null);
 
@@ -72,17 +74,12 @@ export default function SettingsScreen() {
     }, [userId]),
   );
 
-  const handleThemePress = () => {
-    const choose = (pref: ThemePreference) => () => {
-      setThemePref(pref);
-      setThemePreference(pref);
-    };
-    confirmAlert(t("settings.theme"), t("set.chooseTheme"), [
-      { text: t("set.themeSystem"), onPress: choose("system") },
-      { text: t("set.themeLight"), onPress: choose("light") },
-      { text: t("set.themeDark"), onPress: choose("dark") },
-      { text: t("common.cancel"), style: "cancel" },
-    ]);
+  // A sheet, not an alert: Android's alert shows at most three buttons, so one
+  // of System / Light / Dark / Cancel was missing there.
+  const handleThemePress = () => setThemeSheetOpen(true);
+  const choose = (pref: ThemePreference) => () => {
+    setThemePref(pref);
+    setThemePreference(pref);
   };
 
   const handleBiometricToggle = async (enabled: boolean) => {
@@ -236,6 +233,16 @@ export default function SettingsScreen() {
         />
       </SettingsGroup>
 
+      <ActionSheet
+        visible={themeSheetOpen}
+        title={t("set.chooseTheme")}
+        onClose={() => setThemeSheetOpen(false)}
+        actions={[
+          { label: t("set.themeSystem"), icon: "phone-portrait-outline", onPress: choose("system") },
+          { label: t("set.themeLight"), icon: "sunny-outline", onPress: choose("light") },
+          { label: t("set.themeDark"), icon: "moon-outline", onPress: choose("dark") },
+        ]}
+      />
     </ScrollView>
   );
 }

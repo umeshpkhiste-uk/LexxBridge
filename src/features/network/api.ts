@@ -136,6 +136,14 @@ export async function getConnectionState(targetId: string): Promise<ConnectionSt
 
 export async function sendConnectionRequest(targetId: string): Promise<void> {
   const me = await currentUserId();
+  // A declined request stays as a "rejected" row and a pair can have only
+  // one row, so Connect failed for both people after a decline. Clear it first.
+  const { error: clearError } = await supabase
+    .from("connections")
+    .delete()
+    .eq("status", "rejected")
+    .or(`and(requester_id.eq.${me},addressee_id.eq.${targetId}),and(requester_id.eq.${targetId},addressee_id.eq.${me})`);
+  if (clearError) throw new Error(clearError.message);
   const { error } = await supabase.from("connections").insert({ requester_id: me, addressee_id: targetId });
   if (error) throw new Error(error.message);
 }

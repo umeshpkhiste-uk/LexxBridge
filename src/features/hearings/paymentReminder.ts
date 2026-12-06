@@ -58,6 +58,8 @@ function buildReminderMessage(opts: {
  * a pending balance and a phone number on file. Tap-to-send only; never
  * sent automatically, and never blocks the hearing save on failure. */
 export async function offerPaymentReminder(params: { caseId: string; hearingAt?: Date | null }): Promise<void> {
+  // A hearing being recorded after the fact: "the next date … appears on" a past day makes no sense.
+  if (params.hearingAt && params.hearingAt.getTime() < Date.now()) return;
   try {
     // Free plan: no offer (payment reminders are part of the monthly plan).
     // Silent here — this piggybacks on every hearing save, so a "subscribe"

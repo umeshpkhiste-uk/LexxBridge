@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- The "send the client a WhatsApp payment reminder" prompt came up on every hearing edit (even just fixing the courtroom) and for hearings recorded after they happened (telling the client a past date). It now comes up only for a new or moved hearing date that's still ahead.
 - Turning Notifications off on your profile left payment reminders ("Hearing tomorrow — ₹X pending") scheduled until the app was next reopened; they now stop (and come back) straight away, like the other reminders.
 - Deleting your account left your private messaging key on the phone; it's now removed with the rest of the account's data on the device.
 - Every payment statement or case summary PDF you shared stayed on the phone in the app's cache (two copies, with client names and amounts), even after signing out. The extra copy is now deleted at once and the shared one on sign-out.

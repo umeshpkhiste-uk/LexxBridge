@@ -23,6 +23,8 @@ export default function NewHearingScreen() {
 
   const [resolvedCaseId, setResolvedCaseId] = useState(caseId);
   const [hearingAt, setHearingAt] = useState<Date | null>(now);
+  // The saved date, when editing: the WhatsApp reminder is offered only for a new or moved date.
+  const [savedAt, setSavedAt] = useState<number | null>(null);
   const [court, setCourt] = useState("");
   const [courtroom, setCourtroom] = useState("");
   const [hearingType, setHearingType] = useState("");
@@ -41,6 +43,7 @@ export default function NewHearingScreen() {
       .then((h) => {
         setResolvedCaseId(h.case_id);
         setHearingAt(new Date(h.hearing_at));
+        setSavedAt(new Date(h.hearing_at).getTime());
         setCourt(h.court ?? "");
         setCourtroom(h.courtroom ?? "");
         setHearingType(h.hearing_type ?? "");
@@ -70,7 +73,7 @@ export default function NewHearingScreen() {
     try {
       if (id) await updateHearing(id, { hearingAt, court, courtroom, hearingType, purpose });
       else await createHearing({ caseId: caseId!, hearingAt, court, courtroom, hearingType, purpose });
-      offerPaymentReminder({ caseId: resolvedCaseId!, hearingAt }).catch(() => {});
+      if (hearingAt.getTime() !== savedAt) offerPaymentReminder({ caseId: resolvedCaseId!, hearingAt }).catch(() => {});
       router.back();
     } catch (err) {
       setError(friendlyErrorMessage(err));

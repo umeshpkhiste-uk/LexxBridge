@@ -1361,5 +1361,9 @@
     "adjourned": "तहकूब",
     "cancelled": "रद्द",
     "unknown": "स्थिती अज्ञात"
+  },
+  "bio": {
+    "faceUnlock": "फेस अनलॉक",
+    "fingerprint": "फिंगरप्रिंट"
   }
 }

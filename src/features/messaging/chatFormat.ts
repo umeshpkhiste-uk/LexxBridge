@@ -64,10 +64,10 @@ export function messagePreview(message: {
   attachment_kind: "image" | "file" | null;
   attachment_name?: string | null;
 }): string {
-  if (message.is_deleted) return "This message was deleted";
-  if (message.is_undecryptable) return "Message is encrypted and can not see on this device";
+  if (message.is_deleted) return t("chat.deleted");
+  if (message.is_undecryptable) return t("chat.encrypted");
   if (message.content) return message.content;
-  if (message.attachment_kind === "image") return "Photo";
-  if (message.attachment_kind === "file") return message.attachment_name ?? "File";
+  if (message.attachment_kind === "image") return t("chat.photo");
+  if (message.attachment_kind === "file") return message.attachment_name ?? t("chat.file");
   return "";
 }

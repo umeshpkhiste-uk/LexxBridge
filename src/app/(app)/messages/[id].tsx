@@ -563,7 +563,7 @@ export default function ChatScreen() {
                     : t("chat.file")}
             </Text>
             <Text style={[typography.caption, { color: colors.textSecondary }]} numberOfLines={1}>
-              {editing ? messagePreview(editing) : replyTo ? messagePreview(replyTo) : `${attachment?.name ?? ""} · add a caption (optional)`}
+              {editing ? messagePreview(editing) : replyTo ? messagePreview(replyTo) : `${attachment?.name ?? ""} · ${t("chat.addCaption")}`}
             </Text>
           </View>
           <Pressable

@@ -1361,5 +1361,9 @@
     "adjourned": "Adjourned",
     "cancelled": "Cancelled",
     "unknown": "Status unknown"
+  },
+  "bio": {
+    "faceUnlock": "Face unlock",
+    "fingerprint": "Fingerprint"
   }
 }

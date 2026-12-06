@@ -5,6 +5,7 @@ import { getAppLockMethod, resetAppLockFailures } from "@/features/applock/appLo
 import { clearDeviceNotifications, unregisterPushToken } from "@/features/notifications/device";
 import { authErrorMessage, NETWORK_ERROR_MESSAGE } from "@/shared/lib/errors";
 import { supabase } from "@/shared/lib/supabase";
+import { t } from "@/shared/i18n/instance";
 
 /**
  * Biometric login.
@@ -51,12 +52,12 @@ export async function getBiometricSupport(): Promise<{ available: boolean; label
   const label = types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)
     ? Platform.OS === "ios"
       ? "Face ID"
-      : "Face unlock"
+      : t("bio.faceUnlock")
     : types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)
       ? Platform.OS === "ios"
         ? "Touch ID"
-        : "Fingerprint"
-      : "Biometrics";
+        : t("bio.fingerprint")
+      : t("set.biometrics");
   return { available: hasHardware && isEnrolled, label };
 }
 

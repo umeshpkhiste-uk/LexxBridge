@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 ### Fixed
 - Deleting your account, or a network post, left its photos, videos and files online at their public links, and a replaced profile photo was never removed: the app wasn't allowed to list those files, so it silently deleted none. They are now removed (0104).
 - Hindi and Marathi: "Change photo" and "Save changes" on the profile screen were still in English.
+- Hindi and Marathi: more English leftovers — "This message was deleted", "Photo" and "File" in chat previews and replies, "add a caption" under an attached file, "Total/Partial agreed amount paid" and "Total/Partial expenses refunded" entries in the ledger, the Fingerprint / Face unlock name inside the app-lock and sign-in prompts, and the PIN pad's delete key for screen readers.
 - Hindi and Marathi: chats and the chat list said "Today" and "Yesterday" in English.
 - Hindi and Marathi: dates and times in chats ("Saturday", "5 Dec 2026"), date and time pickers, date of birth, old clients and grievances showed English month and day names; they now follow the app language (e.g. "5 दिस॰ 2026", "शनिवार").
 - Meetings in the calendar, Home's "Today" list and meeting reminders were titled with the raw type in English ("client meeting", "opposite counsel meeting"); they now use the same labels as the meeting form, in the app language.

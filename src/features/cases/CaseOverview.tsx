@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as DocumentPicker from "expo-document-picker";
+import { UPLOAD_FILE_TYPES } from "@/shared/lib/fileTypes";
 import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -88,7 +89,7 @@ export function CaseOverview({
     if (isUploadingRef.current) return;
     isUploadingRef.current = true;
     try {
-      const result = await DocumentPicker.getDocumentAsync({ type: "*/*", copyToCacheDirectory: true });
+      const result = await DocumentPicker.getDocumentAsync({ type: UPLOAD_FILE_TYPES, copyToCacheDirectory: true });
       if (result.canceled || !result.assets?.[0]) return;
       const file = result.assets[0];
       setIsUploading(true);

@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Case documents, chat files and post attachments: the file picker offered any file, but only PDF, Word, Excel, PowerPoint, text, CSV, images and ZIP can be uploaded, so e.g. an audio recording or video failed with "Something went wrong". The picker now offers only the files that can be uploaded.
 - The "send the client a WhatsApp payment reminder" prompt came up on every hearing edit (even just fixing the courtroom) and for hearings recorded after they happened (telling the client a past date). It now comes up only for a new or moved hearing date that's still ahead.
 - Turning Notifications off on your profile left payment reminders ("Hearing tomorrow — ₹X pending") scheduled until the app was next reopened; they now stop (and come back) straight away, like the other reminders.
 - Deleting your account left your private messaging key on the phone; it's now removed with the rest of the account's data on the device.

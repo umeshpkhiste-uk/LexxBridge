@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Clipboard from "expo-clipboard";
 import * as DocumentPicker from "expo-document-picker";
+import { UPLOAD_FILE_TYPES } from "@/shared/lib/fileTypes";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { router, Stack, useLocalSearchParams } from "expo-router";
@@ -299,7 +300,7 @@ export default function ChatScreen() {
   };
 
   const pickDocument = async () => {
-    const result = await DocumentPicker.getDocumentAsync({ type: "*/*", copyToCacheDirectory: true });
+    const result = await DocumentPicker.getDocumentAsync({ type: UPLOAD_FILE_TYPES, copyToCacheDirectory: true });
     const file = result.canceled ? null : result.assets?.[0];
     if (!file) return;
     if (file.size && file.size > 25 * 1024 * 1024) {

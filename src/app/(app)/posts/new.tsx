@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import * as DocumentPicker from "expo-document-picker";
+import { UPLOAD_FILE_TYPES } from "@/shared/lib/fileTypes";
 import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
 import { router } from "expo-router";
@@ -35,7 +36,7 @@ export default function NewPostScreen() {
   // A post's files are separate from its one photo/video — e.g. a slide
   // deck or a spreadsheet shared alongside an update.
   const pickFiles = async () => {
-    const result = await DocumentPicker.getDocumentAsync({ type: "*/*", multiple: true, copyToCacheDirectory: true });
+    const result = await DocumentPicker.getDocumentAsync({ type: UPLOAD_FILE_TYPES, multiple: true, copyToCacheDirectory: true });
     if (result.canceled) return;
     const tooLarge = result.assets.find((a) => a.size && a.size > MAX_ATTACHMENT_BYTES);
     if (tooLarge) {

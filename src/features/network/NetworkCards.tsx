@@ -641,6 +641,7 @@ function InlineComments({ postId, onAdded, onRemoved }: { postId: string; onAdde
           onChangeText={onDraftChange}
           placeholder={t("post.writeComment")}
           placeholderTextColor={colors.textSecondary}
+          maxLength={1000}
           style={[typography.body, { flex: 1, color: colors.textPrimary, paddingVertical: 8 }]}
           multiline
           onSubmitEditing={send}

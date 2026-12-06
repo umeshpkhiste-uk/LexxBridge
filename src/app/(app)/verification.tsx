@@ -113,7 +113,7 @@ export default function VerificationScreen() {
             </View>
           ) : null}
 
-          <TextField label={t("verify.enrolment")} value={barNumber} onChangeText={setBarNumber} placeholder="e.g. MAH/1234/2020" />
+          <TextField label={t("verify.enrolment")} value={barNumber} onChangeText={setBarNumber} maxLength={100} placeholder="e.g. MAH/1234/2020" />
           <SelectField
             label={t("verify.state")}
             placeholder={t("verify.selectState")}

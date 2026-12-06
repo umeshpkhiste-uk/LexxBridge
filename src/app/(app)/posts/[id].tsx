@@ -148,7 +148,7 @@ export default function PostDetailScreen() {
         Comments ({comments?.length ?? 0})
       </Text>
 
-      <TextField label="" placeholder={t("postView.writeComment")} value={commentText} onChangeText={setCommentText} style={{ marginBottom: spacing.sm }} />
+      <TextField label="" placeholder={t("postView.writeComment")} value={commentText} onChangeText={setCommentText} maxLength={1000} style={{ marginBottom: spacing.sm }} />
       <Button label={t("postView.comment")} variant="secondary" onPress={handleAddComment} loading={isSubmittingComment} />
 
       <View style={{ height: spacing.md }} />

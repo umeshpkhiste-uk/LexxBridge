@@ -248,10 +248,9 @@ export async function getExpensePendingByCase(): Promise<Record<string, number>>
 /** Marks a pending fee (fully or partly) as received, optionally with how it
  * was paid and a receipt / screenshot.
  *
- * Generates one fresh idempotency key per call (not per retry of that same
- * call — a caller that wants its own retry to be safe should call this once
- * and let its own retry logic re-invoke this same function again, which
- * mints a new key each time it runs). The server uses that key to make a
+ * Sends an idempotency key: the caller's (one per screen visit, so tapping
+ * Save again after a lost reply is the same payment) or a fresh one. The
+ * server uses that key to make a
  * replayed/duplicated request — a resent network call, a double-tap, or a
  * captured-and-resent request — a no-op instead of recording the same
  * payment twice. See migration 0058 for why this mattered: a partial

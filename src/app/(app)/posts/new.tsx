@@ -127,6 +127,7 @@ export default function NewPostScreen() {
         value={content}
         onChangeText={setContent}
         onBlur={() => setContentTouched(true)}
+        maxLength={3000}
         multiline
         numberOfLines={6}
         style={{ height: 140, paddingTop: spacing.sm, textAlignVertical: "top" }}

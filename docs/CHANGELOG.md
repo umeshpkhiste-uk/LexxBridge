@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- A new post over 3,000 characters, a comment over 1,000 (on a post's own page or in the feed), a report reason over 1,000 or a Bar Council number over 100 failed with "Something went wrong"; those boxes now stop at the limit.
 - Comments by an advocate you blocked (or who blocked you) still showed under posts of advocates you're both connected to; they're now hidden.
 - Payment statement, custom range: picking the end date before the start date gave a statement of the start date alone, headed with the reversed range ("10 Dec – 1 Dec"). The dates are now swapped, so it covers 1–10 Dec.
 - Blocking a connected advocate left you connected: they kept seeing your phone number in their Connections. Blocking now ends the connection (and any pending request) and your follow of them.

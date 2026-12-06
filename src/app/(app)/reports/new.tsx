@@ -71,6 +71,7 @@ export default function NewReportScreen() {
         label={t("report.reason")}
         placeholder={t("report.reasonPh")}
         value={reason}
+        maxLength={1000}
         onChangeText={setReason}
         onBlur={() => setReasonTouched(true)}
         multiline

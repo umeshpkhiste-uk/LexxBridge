@@ -36,6 +36,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Subscriptions: if Razorpay delivered the "authenticated" notice after "activated" within the same second, a subscriber who had just paid could show as unpaid until the next monthly renewal. The earlier status no longer overrides an active one (razorpay-webhook).
 - Searching cases, clients or advocates: typing quickly on a slow connection could leave an earlier search's results on screen, and clearing the advocate search box could bring old results back. Only the current search's results now show. Hindi and Marathi: the "… · choose a case" title when opening a client with several cases was in English.
 - Calendar and the day's to-do list: flipping months or days quickly on a slow connection could show an earlier month's hearings and meetings, or an earlier day's to-dos, under the one selected. Only the latest one now shows.
 - Log out signed you out on every device, not just this one, whenever Face ID or an app lock wasn't set (always on the web): logging out of lexxbridge.app on a computer also logged out your phone. It now signs out only the device you're on; Settings → "Sign out other devices" still signs out the rest.

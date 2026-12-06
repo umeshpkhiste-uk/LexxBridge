@@ -13,6 +13,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
+const EARLY_STATUSES = ["created", "authenticated"];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function hmacHex(secret: string, body: string): Promise<string> {
@@ -63,7 +64,7 @@ Deno.serve(async (req) => {
 
   const { data: existing, error: readError } = await admin
     .from("subscriptions")
-    .select("last_event_at, current_period_end")
+    .select("last_event_at, current_period_end, status")
     .eq("razorpay_subscription_id", sub.id)
     .maybeSingle();
   if (readError) return new Response("Database error", { status: 500 }); // Razorpay retries
@@ -74,7 +75,17 @@ Deno.serve(async (req) => {
   if (sub.plan_id !== Deno.env.get("RAZORPAY_PLAN_ID") && !existing) return new Response("ignored: other plan");
 
   // Webhooks can arrive out of order — never let an older event overwrite a newer one.
-  if (existing && new Date(existing.last_event_at) > new Date(eventAt)) return new Response("ignored: stale");
+  if (existing) {
+    const prev = new Date(existing.last_event_at).getTime();
+    const next = new Date(eventAt).getTime();
+    if (prev > next) return new Response("ignored: stale");
+    // Razorpay stamps "authenticated" and "activated" with the same second and
+    // may deliver them in either order: an early status arriving second must
+    // not undo "active" (the payer would show as unpaid until next renewal).
+    if (prev === next && EARLY_STATUSES.includes(sub.status as string) && !EARLY_STATUSES.includes(String(existing.status))) {
+      return new Response("ignored: stale");
+    }
+  }
 
   const { error } = await admin.from("subscriptions").upsert({
     razorpay_subscription_id: sub.id,

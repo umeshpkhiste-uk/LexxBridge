@@ -483,7 +483,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
           error={upiIdErrorText ?? undefined}
         />
         <Text style={[typography.caption, { color: colors.textSecondary, marginTop: -spacing.sm }]}>
-          Shown as a &quot;Pay now&quot; link on payment reminders and statements, so clients can pay you directly.
+          {t("misc.upiHint")}
         </Text>
       </View>
 

@@ -124,6 +124,9 @@ export const VALIDATION_KEYS: Record<string, string> = {
   "Avoid a PIN of one repeated digit": "valid.pinRepeated",
   "Avoid a simple sequence like 123456": "valid.pinSequence",
   "Connect at least 4 dots": "lock.connect4",
+  // Saved Face ID / fingerprint login (biometric/biometric.ts).
+  "Log in with your password first.": "misc.passwordFirst",
+  "Your saved login has expired. Please log in with your password.": "misc.savedLoginExpired",
 };
 
 /** A fixed message (above, or a form validation message) in the app

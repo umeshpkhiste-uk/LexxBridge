@@ -190,7 +190,7 @@ export default function NewClientScreen() {
       />
       {isEdit ? (
         <Text style={[typography.caption, { color: colors.textSecondary, marginTop: -spacing.sm, marginBottom: spacing.md }]}>
-          Client type can&apos;t be changed after the client is created.
+          {t("misc.clientTypeLocked")}
         </Text>
       ) : null}
       <TextField

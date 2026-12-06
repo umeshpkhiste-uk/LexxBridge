@@ -41,8 +41,7 @@ export default function HelpSupportScreen() {
   return (
     <ScreenContainer scroll>
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-        Have an idea, a complaint, or something that isn&apos;t working right? Tell us about it below and it&apos;ll
-        go straight to the LexxBridge team.
+        {t("misc.helpIntro")}
       </Text>
 
       <TextField

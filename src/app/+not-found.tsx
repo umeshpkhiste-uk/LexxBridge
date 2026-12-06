@@ -4,6 +4,7 @@ import { Text } from "react-native";
 import { Button } from "@/shared/ui/Button";
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { useTheme } from "@/shared/ui/theme";
+import { t } from "@/shared/i18n/instance";
 
 /** Expo Router's catch-all for any URL that doesn't match a real route —
  * most reachable by someone editing the address bar directly, since every
@@ -19,16 +20,16 @@ export default function NotFoundScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenContainer style={{ alignItems: "center", justifyContent: "center" }}>
         <Ionicons name="compass-outline" size={40} color={colors.textSecondary} style={{ marginBottom: spacing.md }} />
-        <Text style={[typography.subtitle, { color: colors.textPrimary, textAlign: "center" }]}>Page not found</Text>
+        <Text style={[typography.subtitle, { color: colors.textPrimary, textAlign: "center" }]}>{t("misc.notFoundTitle")}</Text>
         <Text
           style={[
             typography.body,
             { color: colors.textSecondary, textAlign: "center", marginTop: spacing.sm, marginBottom: spacing.lg },
           ]}
         >
-          This page doesn&apos;t exist, or the link is broken.
+          {t("misc.notFoundBody")}
         </Text>
-        <Button label="Go back" onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
+        <Button label={t("ledger.goBack")} onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))} />
       </ScreenContainer>
     </>
   );

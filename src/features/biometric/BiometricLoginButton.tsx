@@ -68,9 +68,9 @@ export function BiometricLoginButton() {
         <ActivityIndicator color={colors.textInverse} />
       ) : (
         <>
-          <Ionicons name={state.label.includes("Face") ? "scan-outline" : "finger-print-outline"} size={20} color={colors.textInverse} />
+          <Ionicons name={(state.label === "Face ID" || state.label === t("bio.faceUnlock")) ? "scan-outline" : "finger-print-outline"} size={20} color={colors.textInverse} />
           <Text style={[typography.bodyStrong, { color: colors.textInverse }]} numberOfLines={1}>
-            Log in with {state.label}
+            {t("misc.loginWith", { method: state.label })}
           </Text>
         </>
       )}

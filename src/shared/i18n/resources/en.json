@@ -1418,5 +1418,21 @@
   "bio": {
     "faceUnlock": "Face unlock",
     "fingerprint": "Fingerprint"
+  },
+  "misc": {
+    "verifUnderReview": "Your verification request is under review. We'll let you know once it's been checked.",
+    "clientTypeLocked": "Client type can't be changed after the client is created.",
+    "helpIntro": "Have an idea, a complaint, or something that isn't working right? Tell us about it below and it'll go straight to the LexxBridge team.",
+    "forgotBody": "Enter your account email and we'll send you a reset link.",
+    "phoneBody": "Use the number you verified in Settings → Security → Mobile number login. We'll text you a code.",
+    "upiHint": "Shown as a \"Pay now\" link on payment reminders and statements, so clients can pay you directly.",
+    "loginWith": "Log in with {{method}}",
+    "loginPrompt": "Log in to LexxBridge with {{method}}",
+    "passwordFirst": "Log in with your password first.",
+    "savedLoginExpired": "Your saved login has expired. Please log in with your password.",
+    "goHome": "Go to Home",
+    "patternGrid": "Pattern grid, drag to connect dots",
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "This page doesn't exist, or the link is broken."
   }
 }

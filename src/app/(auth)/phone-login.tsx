@@ -16,7 +16,7 @@ export default function PhoneLoginScreen() {
     <ScreenContainer scroll>
       <Text style={[typography.title, { color: colors.textPrimary, marginBottom: spacing.xs }]}>{t("phone.signInMobile")}</Text>
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-        Use the number you verified in Settings → Security → Mobile number login. We&apos;ll text you a code.
+        {t("misc.phoneBody")}
       </Text>
       <PhoneCodeForm
         onSend={sendLoginCode}

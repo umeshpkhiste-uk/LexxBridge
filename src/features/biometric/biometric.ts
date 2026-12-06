@@ -139,7 +139,7 @@ export async function loginWithBiometric(label: string): Promise<{ error: string
     return { error: "Your saved login has expired. Please log in with your password." };
   }
 
-  const ok = await authenticateBiometric(`Log in to LexxBridge with ${label}`);
+  const ok = await authenticateBiometric(t("misc.loginPrompt", { method: label }));
   if (!ok) return { error: null };
 
   const { error } = await supabase.auth.refreshSession({ refresh_token: token });

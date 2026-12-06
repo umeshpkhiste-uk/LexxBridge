@@ -96,7 +96,7 @@ export default function VerificationScreen() {
 
       {status === "pending" ? (
         <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-          Your verification request is under review. We&apos;ll let you know once it&apos;s been checked.
+          {t("misc.verifUnderReview")}
         </Text>
       ) : (
         <>

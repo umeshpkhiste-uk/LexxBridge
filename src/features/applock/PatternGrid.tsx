@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { GestureResponderEvent, StyleSheet, View } from "react-native";
 import Svg, { Circle, Line, Polyline } from "react-native-svg";
 import { useTheme } from "@/shared/ui/theme";
+import { t } from "@/shared/i18n/instance";
 
 type Props = {
   /** Called with the dots (0–8) in the order they were drawn. */
@@ -77,7 +78,7 @@ export function PatternGrid({ onComplete, error, size = 270 }: Props) {
       onResponderGrant={start}
       onResponderMove={track}
       onResponderRelease={end}
-      accessibilityLabel="Pattern grid, drag to connect dots"
+      accessibilityLabel={t("misc.patternGrid")}
     >
       <Svg width={size} height={size} pointerEvents="none">
         {points.length > 1 ? (

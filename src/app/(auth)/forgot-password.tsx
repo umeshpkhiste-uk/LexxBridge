@@ -46,7 +46,7 @@ export default function ForgotPasswordScreen() {
         {t("forgot.title")}
       </Text>
       <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
-        Enter your account email and we&apos;ll send you a reset link.
+        {t("misc.forgotBody")}
       </Text>
 
       <Controller

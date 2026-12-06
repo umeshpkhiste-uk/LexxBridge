@@ -493,6 +493,19 @@ async function decryptedAttachmentUri(path: string, secret: { key: string; nonce
   return local!;
 }
 
+/** Deletes the readable copies of chat files kept on this device (and the
+ * in-memory links), on sign-out: they stayed in the app's cache after
+ * signing out or deleting the account. */
+export async function clearChatFiles(): Promise<void> {
+  decryptedCache.clear();
+  signedUrlCache.clear();
+  if (Platform.OS === "web" || !FileSystem.cacheDirectory) return;
+  const names = await FileSystem.readDirectoryAsync(FileSystem.cacheDirectory);
+  await Promise.all(
+    names.filter((n) => n.startsWith("chat-")).map((n) => FileSystem.deleteAsync(`${FileSystem.cacheDirectory}${n}`, { idempotent: true })),
+  );
+}
+
 /** Where to show or open a chat photo/file. */
 export async function getAttachmentUrl(message: Pick<Message, "attachment_path" | "attachment_key" | "attachment_mime">): Promise<string> {
   const { attachment_path: path, attachment_key: secret } = message;

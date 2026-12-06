@@ -3,6 +3,7 @@ import * as Linking from "expo-linking";
 import { createContext, PropsWithChildren, useContext, useEffect, useState } from "react";
 import { AppState } from "react-native";
 import { ensureConsentRecorded } from "@/features/legal/consent";
+import { clearChatFiles } from "@/features/messaging/api";
 import { consumeAuthDeepLink } from "@/shared/lib/authDeepLink";
 import { supabase } from "@/shared/lib/supabase";
 
@@ -84,6 +85,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     let active = true;
     const { data: authSubscription } = supabase.auth.onAuthStateChange((event, nextSession) => {
       if (event === "PASSWORD_RECOVERY") setIsPasswordRecovery(true);
+      if (event === "SIGNED_OUT") clearChatFiles().catch(() => {});
       setSession(nextSession);
     });
 

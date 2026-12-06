@@ -52,7 +52,9 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
 
     refresh().then(() => registerPushToken(userId));
     const appState = AppState.addEventListener("change", (state) => {
-      if (state === "active") refresh();
+      // Also on leaving the app, so a hearing/task added or finished just
+      // before is reminded (or not) even if the app isn't reopened first.
+      if (state === "active" || state === "background") refresh();
     });
 
     // While the app is open, show new messages / activity as banners. With

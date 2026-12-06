@@ -121,14 +121,16 @@ async function cancelReminders() {
 /** Replaces all calendar reminders with ones for the next two weeks. */
 export async function syncCalendarReminders(enabled: boolean): Promise<void> {
   if (!Notifications) return;
-  await cancelReminders();
-  if (!enabled) return;
+  if (!enabled) return cancelReminders();
   const from = new Date();
   const to = new Date(from.getTime() + 14 * 86_400_000);
   // Hearings/meetings come from the shared calendar agenda; to-dos are
   // fetched separately from the Tasks feature, which stays otherwise
   // independent of (never synced into) that calendar.
   const [agendaItems, pendingTasks] = await Promise.all([listAgendaItems({ from, to }), listPendingTasks()]);
+  // Cancel only once the new list is in hand: a failed fetch (offline, or
+  // the app suspended right after leaving it) keeps the old reminders.
+  await cancelReminders();
   const taskItems: ReminderSourceItem[] = pendingTasks
     .filter((t) => t.due_at && t.due_at >= from.toISOString() && t.due_at <= to.toISOString())
     .map((t) => ({ id: t.id, type: "task", title: t.title, subtitle: null, at: t.due_at!, caseId: t.case_id }));

@@ -35,6 +35,8 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- A case with more than one hearing scheduled showed "Not scheduled" once the first of them had passed; it now moves on to the next scheduled hearing within the hour (0101).
+- Chat: the other person in a chat could make your messages unreadable or change when they appear to have been sent, and a sender could mark their own messages as read. Only the sender can now change a message and only the recipient can mark it read; a blocked advocate can no longer edit their old messages (0102).
 - Uploading a case document whose file name had Hindi/Marathi letters or symbols like # % [ ] failed with "Invalid key". It now uploads; the document keeps its original name in the app.
 - Signing out from the lock screen (including after too many wrong PIN tries) or declining the updated policies left the phone receiving that account's notifications; it now stops them. A second account signing in on the same phone now gets its notifications instead of none (0098).
 - Pinning a chat that was already pinned on another device showed an error.

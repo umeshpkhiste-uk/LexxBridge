@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Uploading a large case document (e.g. a 40 MB scanned PDF) on a phone loaded the whole file into memory several times over and could crash the app on low-memory phones. It's now sent straight from storage, like post videos.
 - Uploading a case document over 50 MB failed with "Something went wrong"; it now says "Files must be under 50 MB" (in the app language) before uploading anything.
 - Case documents, chat files and post attachments: the file picker offered any file, but only PDF, Word, Excel, PowerPoint, text, CSV, images and ZIP can be uploaded, so e.g. an audio recording or video failed with "Something went wrong". The picker now offers only the files that can be uploaded.
 - The "send the client a WhatsApp payment reminder" prompt came up on every hearing edit (even just fixing the courtroom) and for hearings recorded after they happened (telling the client a past date). It now comes up only for a new or moved hearing date that's still ahead.

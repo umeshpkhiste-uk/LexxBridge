@@ -1,5 +1,7 @@
 import { decode } from "base64-arraybuffer";
+import { Platform } from "react-native";
 import { fileUriToBase64 } from "@/shared/lib/fileBase64";
+import { uploadFileFromDisk } from "@/shared/lib/uploadFromDisk";
 import { UserFacingError } from "@/shared/lib/errors";
 import { supabase } from "@/shared/lib/supabase";
 import { t } from "@/shared/i18n/instance";
@@ -59,11 +61,16 @@ export async function uploadDocument(input: {
   const safeName = input.fileName.replace(/[^\w.\-]+/g, "_").slice(-80) || "file";
   const storagePath = `${userData.user.id}/${Date.now()}-${safeName}`;
 
-  const base64 = await fileUriToBase64(input.fileUri);
-  const { error: uploadError } = await supabase.storage
-    .from(BUCKET)
-    .upload(storagePath, decode(base64), { contentType: input.mimeType });
-  if (uploadError) throw new Error(uploadError.message);
+  if (Platform.OS === "web") {
+    const base64 = await fileUriToBase64(input.fileUri);
+    const { error: uploadError } = await supabase.storage
+      .from(BUCKET)
+      .upload(storagePath, decode(base64), { contentType: input.mimeType });
+    if (uploadError) throw new Error(uploadError.message);
+  } else {
+    // Streamed from disk: as base64 in memory a 40 MB scan took well over 150 MB and could crash the app.
+    await uploadFileFromDisk(BUCKET, storagePath, input.fileUri, input.mimeType, t("ufe.documentMax"));
+  }
 
   const { data, error } = await supabase
     .from("documents")

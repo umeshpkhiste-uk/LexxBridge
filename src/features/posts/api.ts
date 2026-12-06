@@ -1,6 +1,6 @@
 import { decode } from "base64-arraybuffer";
-import * as FileSystem from "expo-file-system/legacy";
 import { fileUriToBase64 } from "@/shared/lib/fileBase64";
+import { uploadFileFromDisk } from "@/shared/lib/uploadFromDisk";
 import { UserFacingError } from "@/shared/lib/errors";
 import { supabase } from "@/shared/lib/supabase";
 import { t } from "@/shared/i18n/instance";
@@ -67,29 +67,6 @@ export function getPublicVideoUrl(path: string): string {
 
 export function getPublicAttachmentUrl(path: string): string {
   return supabase.storage.from(ATTACHMENT_BUCKET).getPublicUrl(path).data.publicUrl;
-}
-
-/** Streams a (large) file straight from disk to Storage, instead of loading
- * it into memory as base64 like small images. */
-async function uploadFileFromDisk(bucket: string, path: string, uri: string, contentType: string) {
-  const { data } = await supabase.auth.getSession();
-  const token = data.session?.access_token;
-  if (!token) throw new Error("Not signed in");
-  const result = await FileSystem.uploadAsync(`${process.env.EXPO_PUBLIC_SUPABASE_URL}/storage/v1/object/${bucket}/${path}`, uri, {
-    httpMethod: "POST",
-    uploadType: FileSystem.FileSystemUploadType.BINARY_CONTENT,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      apikey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? "",
-      "Content-Type": contentType,
-      "x-upsert": "false",
-    },
-  });
-  if (result.status < 200 || result.status >= 300) {
-    const tooLarge = result.status === 413 || /too large|maximum allowed size/i.test(result.body);
-    if (tooLarge) throw new UserFacingError(t("ufe.videoTooLarge"));
-    throw new Error(`Upload failed (${result.status})`);
-  }
 }
 
 export async function listFeed(): Promise<FeedPost[]> {
@@ -231,7 +208,7 @@ export async function createPost(input: {
     const mime = input.video.mimeType ?? "video/mp4";
     const ext = mime.split("/")[1]?.replace("quicktime", "mov") ?? "mp4";
     videoPath = `${me}/${Date.now()}.${ext}`;
-    await uploadFileFromDisk(VIDEO_BUCKET, videoPath, input.video.uri, mime);
+    await uploadFileFromDisk(VIDEO_BUCKET, videoPath, input.video.uri, mime, t("ufe.videoTooLarge"));
   }
 
   const { data: post, error } = await supabase

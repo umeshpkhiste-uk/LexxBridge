@@ -47,7 +47,10 @@ export async function uploadDocument(input: {
   // which is exactly what the storage.objects RLS policies (see migration
   // 0010) check — this is what makes cross-advocate access impossible, not
   // just app-level filtering.
-  const storagePath = `${userData.user.id}/${Date.now()}-${input.fileName}`;
+  // Storage keys reject non-ASCII and symbols like # % [ (a Hindi file name
+  // failed with "Invalid key"); the real name is kept in file_name.
+  const safeName = input.fileName.replace(/[^\w.\-]+/g, "_").slice(-80) || "file";
+  const storagePath = `${userData.user.id}/${Date.now()}-${safeName}`;
 
   const base64 = await fileUriToBase64(input.fileUri);
   const { error: uploadError } = await supabase.storage

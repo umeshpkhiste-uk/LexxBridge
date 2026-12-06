@@ -35,6 +35,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Uploading a case document whose file name had Hindi/Marathi letters or symbols like # % [ ] failed with "Invalid key". It now uploads; the document keeps its original name in the app.
 - Signing out from the lock screen (including after too many wrong PIN tries) or declining the updated policies left the phone receiving that account's notifications; it now stops them. A second account signing in on the same phone now gets its notifications instead of none (0098).
 - Pinning a chat that was already pinned on another device showed an error.
 - Hearing reminders ("Hearing tomorrow", "Hearing in 1 hour") still fired for hearings marked cancelled, adjourned or completed, and for cases that were archived or handed over; Home's upcoming hearings and payment reminders also still listed handed-over cases. Only hearings that are still on now remind.

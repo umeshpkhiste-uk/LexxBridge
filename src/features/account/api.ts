@@ -101,7 +101,10 @@ async function listAllFiles(bucket: string, folder: string): Promise<string[]> {
   const paths: string[] = [];
   for (let offset = 0; ; offset += 1000) {
     const { data, error } = await supabase.storage.from(bucket).list(folder, { limit: 1000, offset });
-    if (error || !data?.length) break;
+    // A failed listing must stop the deletion, not count as "no files":
+    // after the account is gone nothing points at what was left behind.
+    if (error) throw new Error(error.message);
+    if (!data?.length) break;
     for (const entry of data) {
       const path = `${folder}/${entry.name}`;
       if (entry.id) paths.push(path);
@@ -114,7 +117,8 @@ async function listAllFiles(bucket: string, folder: string): Promise<string[]> {
 
 async function removeAll(bucket: string, paths: string[]) {
   for (let i = 0; i < paths.length; i += 100) {
-    await supabase.storage.from(bucket).remove(paths.slice(i, i + 100));
+    const { error } = await supabase.storage.from(bucket).remove(paths.slice(i, i + 100));
+    if (error) throw new Error(error.message);
   }
 }
 

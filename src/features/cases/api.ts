@@ -179,10 +179,13 @@ export async function clearCaseDiscontinued(id: string): Promise<void> {
  * explicitly first. Irreversible — callers must confirm with the user
  * before calling this. */
 export async function deleteCase(id: string): Promise<void> {
-  const [{ data: docs }, { data: txReceipts }] = await Promise.all([
+  const [{ data: docs, error: docsError }, { data: txReceipts, error: receiptsError }] = await Promise.all([
     supabase.from("documents").select("storage_path").eq("case_id", id),
     supabase.from("transactions").select("receipt_path").eq("case_id", id).not("receipt_path", "is", null),
   ]);
+  // Once the case is gone nothing points at its files any more, so don't
+  // delete it without knowing which files to remove.
+  if (docsError || receiptsError) throw new Error((docsError ?? receiptsError)!.message);
   const paths = [...(docs ?? []).map((d) => d.storage_path), ...(txReceipts ?? []).map((t) => t.receipt_path as string)];
   if (paths.length) {
     // Best-effort: a stray orphaned file is recoverable manually later;

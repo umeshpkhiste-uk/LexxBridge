@@ -1,5 +1,13 @@
 import * as Linking from "expo-linking";
+import { authErrorMessage, NETWORK_ERROR_MESSAGE } from "./errors";
 import { supabase } from "./supabase";
+
+const EXPIRED = "That link has expired or already been used. Please request a new one.";
+
+/** Offline isn't an expired link: the token is only used up once the server
+ * accepts it, so the same link works again when back online. */
+const linkFailure = (error: Parameters<typeof authErrorMessage>[0]) =>
+  authErrorMessage(error) === NETWORK_ERROR_MESSAGE ? NETWORK_ERROR_MESSAGE : EXPIRED;
 
 /**
  * Both the email-confirmation link (sign-up) and the password-reset link
@@ -26,7 +34,7 @@ export async function consumeAuthDeepLink(url: string | null): Promise<string | 
   // Supabase redirects here with ?error_code=otp_expired (etc.) when the
   // token was already used or expired — say so instead of showing nothing.
   if (typeof queryParams?.error_code === "string" || typeof queryParams?.error === "string") {
-    return "That link has expired or already been used. Please request a new one.";
+    return EXPIRED;
   }
 
   // Password-reset email links point straight at the app with
@@ -41,7 +49,7 @@ export async function consumeAuthDeepLink(url: string | null): Promise<string | 
     const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type });
     if (error) {
       console.warn("Failed to verify auth deep link token:", error.message);
-      return "That link has expired or already been used. Please request a new one.";
+      return linkFailure(error);
     }
     return null;
   }
@@ -52,7 +60,7 @@ export async function consumeAuthDeepLink(url: string | null): Promise<string | 
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) {
     console.warn("Failed to exchange auth deep link code for a session:", error.message);
-    return "That link has expired or already been used. Please request a new one.";
+    return linkFailure(error);
   }
   return null;
 }

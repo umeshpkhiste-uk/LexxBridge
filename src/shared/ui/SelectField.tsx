@@ -309,7 +309,7 @@ export function SelectField<T extends string>({
                             },
                           ]}
                         >
-                          No matches
+                          {t("select.noMatches")}
                         </Text>
                       ) : null}
                       {visible.map((option) => {

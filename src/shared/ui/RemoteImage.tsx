@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image, type ImageContentFit } from "expo-image";
 import { useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, GestureResponderEvent, StyleProp, StyleSheet, Text, View, ViewStyle } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";
 import { useIsSlow } from "@/shared/hooks/useIsSlow";
@@ -30,6 +31,7 @@ function RemoteImageContent({ uri, style, contentFit = "cover", fallback, access
   const { colors, typography } = useTheme();
   const [status, setStatus] = useState<"loading" | "loaded" | "failed">("loading");
   const isSlow = useIsSlow(status === "loading");
+  const { t } = useTranslation();
 
   return (
     <View style={[style, styles.clip]}>
@@ -48,7 +50,7 @@ function RemoteImageContent({ uri, style, contentFit = "cover", fallback, access
       {!fallback && status === "loading" ? (
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
           <ActivityIndicator color={colors.accent} />
-          {isSlow ? <Text style={[typography.caption, styles.note]}>Network is slow. Still loading…</Text> : null}
+          {isSlow ? <Text style={[typography.caption, styles.note]}>{t("load.slowText")}</Text> : null}
         </View>
       ) : null}
       {!fallback && status === "failed" ? <ImageRetry onRetry={() => setStatus("loading")} onLongPress={onLongPress} /> : null}

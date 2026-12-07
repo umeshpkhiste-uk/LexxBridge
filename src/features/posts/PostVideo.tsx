@@ -1,5 +1,6 @@
 import { useEvent } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { useIsSlow } from "@/shared/hooks/useIsSlow";
 import { ImageRetry } from "@/shared/ui/RemoteImage";
@@ -14,6 +15,7 @@ export function PostVideo({ path, height = 220, borderRadius = 8 }: { path: stri
   });
   const { status } = useEvent(player, "statusChange", { status: player.status });
   const isSlow = useIsSlow(status === "loading");
+  const { t } = useTranslation();
 
   return (
     <View style={[styles.video, { height, borderRadius }]}>
@@ -21,7 +23,7 @@ export function PostVideo({ path, height = 220, borderRadius = 8 }: { path: stri
       {status === "loading" ? (
         <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.center]}>
           <ActivityIndicator color="#FFFFFF" />
-          {isSlow ? <Text style={styles.note}>Network is slow. Still loading…</Text> : null}
+          {isSlow ? <Text style={styles.note}>{t("load.slowText")}</Text> : null}
         </View>
       ) : null}
       {status === "error" ? <ImageRetry what="video" onRetry={() => player.replaceAsync(url).catch(() => {})} /> : null}

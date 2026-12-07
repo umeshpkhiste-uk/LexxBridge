@@ -468,6 +468,7 @@
     "txnCount_other": "{{count}} transactions"
   },
   "select": {
+    "noMatches": "No matches",
     "searchOrType": "Search or type",
     "search": "Search",
     "notSelected": "not selected"

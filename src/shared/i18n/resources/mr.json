@@ -468,6 +468,7 @@
     "txnCount_other": "{{count}} व्यवहार"
   },
   "select": {
+    "noMatches": "काहीही जुळले नाही",
     "searchOrType": "शोधा किंवा टाइप करा",
     "search": "शोधा",
     "notSelected": "निवडलेले नाही"

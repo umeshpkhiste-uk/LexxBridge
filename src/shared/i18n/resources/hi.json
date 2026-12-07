@@ -468,6 +468,7 @@
     "txnCount_other": "{{count}} लेन-देन"
   },
   "select": {
+    "noMatches": "कोई मेल नहीं मिला",
     "searchOrType": "खोजें या टाइप करें",
     "search": "खोजें",
     "notSelected": "नहीं चुना गया"

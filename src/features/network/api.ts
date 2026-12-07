@@ -157,6 +157,13 @@ export async function sendConnectionRequest(targetId: string): Promise<void> {
     .or(`and(requester_id.eq.${me},addressee_id.eq.${targetId}),and(requester_id.eq.${targetId},addressee_id.eq.${me})`);
   if (clearError) throw new Error(clearError.message);
   const { error } = await supabase.from("connections").insert({ requester_id: me, addressee_id: targetId });
+  if (error?.code === "23505") {
+    // The pair already has a request (they asked me meanwhile, or my earlier
+    // tap landed): both want to connect, so accept theirs instead of failing.
+    const state = await getConnectionState(targetId);
+    if (state.status === "pending_received") return respondToConnection(state.connectionId, true);
+    if (state.status === "pending_sent" || state.status === "accepted") return;
+  }
   if (error) throw new Error(error.message);
 }
 

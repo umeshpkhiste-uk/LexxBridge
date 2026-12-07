@@ -1,3 +1,4 @@
+import * as Crypto from "expo-crypto";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -16,6 +17,7 @@ import { useTheme } from "@/shared/ui/theme";
 export default function NewHearingScreen() {
   const { caseId, id } = useLocalSearchParams<{ caseId?: string; id?: string }>();
   const isEdit = !!id;
+  const [newId] = useState(() => Crypto.randomUUID());
   const [loaded, setLoaded] = useState(!isEdit);
   const { spacing } = useTheme();
   const { t } = useTranslation();
@@ -72,7 +74,7 @@ export default function NewHearingScreen() {
     setIsSubmitting(true);
     try {
       if (id) await updateHearing(id, { hearingAt, court, courtroom, hearingType, purpose });
-      else await createHearing({ caseId: caseId!, hearingAt, court, courtroom, hearingType, purpose });
+      else await createHearing({ id: newId, caseId: caseId!, hearingAt, court, courtroom, hearingType, purpose });
       if (hearingAt.getTime() !== savedAt) offerPaymentReminder({ caseId: resolvedCaseId!, hearingAt }).catch(() => {});
       router.back();
     } catch (err) {

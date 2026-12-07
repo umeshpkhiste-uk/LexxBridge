@@ -68,6 +68,8 @@ export async function listUpcomingHearings(params: { from: Date; to: Date }): Pr
 }
 
 export async function createHearing(input: {
+  /** Fixed per form, so a resend after a lost reply returns the saved hearing instead of adding it twice. */
+  id?: string;
   caseId: string;
   hearingAt: Date;
   court?: string;
@@ -81,6 +83,7 @@ export async function createHearing(input: {
   const { data, error } = await supabase
     .from("hearings")
     .insert({
+      ...(input.id ? { id: input.id } : {}),
       advocate_id: userData.user.id,
       case_id: input.caseId,
       hearing_at: input.hearingAt.toISOString(),
@@ -92,7 +95,11 @@ export async function createHearing(input: {
     .select(COLUMNS)
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    const saved = input.id ? await supabase.from("hearings").select(COLUMNS).eq("id", input.id).maybeSingle() : null;
+    if (saved?.data) return saved.data as Hearing;
+    throw new Error(error.message);
+  }
   return data as Hearing;
 }
 

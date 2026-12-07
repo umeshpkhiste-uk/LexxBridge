@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Payments and expenses: on a slow network a save could time out after it had already reached the server, and saving again recorded the same entry twice. Each new payment/expense screen (and "Mark as paid") now saves under one fixed id, so a resend is recognised and not added again.
 - Ledger "Mark as paid": if the list failed to reload after saving (e.g. a weak network), the dialog stayed open with an error although the payment was saved, and confirming again recorded it twice. The dialog now closes once the payment is saved, and a failed reload says so separately.
 - Bar Council verification: a HEIC or WebP photo of the ID card (some Samsung phones save HEIC) was refused as "unsupported", though the app converts every photo to JPEG before uploading. It's now accepted. On the free plan with 5 clients, "Add client first" on the New case screen opened the client form, which then refused to save; it now shows the plan limit straight away, like the other Add client buttons.
 - To-do reminders: a to-do added to today's list never got its 9 AM reminder, because reminders skipped any to-do whose date (midnight) had already begun. Today's to-dos are now reminded at 9 AM if that time hasn't passed.

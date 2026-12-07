@@ -84,6 +84,9 @@ export async function listTransactionsForClient(clientId: string): Promise<Clien
 }
 
 export async function createTransaction(input: {
+  /** Fixed per screen, so a resend after a lost reply (the save reached the
+   * server, the answer didn't) returns that entry instead of adding it twice. */
+  id?: string;
   caseId?: string;
   clientId?: string;
   type: TransactionType;
@@ -107,6 +110,7 @@ export async function createTransaction(input: {
   const { data, error } = await supabase
     .from("transactions")
     .insert({
+      ...(input.id ? { id: input.id } : {}),
       advocate_id: userData.user.id,
       case_id: input.caseId ?? null,
       client_id: input.clientId ?? null,
@@ -126,6 +130,10 @@ export async function createTransaction(input: {
 
   if (error) {
     if (receiptPath) await supabase.storage.from(RECEIPT_BUCKET).remove([receiptPath]);
+    if (error.code === "23505" && input.id) {
+      const { data: saved, error: readError } = await supabase.from("transactions").select(COLUMNS).eq("id", input.id).single();
+      if (!readError) return saved as Transaction;
+    }
     throw new Error(error.message);
   }
   return data as Transaction;

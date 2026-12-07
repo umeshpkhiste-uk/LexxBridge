@@ -1,3 +1,4 @@
+import * as Crypto from "expo-crypto";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
@@ -88,7 +89,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
   const [customFrom, setCustomFrom] = useState<Date | null>(null);
   const [customTo, setCustomTo] = useState<Date | null>(null);
   const [markingPaid, setMarkingPaid] = useState<"fee" | "expense" | null>(null);
-  const [markPaidRequest, setMarkPaidRequest] = useState<{ kind: "fee" | "expense"; pending: number } | null>(null);
+  const [markPaidRequest, setMarkPaidRequest] = useState<{ kind: "fee" | "expense"; pending: number; id: string } | null>(null);
   const [markAmount, setMarkAmount] = useState("");
   const [markAmountError, setMarkAmountError] = useState<string | null>(null);
 
@@ -255,7 +256,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
    * balance can span several cases with no one case to attach the entry to. */
   const openMarkAsPaid = (kind: "fee" | "expense", pending: number) => {
     if (!caseDetail) return;
-    setMarkPaidRequest({ kind, pending });
+    setMarkPaidRequest({ kind, pending, id: Crypto.randomUUID() });
     setMarkAmount(Number.isInteger(pending) ? String(pending) : pending.toFixed(2));
     setMarkAmountError(null);
   };
@@ -288,6 +289,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
     setMarkingPaid(kind);
     try {
       await createTransaction({
+        id: markPaidRequest.id,
         caseId: caseDetail.id,
         clientId: client.id,
         type: kind === "fee" ? "income" : "expense",

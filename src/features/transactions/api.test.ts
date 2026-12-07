@@ -12,6 +12,7 @@ jest.mock("@/shared/lib/supabase", () => ({
         select: () => read,
         eq: () => read,
         order: () => read,
+        single: async () => ({ data: inserted[inserted.length - 1], error: null }),
         range: async (from: number, to: number) => {
           mockRanges.push([from, to]);
           return { data: mockStored.slice(from, to + 1), error: null };
@@ -20,6 +21,10 @@ jest.mock("@/shared/lib/supabase", () => ({
       return {
         ...read,
         insert: (row: Record<string, unknown>) => {
+          // A resend of an id already saved: Postgres' unique violation.
+          if (row.id && inserted.some((r) => r.id === row.id)) {
+            return { select: () => ({ single: async () => ({ data: null, error: { code: "23505", message: "duplicate key" } }) }) };
+          }
           inserted.push(row);
           return { select: () => ({ single: async () => ({ data: row, error: null }) }) };
         },
@@ -44,5 +49,16 @@ describe("createTransaction", () => {
   it("saves the transaction date as the local calendar day", async () => {
     await createTransaction({ type: "income", category: "Fee", amount: 100, transactionDate: new Date(2026, 11, 3, 0, 30) });
     expect(inserted[0].transaction_date).toBe("2026-12-03");
+  });
+});
+
+describe("createTransaction resend", () => {
+  it("returns the saved entry instead of adding it twice", async () => {
+    const input = { id: "fixed-id", type: "income" as const, category: "Fee", amount: 500 };
+    const before = inserted.length;
+    await createTransaction(input);
+    const again = await createTransaction(input);
+    expect(inserted.length - before).toBe(1);
+    expect(again.id).toBe("fixed-id");
   });
 });

@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import * as Crypto from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
@@ -34,6 +35,7 @@ export default function NewTransactionScreen() {
   const { colors, spacing, radius, typography } = useTheme();
   const { t } = useTranslation();
 
+  const [entryId] = useState(() => Crypto.randomUUID());
   const [type, setType] = useState<TransactionType>("income");
   const [isRefund, setIsRefund] = useState(false);
   const [category, setCategory] = useState(INCOME_CATEGORIES[0]);
@@ -111,6 +113,7 @@ export default function NewTransactionScreen() {
       if (feeChanged && selectedCase) await updateCase(selectedCase.id, { agreedFee: feeValue });
       if (hasAmount) {
         await createTransaction({
+          id: entryId,
           caseId: selectedCaseId ?? undefined,
           clientId: clientId ?? selectedCase?.client_id,
           type,

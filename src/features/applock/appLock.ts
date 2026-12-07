@@ -85,6 +85,10 @@ export type VerifyResult = { ok: true } | { ok: false; attemptsLeft: number };
 export async function verifyAppLock(userId: string, secret: string): Promise<VerifyResult> {
   const stored = await read(userId);
   if (!stored) return { ok: true };
+  // Already locked out: closing the app at the "locked" alert skipped the
+  // sign-out, and reopening gave more guesses with the right PIN still working.
+  // Only a password sign-in or Face ID/fingerprint resets this.
+  if (stored.failures >= MAX_ATTEMPTS) return { ok: false, attemptsLeft: 0 };
   if ((await hash(secret, stored.salt)) === stored.hash) {
     if (stored.failures) await write(userId, { ...stored, failures: 0 });
     return { ok: true };

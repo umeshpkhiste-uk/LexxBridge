@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- App lock: after 3 wrong PINs or patterns, closing the app at the "locked" message and reopening it gave more guesses, and the right PIN still opened the app. Once locked out, only a password login (or Face ID/fingerprint) opens it now. The "Use Face ID" link on the lock screen also follows the app language.
 - Deleting your account now always cancels a Razorpay subscription that could still charge, including one set up during the trial or one whose renewal reached the server late. Before, only a subscription showing as "Monthly plan" was cancelled, so in those cases the account was deleted and billing could continue.
 - Chats list: a first message from someone new (or a reply in a chat older than your 100 most recent) didn't appear until you left the screen and came back, and with no chats yet nothing updated live. It now shows straight away.
 - Advocates with more than 100 cases: Home showed only the 100 newest (so an older case with a hearing tomorrow was missing, the count said "100 cases", and Home search couldn't find it), and the Cases tab stopped there too. The new-case client list stopped at 200 clients, hiding later names. Both now load up to 1000.

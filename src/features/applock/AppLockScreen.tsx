@@ -184,7 +184,7 @@ export function AppLockScreen({ userId, mode = "unlock", onUnlock, onSignedOut }
         {lock && biometric.enabled ? (
           <Pressable onPress={() => tryBiometric(biometric.label)} style={styles.link} accessibilityRole="button">
             <Ionicons name="scan-outline" size={20} color={colors.brand} />
-            <Text style={[typography.bodyStrong, { color: colors.brand }]}>Use {biometric.label}</Text>
+            <Text style={[typography.bodyStrong, { color: colors.brand }]}>{t("lock.useBiometric", { method: biometric.label })}</Text>
           </Pressable>
         ) : null}
         <Pressable onPress={switchToPassword} accessibilityRole="button">

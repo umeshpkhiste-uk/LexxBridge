@@ -54,7 +54,7 @@ export default function NewPostScreen() {
   const pickImage = async (source: "library" | "camera") => {
     const permission =
       source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await requestPhotoAccess();
-    if (!permission) return; // chose "Don\'t allow"
+    if (!permission) return; // chose "Don't allow"
     if (!permission.granted) {
       Alert.alert(
         source === "camera" ? t("newPost.cameraNeeded") : t("newPost.photoNeeded"),
@@ -79,7 +79,7 @@ export default function NewPostScreen() {
   // A post carries one attachment: a photo or a video (under 50 MB).
   const pickVideo = async () => {
     const permission = await requestPhotoAccess();
-    if (!permission) return; // chose "Don\'t allow"
+    if (!permission) return; // chose "Don't allow"
     if (!permission.granted) {
       Alert.alert(
         t("newPost.photoNeeded"),

@@ -1,5 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { requestPhotoAccess } from "@/shared/lib/photoAccess";
+import { requestPhotoAccess, showPermissionDenied } from "@/shared/lib/photoAccess";
 import { dialable } from "@/shared/lib/validation";
 import * as ImagePicker from "expo-image-picker";
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
@@ -121,8 +121,8 @@ export default function CasesScreen() {
 
   const changePhoto = async (client: ClientListItem) => {
     const permission = await requestPhotoAccess();
-    if (!permission) return; // chose "Don\'t allow"
-    if (!permission.granted) return alertMessage(t("common.permissionNeeded"), t("common.photoPermission"));
+    if (!permission) return; // chose "Don't allow"
+    if (!permission.granted) return showPermissionDenied(t("common.permissionNeeded"), t("common.photoPermission"), permission);
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsEditing: true, aspect: [1, 1], quality: 0.7 });
     const asset = result.canceled ? null : result.assets[0];
     if (!asset) return;

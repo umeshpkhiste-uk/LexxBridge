@@ -1,6 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as ImagePicker from "expo-image-picker";
-import { Platform } from "react-native";
+import { Linking, Platform } from "react-native";
 import { t } from "@/shared/i18n/instance";
 import { confirmAlert } from "./alert";
 
@@ -27,4 +27,19 @@ export async function requestPhotoAccess(): Promise<ImagePicker.MediaLibraryPerm
     await AsyncStorage.setItem(ALLOWED_KEY, "yes");
   }
   return ImagePicker.requestMediaLibraryPermissionsAsync();
+}
+
+/** "Permission needed" after a refusal. Once Android stops asking (refused
+ * twice), only Settings can turn it back on, so offer to open it. */
+export function showPermissionDenied(title: string, body: string, permission: { canAskAgain: boolean }) {
+  confirmAlert(
+    title,
+    body,
+    permission.canAskAgain
+      ? [{ text: t("common.ok") }]
+      : [
+          { text: t("common.cancel"), style: "cancel" },
+          { text: t("newPost.openSettings"), onPress: () => void Linking.openSettings() },
+        ],
+  );
 }

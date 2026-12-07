@@ -1,9 +1,9 @@
 import * as FileSystem from "expo-file-system/legacy";
 import * as Print from "expo-print";
 import * as Sharing from "expo-sharing";
-import { pdfFileName, sharePdf } from "./sharePdf";
+import { clearSharedPdfs, pdfFileName, sharePdf } from "./sharePdf";
 
-jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "file:///cache/", writeAsStringAsync: jest.fn(), deleteAsync: jest.fn(() => Promise.resolve()) }));
+jest.mock("expo-file-system/legacy", () => ({ cacheDirectory: "file:///cache/", writeAsStringAsync: jest.fn(), deleteAsync: jest.fn(() => Promise.resolve()), readDirectoryAsync: jest.fn() }));
 jest.mock("expo-print", () => ({ printToFileAsync: jest.fn() }));
 jest.mock("expo-sharing", () => ({ isAvailableAsync: jest.fn(), shareAsync: jest.fn() }));
 
@@ -24,5 +24,15 @@ describe("sharePdf", () => {
     expect(Sharing.shareAsync).toHaveBeenCalledWith("file:///cache/Statement.pdf", expect.objectContaining({ mimeType: "application/pdf" }));
     // expo-print's own copy (client names, amounts) isn't left behind.
     expect(FileSystem.deleteAsync).toHaveBeenCalledWith("file:///elsewhere/Print/x.pdf", { idempotent: true });
+  });
+});
+
+describe("clearSharedPdfs", () => {
+  it("also removes the pickers' copies of uploaded files, and nothing else", async () => {
+    (FileSystem.readDirectoryAsync as jest.Mock).mockResolvedValue(["Statement.pdf", "DocumentPicker", "ImagePicker", "ImageManipulator", "chat-1.jpg", "other"]);
+    (FileSystem.deleteAsync as jest.Mock).mockClear();
+    await clearSharedPdfs();
+    const deleted = (FileSystem.deleteAsync as jest.Mock).mock.calls.map((c) => c[0]).sort();
+    expect(deleted).toEqual(["file:///cache/DocumentPicker", "file:///cache/ImageManipulator", "file:///cache/ImagePicker", "file:///cache/Statement.pdf"]);
   });
 });

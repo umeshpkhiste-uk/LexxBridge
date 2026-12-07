@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Privacy (Android): copies of files picked for upload (case documents, receipts, client and ID photos) stayed in the app's cache after signing out or deleting the account. They're now deleted on sign-out, like shared PDFs and chat files.
 - Android: in a case's ledger, the "Mark as paid" sheet could be covered by the number keyboard (the amount box and button hidden). It now moves up above the keyboard. With the app set to dark mode on a phone in light mode (or the reverse), the clock and battery icons at the top could blend into the background; they now follow the app's theme.
 - Security (hardening): editing a payment, to-do, meeting, document or communication now also checks that the case and client it's attached to are yours, as adding one already did (migration 0109).
 - Security: anyone with the public app key could change or delete any advocate's profile (including the key their chats are encrypted to) by writing through the public profile view, which bypasses the database's row rules. All views are now read-only (migration 0108). "Connections only" profiles were shown in full to everyone; non-connections now see only name, headline, place, photo and the verified badge.

@@ -42,11 +42,20 @@ export async function shareDataExport(json: string) {
   await Sharing.shareAsync(uri, { mimeType: "application/json", UTI: "public.json" });
 }
 
+/** Where the document picker, photo picker and photo resizer leave their
+ * copies of picked files (client documents, receipts, ID photos). */
+const PICKER_CACHE_DIRS = ["DocumentPicker", "ImagePicker", "ImageManipulator"];
+
 /** Deletes shared PDFs (and the data export) kept in the app's cache, on sign-out. They can't go
- * right after sharing (the receiving app may still be reading the file). */
+ * right after sharing (the receiving app may still be reading the file). Also the
+ * pickers' copies of uploaded files, which otherwise stayed for the next account. */
 export async function clearSharedPdfs(): Promise<void> {
   const dir = FileSystem.cacheDirectory;
   if (!dir) return;
   const names = await FileSystem.readDirectoryAsync(dir);
-  await Promise.all(names.filter((n) => n.endsWith(".pdf") || n === DATA_EXPORT_FILE).map((n) => FileSystem.deleteAsync(`${dir}${n}`, { idempotent: true })));
+  await Promise.all(
+    names
+      .filter((n) => n.endsWith(".pdf") || n === DATA_EXPORT_FILE || PICKER_CACHE_DIRS.includes(n))
+      .map((n) => FileSystem.deleteAsync(`${dir}${n}`, { idempotent: true })),
+  );
 }

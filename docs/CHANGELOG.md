@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Cases and Calendar tabs: returning to the tab (and, on Cases, every letter typed in the search) swapped the list for a loading spinner, and a failed refresh (e.g. offline) for an error page. The list now stays on screen while it refreshes; the Calendar still shows a spinner when you move to a month not yet loaded.
 - Post, case and ledger screens refresh whenever you return to them; that refresh blanked a post to a loading spinner (also after every comment you added), and if it failed (e.g. offline) the post, case or ledger on screen was replaced by an error page. The loaded content now stays while it refreshes. The same on another advocate's profile, which flashed a spinner on every return and was wiped to an error page by an offline refresh.
 - Privacy (Android): copies of files picked for upload (case documents, receipts, client and ID photos) stayed in the app's cache after signing out or deleting the account. They're now deleted on sign-out, like shared PDFs and chat files.
 - Android: in a case's ledger, the "Mark as paid" sheet could be covered by the number keyboard (the amount box and button hidden). It now moves up above the keyboard. With the app set to dark mode on a phone in light mode (or the reverse), the clock and battery icons at the top could blend into the background; they now follow the app's theme.

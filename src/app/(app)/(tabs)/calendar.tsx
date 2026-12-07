@@ -20,6 +20,9 @@ export default function CalendarScreen() {
   const [monthItems, setMonthItems] = useState<AgendaItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // Which month monthItems holds: returning to the tab reloads it, and that
+  // refresh blanked the day's list to a spinner (or an error when offline).
+  const [loadedMonth, setLoadedMonth] = useState<number | null>(null);
 
   // Other screens link here as /calendar?date=YYYY-MM-DD to jump to a day
   // (e.g. a case's next hearing). Sync during render when the param changes.
@@ -44,7 +47,11 @@ export default function CalendarScreen() {
     const from = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth(), 1);
     const to = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + 1, 0, 23, 59, 59, 999);
     listAgendaItems({ from, to })
-      .then((items) => id === loadId.current && setMonthItems(items))
+      .then((items) => {
+        if (id !== loadId.current) return;
+        setMonthItems(items);
+        setLoadedMonth(visibleMonth.getTime());
+      })
       .catch((err) => id === loadId.current && setError(friendlyErrorMessage(err)))
       .finally(() => id === loadId.current && setIsLoading(false));
   }, [visibleMonth]);
@@ -92,7 +99,7 @@ export default function CalendarScreen() {
           }}
         />
 
-        <DayAgenda selectedDate={selectedDate} items={monthItems} isLoading={isLoading} error={error} onRetry={load} />
+        <DayAgenda selectedDate={selectedDate} items={monthItems} isLoading={isLoading && loadedMonth !== visibleMonth.getTime()} error={loadedMonth === visibleMonth.getTime() ? null : error} onRetry={load} />
       </ScrollView>
     </SafeAreaView>
   );

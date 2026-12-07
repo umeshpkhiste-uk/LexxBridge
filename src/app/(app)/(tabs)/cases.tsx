@@ -176,9 +176,12 @@ export default function CasesScreen() {
       {/* Left/right swipe moves between Cases and Clients, in addition to
           tapping the segmented control above. */}
       <View style={{ flex: 1 }} {...swipeHandlers}>
-      {isLoading ? (
+      {/* Only until this list has loaded: every return to the tab and every
+          letter typed in the search swapped the list for a spinner (or an
+          error page when offline). */}
+      {(segment === "cases" ? cases : clients) === null && isLoading ? (
         <LoadingView />
-      ) : error ? (
+      ) : (segment === "cases" ? cases : clients) === null && error ? (
         <ErrorView message={error} onRetry={load} />
       ) : segment === "cases" ? (
         <FlatList

@@ -1,4 +1,13 @@
 {
+  "a11y": {
+    "edit": "Edit {{name}}",
+    "call": "Call {{name}}",
+    "clear": "Clear {{label}}",
+    "add": "Add {{label}}",
+    "remove": "Remove {{value}}",
+    "photoRetry": "Couldn't load photo. Tap to try again",
+    "videoRetry": "Couldn't load video. Tap to try again"
+  },
   "tabs": {
     "home": "Home",
     "cases": "Cases",

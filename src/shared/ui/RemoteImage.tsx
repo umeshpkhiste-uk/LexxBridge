@@ -59,19 +59,21 @@ function RemoteImageContent({ uri, style, contentFit = "cover", fallback, access
 }
 
 /** Fills its parent: "couldn't load", tap to try again. */
-export function ImageRetry({ onRetry, onLongPress, what = "photo" }: { onRetry: () => void; onLongPress?: Props["onLongPress"]; what?: string }) {
+export function ImageRetry({ onRetry, onLongPress, what = "photo" }: { onRetry: () => void; onLongPress?: Props["onLongPress"]; what?: "photo" | "video" }) {
   const { typography } = useTheme();
+  const { t } = useTranslation();
+  const message = t(what === "video" ? "a11y.videoRetry" : "a11y.photoRetry");
   return (
     <Pressable
       onPress={onRetry}
       onLongPress={onLongPress}
       delayLongPress={500}
       accessibilityRole="button"
-      accessibilityLabel={`Couldn't load ${what}. Tap to try again`}
+      accessibilityLabel={message}
       style={[StyleSheet.absoluteFill, styles.center]}
     >
       <Ionicons name="cloud-offline-outline" size={24} color="#FFFFFF" style={styles.icon} />
-      <Text style={[typography.caption, styles.note]}>Couldn&apos;t load {what}. Tap to try again</Text>
+      <Text style={[typography.caption, styles.note]}>{message}</Text>
     </Pressable>
   );
 }

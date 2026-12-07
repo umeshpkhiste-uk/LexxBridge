@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { Pressable } from "@/shared/ui/Pressable";
 import { useTheme } from "./theme";
 import { holdLabel } from "./HoldLabel";
@@ -17,6 +18,7 @@ type Props = {
 /** Free-text chips: type and press + (or return) to add, × to remove. */
 export function TagInput({ label, values, onChange, placeholder, suggestions = [] }: Props) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const [draft, setDraft] = useState("");
 
   const add = (raw: string) => {
@@ -36,7 +38,7 @@ export function TagInput({ label, values, onChange, placeholder, suggestions = [
           {values.map((v) => (
             <View key={v} style={[styles.chip, { backgroundColor: colors.surfaceAlt, borderRadius: radius.pill }]}>
               <Text style={[typography.label, { color: colors.textPrimary }]}>{v}</Text>
-              <Pressable onLongPress={holdLabel(`Remove ${v}`)} onPress={() => onChange(values.filter((x) => x !== v))} hitSlop={8} accessibilityLabel={`Remove ${v}`}>
+              <Pressable onLongPress={holdLabel(t("a11y.remove", { value: v }))} onPress={() => onChange(values.filter((x) => x !== v))} hitSlop={8} accessibilityLabel={t("a11y.remove", { value: v })}>
                 <Ionicons name="close" size={14} color={colors.textSecondary} />
               </Pressable>
             </View>
@@ -54,7 +56,7 @@ export function TagInput({ label, values, onChange, placeholder, suggestions = [
           blurOnSubmit={false}
           style={[typography.body, { flex: 1, color: colors.textPrimary, paddingVertical: 10 }]}
         />
-        <Pressable onLongPress={holdLabel(`Add ${label}`)} onPress={() => add(draft)} disabled={!draft.trim()} hitSlop={8} accessibilityLabel={`Add ${label}`}>
+        <Pressable onLongPress={holdLabel(t("a11y.add", { label }))} onPress={() => add(draft)} disabled={!draft.trim()} hitSlop={8} accessibilityLabel={t("a11y.add", { label })}>
           <Ionicons name="add-circle" size={26} color={draft.trim() ? colors.brand : colors.border} />
         </Pressable>
       </View>

@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { Pressable } from "@/shared/ui/Pressable";
 import { useTheme } from "./theme";
 import { holdLabel } from "./HoldLabel";
@@ -59,6 +60,7 @@ function fromInputValue(raw: string, mode: Mode, previous: Date | null): Date | 
  * date/time input instead, styled to match the native field. */
 export function DateField({ label, value, onChange, mode = "date", minimumDate, maximumDate, optional, error }: Props) {
   const { colors, spacing, radius, typography } = useTheme();
+  const { t } = useTranslation();
   const inputType = mode === "time" ? "time" : mode === "datetime" ? "datetime-local" : "date";
 
   return (
@@ -101,7 +103,7 @@ export function DateField({ label, value, onChange, mode = "date", minimumDate, 
           }}
         />
         {optional && value ? (
-          <Pressable onLongPress={holdLabel(`Clear ${label}`)} onPress={() => onChange(null)} hitSlop={10} accessibilityLabel={`Clear ${label}`}>
+          <Pressable onLongPress={holdLabel(t("a11y.clear", { label }))} onPress={() => onChange(null)} hitSlop={10} accessibilityLabel={t("a11y.clear", { label })}>
             <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
           </Pressable>
         ) : null}

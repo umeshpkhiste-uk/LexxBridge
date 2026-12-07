@@ -287,10 +287,10 @@ export default function CasesScreen() {
                 </View>
                 <View style={{ gap: spacing.xs }}>
                   <Pressable
-                    onLongPress={holdLabel(`Edit ${item.full_name}`)}
+                    onLongPress={holdLabel(t("a11y.edit", { name: item.full_name }))}
                     onPress={() => router.push(`/(app)/clients/new?id=${item.id}`)}
                     hitSlop={8}
-                    accessibilityLabel={`Edit ${item.full_name}`}
+                    accessibilityLabel={t("a11y.edit", { name: item.full_name })}
                     style={({ pressed }) => ({
                       width: 34,
                       height: 34,
@@ -304,10 +304,10 @@ export default function CasesScreen() {
                   </Pressable>
                   {item.phone ? (
                     <Pressable
-                      onLongPress={holdLabel(`Call ${item.full_name}`)}
+                      onLongPress={holdLabel(t("a11y.call", { name: item.full_name }))}
                       onPress={() => Linking.openURL(`tel:${item.phone}`)}
                       hitSlop={8}
-                      accessibilityLabel={`Call ${item.full_name}`}
+                      accessibilityLabel={t("a11y.call", { name: item.full_name })}
                       style={({ pressed }) => ({
                         width: 34,
                         height: 34,

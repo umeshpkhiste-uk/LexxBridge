@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Deleting your account now always cancels a Razorpay subscription that could still charge, including one set up during the trial or one whose renewal reached the server late. Before, only a subscription showing as "Monthly plan" was cancelled, so in those cases the account was deleted and billing could continue.
 - Chats list: a first message from someone new (or a reply in a chat older than your 100 most recent) didn't appear until you left the screen and came back, and with no chats yet nothing updated live. It now shows straight away.
 - Advocates with more than 100 cases: Home showed only the 100 newest (so an older case with a hearing tomorrow was missing, the count said "100 cases", and Home search couldn't find it), and the Cases tab stopped there too. The new-case client list stopped at 200 clients, hiding later names. Both now load up to 1000.
 - Uploading a large case document (e.g. a 40 MB scanned PDF) on a phone loaded the whole file into memory several times over and could crash the app on low-memory phones. It's now sent straight from storage, like post videos.

@@ -1,4 +1,4 @@
-import { exportMyData } from "./api";
+import { exportMyData, isStillBilling } from "./api";
 
 jest.mock("@/features/biometric/biometric", () => ({}));
 jest.mock("@/features/applock/appLock", () => ({}));
@@ -44,5 +44,12 @@ describe("exportMyData", () => {
   it("fails instead of leaving a section out", async () => {
     mockFailing.add("transactions");
     await expect(exportMyData()).rejects.toThrow("transactions failed");
+  });
+});
+
+describe("isStillBilling", () => {
+  it("cancels any subscription Razorpay can still charge, whatever the plan shows", () => {
+    expect(["active", "pending", "authenticated"].every(isStillBilling)).toBe(true);
+    expect([null, undefined, "cancelled", "halted", "completed", "expired", "created"].some(isStillBilling)).toBe(false);
   });
 });

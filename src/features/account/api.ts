@@ -147,13 +147,19 @@ async function deleteMyStorageFiles(): Promise<void> {
   }
 }
 
+/** Razorpay can still charge a subscription in these states (the ones the
+ * cancel action looks for). Decided by status, not plan: one set up during
+ * the trial ("authenticated") shows as "trial", and an active one whose
+ * renewal webhook is late can show as "free" — both would keep billing. */
+export const isStillBilling = (status: string | null | undefined) => !!status && ["active", "pending", "authenticated"].includes(status);
+
 export async function deleteMyAccount(): Promise<void> {
   const me = await currentUserId();
   // Stop Razorpay charging first: once the account is gone there's no way
   // left to cancel from the app. If cancelling fails, don't delete — a
   // deleted account that keeps being billed is the worse outcome.
   const plan = await getMyPlan().catch(() => null);
-  if (plan?.plan === "paid" && plan.status !== "cancelled") {
+  if (isStillBilling(plan?.status)) {
     await cancelSubscription().catch(() => {
       throw new UserFacingError(t("ufe.cancelBeforeDelete"));
     });

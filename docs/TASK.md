@@ -43,6 +43,9 @@ These were explicitly declined per the original spec's own instructions, not for
   is built — see [`SUBSCRIPTIONS.md`](SUBSCRIPTIONS.md); Google Play Billing for Android is next.
 - AI features (summaries, extraction, natural-language search) — "do not make AI the foundation
   of the first release."
+- Push notification language — pushes (and the emails the server sends) stay in English, the
+  default language, even for Hindi/Marathi users. Decided 2026-12-07: don't add per-user language
+  to the server. In-app banners and reminders still follow the app language.
 - Malware/virus scanning on uploads — files are never executed server-side, only downloaded/
   displayed by other clients; would need a third-party scanning service, not planned.
 

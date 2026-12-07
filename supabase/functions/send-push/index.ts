@@ -62,6 +62,8 @@ Deno.serve(async (req) => {
   const { data: tokens } = await admin.from("push_tokens").select("token").eq("user_id", notification.recipient_id);
   if (!tokens?.length) return Response.json({ sent: 0 });
 
+  // Sent as stored, in English (the default language) for every user, by
+  // decision — see docs/TASK.md "Deferred by design". Don't translate here.
   const channelId = notification.type === "new_message" ? "messages" : "default";
   const messages = tokens.map(({ token }) => ({
     to: token,

@@ -63,11 +63,13 @@ export function ReceiptPicker({
     if (!asset) return;
 
     const mimeType = normalizeMimeType(asset.mimeType ?? mimeFromUri(asset.uri) ?? "image/jpeg");
-    if (allowedMimeTypes && !allowedMimeTypes.includes(mimeType)) {
+    // Checked after shrinking, which re-saves it as JPEG: a HEIC or WebP
+    // photo was refused as "unsupported" although it would have uploaded.
+    const photo = await shrinkImage({ ...asset, mimeType }, IMAGE_MAX_SIDE.receipt);
+    if (allowedMimeTypes && !allowedMimeTypes.includes(photo.mimeType)) {
       alertMessage(tr("receipt.unsupportedTitle"), tr("receipt.unsupported"));
       return;
     }
-    const photo = await shrinkImage({ ...asset, mimeType }, IMAGE_MAX_SIDE.receipt);
     onChange({ uri: photo.uri, mimeType: photo.mimeType });
   };
 

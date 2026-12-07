@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Bar Council verification: a HEIC or WebP photo of the ID card (some Samsung phones save HEIC) was refused as "unsupported", though the app converts every photo to JPEG before uploading. It's now accepted. On the free plan with 5 clients, "Add client first" on the New case screen opened the client form, which then refused to save; it now shows the plan limit straight away, like the other Add client buttons.
 - To-do reminders: a to-do added to today's list never got its 9 AM reminder, because reminders skipped any to-do whose date (midnight) had already begun. Today's to-dos are now reminded at 9 AM if that time hasn't passed.
 - To-Do: adding, ticking off or deleting a to-do didn't update the dots on the month calendar until you left the screen and came back. An amount above ₹9,99,99,99,999 (₹999 crore) (e.g. an extra zero) showed "Something went wrong"; it now says the amount is too large.
 - Calculator: after 10 ÷ 3, carrying on with "× 3" gave 9.9999 instead of 10 (it reused the rounded number on screen), and "+/−" on "Error" showed "-Error". Searching clients, cases or advocates for "_" or "%" matched everything; those characters are now searched for as typed. An old link to a client whose cases are all archived opened "New case" instead of their case.

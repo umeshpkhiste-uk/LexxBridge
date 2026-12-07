@@ -17,6 +17,7 @@ import { TextField } from "@/shared/ui/TextField";
 import { LoadState } from "@/shared/ui/LoadState";
 import { useTranslation } from "react-i18next";
 import { dataLabel } from "@/shared/i18n/dataLabels";
+import { canAddClient } from "@/features/subscription/paywall";
 import { useTheme } from "@/shared/ui/theme";
 
 const PRIORITIES: CasePriority[] = ["low", "medium", "high"];
@@ -135,7 +136,7 @@ export default function NewCaseScreen() {
             <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.md }]}>
               {t("caseForm.noClients")}
             </Text>
-            <Button label={t("caseForm.addClientFirst")} onPress={() => router.replace("/(app)/clients/new")} />
+            <Button label={t("caseForm.addClientFirst")} onPress={async () => { if (await canAddClient()) router.replace("/(app)/clients/new"); }} />
           </View>
         ) : (
           clientOptions?.map((client) => (

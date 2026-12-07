@@ -75,6 +75,8 @@ const EXACT_ALARMS_ASKED_KEY = "exact-alarms-asked";
 export async function askForExactAlarmsOnce(): Promise<void> {
   if (Platform.OS !== "android" || !Notifications) return;
   if ((await AsyncStorage.getItem(EXACT_ALARMS_ASKED_KEY)) === "yes") return;
+  // Pointless (and odd) right after notifications were refused.
+  if (!(await Notifications.getPermissionsAsync()).granted) return;
   if ((await Notifications.getExactAlarmPermissionsAsync()).granted) return;
   await AsyncStorage.setItem(EXACT_ALARMS_ASKED_KEY, "yes");
   confirmAlert(t("exactAlarm.title"), t("exactAlarm.body"), [

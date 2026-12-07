@@ -137,7 +137,8 @@
   },
   "errors": {
     "generic": "Something went wrong. This will resolve soon.",
-    "network": "Your network is slow or offline. Check your connection and try again."
+    "network": "Your network is slow or offline. Check your connection and try again.",
+    "amountTooLarge": "That amount is too large. Check it and try again."
   },
   "auth": {
     "invalidCredentials": "Incorrect email or password.",

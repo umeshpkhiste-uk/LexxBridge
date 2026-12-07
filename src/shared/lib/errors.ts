@@ -10,6 +10,9 @@ export const GENERIC_ERROR_MESSAGE = "Something went wrong. This will resolve so
 
 export const NETWORK_ERROR_MESSAGE = "Your network is slow or offline. Check your connection and try again.";
 
+/** Money columns are numeric(12,2): an extra zero past ₹99,99,99,99,999 was "Something went wrong". */
+export const AMOUNT_TOO_LARGE_MESSAGE = "That amount is too large. Check it and try again.";
+
 /** Every platform words a dropped, refused or timed-out request differently
  * (browsers, iOS, Android, Supabase's own wrappers). Phrases are kept specific
  * so a database error that merely mentions e.g. the "connections" table never
@@ -32,6 +35,7 @@ export function friendlyErrorMessage(err: unknown): string {
   if (err instanceof UserFacingError) return err.message;
   if (err instanceof Error && isRateLimitMessage(err.message)) return err.message;
   if (err instanceof Error && isNetworkErrorMessage(err.message)) return NETWORK_ERROR_MESSAGE;
+  if (err instanceof Error && /numeric field overflow/i.test(err.message)) return AMOUNT_TOO_LARGE_MESSAGE;
   return GENERIC_ERROR_MESSAGE;
 }
 
@@ -81,6 +85,7 @@ export function authErrorMessage(error: { message: string; code?: string; name?:
 export const MESSAGE_KEYS: Record<string, string> = {
   [GENERIC_ERROR_MESSAGE]: "errors.generic",
   [NETWORK_ERROR_MESSAGE]: "errors.network",
+  [AMOUNT_TOO_LARGE_MESSAGE]: "errors.amountTooLarge",
   [AUTH_MESSAGES.invalid_credentials]: "auth.invalidCredentials",
   [AUTH_MESSAGES.email_not_confirmed]: "auth.emailNotConfirmed",
   [AUTH_MESSAGES.user_already_exists]: "auth.alreadyExists",

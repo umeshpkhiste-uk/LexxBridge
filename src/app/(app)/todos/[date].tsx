@@ -79,6 +79,8 @@ export default function TodoDayScreen() {
   const toggle = async (task: Task) => {
     const nextStatus = task.status === "completed" ? "todo" : "completed";
     setItems((prev) => prev.map((t) => (t.id === task.id ? { ...t, status: nextStatus } : t)));
+    // Keep the month calendar's dots in step, not just after leaving and coming back.
+    setPendingTasks((prev) => (nextStatus === "completed" ? prev.filter((t) => t.id !== task.id) : [...prev, { ...task, status: nextStatus }]));
     try {
       await updateTaskStatus(task.id, nextStatus);
     } catch (err) {
@@ -102,6 +104,7 @@ export default function TodoDayScreen() {
 
   const remove = (id: string) => {
     setItems((prev) => prev.filter((t) => t.id !== id));
+    setPendingTasks((prev) => prev.filter((t) => t.id !== id));
     deleteTask(id).catch((err) => {
       alertMessage(t("todos.deleteFailed"), friendlyErrorMessage(err));
       load();
@@ -122,6 +125,7 @@ export default function TodoDayScreen() {
     try {
       const created = await createTask({ title, dueAt: date });
       setItems((prev) => [...prev, created]);
+      setPendingTasks((prev) => [...prev, created]);
       setNewTitle("");
       newInputRef.current?.focus();
     } catch (err) {

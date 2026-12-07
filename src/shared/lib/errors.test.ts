@@ -1,4 +1,4 @@
-import { authErrorMessage, errorCodeSuffix, friendlyErrorMessage, GENERIC_ERROR_MESSAGE, MESSAGE_KEYS, NETWORK_ERROR_MESSAGE, UserFacingError, VALIDATION_KEYS } from "./errors";
+import { AMOUNT_TOO_LARGE_MESSAGE, authErrorMessage, errorCodeSuffix, friendlyErrorMessage, GENERIC_ERROR_MESSAGE, MESSAGE_KEYS, NETWORK_ERROR_MESSAGE, UserFacingError, VALIDATION_KEYS } from "./errors";
 import { t } from "@/shared/i18n/instance";
 
 describe("friendlyErrorMessage", () => {
@@ -65,5 +65,11 @@ describe("errorCodeSuffix", () => {
   });
   it.each([new Error("x"), null, "boom", Object.assign(new Error("x"), { code: "42501 secret" })])("adds nothing otherwise: %p", (err) => {
     expect(errorCodeSuffix(err)).toBe("");
+  });
+});
+
+describe("amount overflow", () => {
+  it("says the amount is too large instead of the generic error", () => {
+    expect(friendlyErrorMessage(new Error('numeric field overflow'))).toBe(AMOUNT_TOO_LARGE_MESSAGE);
   });
 });

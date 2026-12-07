@@ -29,3 +29,10 @@ export async function markAllNotificationsRead(): Promise<void> {
   const { error } = await supabase.from("notifications").update({ is_read: true }).eq("is_read", false);
   if (error) throw new Error(error.message);
 }
+
+/** How many of my notifications are unread (RLS limits the table to mine). */
+export async function countUnreadNotifications(): Promise<number> {
+  const { count, error } = await supabase.from("notifications").select("id", { count: "exact", head: true }).eq("is_read", false);
+  if (error) throw new Error(error.message);
+  return count ?? 0;
+}

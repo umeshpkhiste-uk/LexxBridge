@@ -15,6 +15,7 @@ import { listUpcomingHearings, UpcomingHearing } from "@/features/hearings/api";
 import { ConversationSummary, listConversations } from "@/features/messaging/api";
 import { OnlineDot } from "@/features/presence/OnlineDot";
 import { getMyProfile } from "@/features/profile/api";
+import { countUnreadNotifications } from "@/features/notifications/api";
 import { getPendingByCase } from "@/features/transactions/api";
 import { canUseMoneyTools } from "@/features/subscription/paywall";
 import { downloadCaseStatementPdf } from "@/features/transactions/shareStatement";
@@ -98,11 +99,14 @@ export default function HomeScreen() {
   });
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [search, setSearch] = useState("");
+  const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [menuCase, setMenuCase] = useState<CaseSummary | null>(null);
   const [menuAnchor, setMenuAnchor] = useState<MenuAnchor | null>(null);
 
   const load = useCallback(() => {
     const today = new Date();
+    // Its own request: the bell's dot must never hold up or fail the dashboard.
+    countUnreadNotifications().then(setUnreadNotifications).catch(() => {});
     // allSettled so one failing section (e.g. a transient network error)
     // doesn't blank out the rest of the dashboard or surface as an
     // unhandled promise rejection.
@@ -254,9 +258,23 @@ export default function HomeScreen() {
         keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={colors.brand} />}
       >
-        <Text style={[typography.display, { color: colors.brand, fontSize: 32, lineHeight: 38 }]}>
-          {firstName(name) ? t("home.hiName", { name: firstName(name) }) : t("home.hi")}
-        </Text>
+        <View style={styles.titleRow}>
+          <Text style={[typography.display, { flex: 1, color: colors.brand, fontSize: 32, lineHeight: 38 }]}>
+            {firstName(name) ? t("home.hiName", { name: firstName(name) }) : t("home.hi")}
+          </Text>
+          <Pressable
+            onPress={() => router.push("/(app)/notifications")}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={t("header.notifications")}
+            style={styles.bell}
+          >
+            <Ionicons name="notifications-outline" size={26} color={colors.textPrimary} />
+            {unreadNotifications > 0 ? (
+              <View style={[styles.bellDot, { backgroundColor: colors.danger, borderColor: colors.background }]} />
+            ) : null}
+          </Pressable>
+        </View>
         <Text style={[typography.body, { color: colors.textSecondary, fontSize: 17 }]}>{greeting}</Text>
 
         {/* Search */}
@@ -811,6 +829,9 @@ function CaseCard({
 const styles = StyleSheet.create({
   badgeText: { color: "#FFFFFF", fontSize: 10, fontWeight: "700" },
   search: { flexDirection: "row", alignItems: "center" },
+  titleRow: { flexDirection: "row", alignItems: "center" },
+  bell: { padding: 6, marginLeft: 8 },
+  bellDot: { position: "absolute", top: 5, right: 5, width: 10, height: 10, borderRadius: 5, borderWidth: 2 },
   sectionHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   todayRow: { flexDirection: "row", alignItems: "center", marginBottom: 8 },
   grid: { flexDirection: "row", flexWrap: "wrap" },

@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Hindi/Marathi: the "PIN code" label on the profile edit form was in English.
 - Deleting a case or a document: the files were removed first, so if the delete itself then failed (e.g. a dropped network) the case or document stayed in the list but its documents and receipts no longer opened. The record is now removed first, then its files. Deleting your account no longer skips your chat attachments if the chat list fails to load; it stops and asks you to try again.
 - Connections: if someone sent you a request while their profile was open on your screen still showing "Connect", tapping Connect failed with "Something went wrong". It now accepts their request, since you both want to connect. Following someone you already follow, or reacting to a post you already reacted to (e.g. from another phone), no longer shows an error either.
 - Two accounts on one phone: if one signed out keeping their Face ID / fingerprint login and the other then turned it on for themselves, the sign-in screen offered the second person's email but signed in to the first person's account. Face ID login now only uses a saved login that belongs to the person it was turned on for.

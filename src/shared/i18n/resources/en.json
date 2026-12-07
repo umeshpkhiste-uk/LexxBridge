@@ -1035,6 +1035,7 @@
     "none": "Prefer not to say"
   },
   "pe": {
+    "pinCode": "PIN code",
     "nameRequired": "Full name is required",
     "years0to99": "Enter a number between 0 and 99",
     "pinUnverified": "Couldn't verify this PIN code — please double-check it.",

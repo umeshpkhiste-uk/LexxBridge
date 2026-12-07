@@ -510,7 +510,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
           style={{ minHeight: 64, paddingTop: spacing.sm, textAlignVertical: "top" }}
         />
         <SelectField
-          label="PIN code"
+          label={t("pe.pinCode")}
           icon="location-outline"
           placeholder={city ? t("pe.selectPin") : t("pe.cityFirst")}
           value={pincode || null}

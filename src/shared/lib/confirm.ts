@@ -1,4 +1,5 @@
 import { Alert, Platform } from "react-native";
+import { t } from "@/shared/i18n/instance";
 
 /**
  * A yes/no confirmation that also works on web. `Alert.alert` with a button
@@ -12,7 +13,7 @@ export function confirmAsync(title: string, message: string, confirmLabel = "Con
   }
   return new Promise((resolve) => {
     Alert.alert(title, message, [
-      { text: "Cancel", style: "cancel", onPress: () => resolve(false) },
+      { text: t("common.cancel"), style: "cancel", onPress: () => resolve(false) },
       { text: confirmLabel, style: "destructive", onPress: () => resolve(true) },
     ]);
   });

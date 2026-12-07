@@ -52,7 +52,7 @@ export function BiometricLoginButton() {
     <Pressable
       onPress={onPress}
       disabled={isBusy}
-      accessibilityLabel={`Log in with ${state.label} as ${state.email}`}
+      accessibilityLabel={`${t("misc.loginWith", { method: state.label })}, ${state.email}`}
       style={({ pressed }) => ({
         flexDirection: "row",
         alignItems: "center",

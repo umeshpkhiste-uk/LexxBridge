@@ -64,7 +64,7 @@ export async function getBiometricSupport(): Promise<{ available: boolean; label
 export async function authenticateBiometric(promptMessage: string): Promise<boolean> {
   const result = await LocalAuthentication.authenticateAsync({
     promptMessage,
-    cancelLabel: "Cancel",
+    cancelLabel: t("common.cancel"),
     disableDeviceFallback: false,
   });
   return result.success;
@@ -185,7 +185,8 @@ export async function getSavedLoginUser(): Promise<string | null> {
 /** Signs back in with the stored token (after the PIN / Face ID check). */
 export async function loginWithSavedSession(): Promise<{ error: string | null }> {
   const token = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
-  if (!token) return { error: "Please log in with your password." };
+  // Translated where shown (localizeMessage), like the other fixed texts here.
+  if (!token) return { error: "Log in with your password first." };
   if (await isQuickLoginExpired()) {
     await forgetSavedLogin();
     return { error: "Your saved login has expired. Please log in with your password." };

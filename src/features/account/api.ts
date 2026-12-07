@@ -138,10 +138,12 @@ async function deleteMyStorageFiles(): Promise<void> {
 
   // Chat attachments live under each conversation's folder; only the files
   // this user uploaded can (and will) be removed.
-  const { data: conversations } = await supabase
+  const { data: conversations, error } = await supabase
     .from("conversations")
     .select("id")
     .or(`participant_one_id.eq.${me},participant_two_id.eq.${me}`);
+  // Like listAllFiles: a failed lookup must stop the deletion, not skip the chat files.
+  if (error) throw new Error(error.message);
   for (const c of conversations ?? []) {
     await removeAll("message-attachments", await listAllFiles("message-attachments", c.id));
   }

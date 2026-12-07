@@ -300,7 +300,8 @@ export async function toggleReaction(postId: string, kind: ReactionKind, current
     if (error) throw new Error(error.message);
   } else {
     const { error } = await supabase.from("reactions").insert({ post_id: postId, user_id: me, kind });
-    if (error) throw new Error(error.message);
+    // Already reacted (another phone, or a stale feed): what they wanted is true.
+    if (error && error.code !== "23505") throw new Error(error.message);
   }
 }
 

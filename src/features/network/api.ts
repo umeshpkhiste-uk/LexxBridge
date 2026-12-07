@@ -118,7 +118,8 @@ export async function isFollowing(targetId: string): Promise<boolean> {
 export async function followAdvocate(targetId: string): Promise<void> {
   const me = await currentUserId();
   const { error } = await supabase.from("follows").insert({ follower_id: me, following_id: targetId });
-  if (error) throw new Error(error.message);
+  // Already following (another phone, or a retry whose first try landed): done.
+  if (error && error.code !== "23505") throw new Error(error.message);
 }
 
 export async function unfollowAdvocate(targetId: string): Promise<void> {

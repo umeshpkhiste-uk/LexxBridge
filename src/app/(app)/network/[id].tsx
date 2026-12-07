@@ -78,9 +78,10 @@ export default function PublicProfileScreen() {
       // "not available" state for those, and the error screen only when the
       // network failed.
       .catch((err) => {
-        setProfile(null);
         const message = friendlyErrorMessage(err);
+        // Offline: keep a profile already on screen rather than wiping it.
         if (message === NETWORK_ERROR_MESSAGE) setError(message);
+        else setProfile(null);
       })
       .finally(() => setIsLoading(false));
   }, [id, isMe]);
@@ -201,10 +202,12 @@ export default function PublicProfileScreen() {
     router.push(`/(app)/reports/new?targetType=advocate&targetId=${id}&label=advocate`);
   };
 
-  if (isLoading || error) {
+  // Only until something has loaded: returning here re-checks the profile,
+  // which flashed a spinner every time (and an error page when offline).
+  if ((isLoading || error) && !profile) {
     return (
       <ScreenContainer>
-        <LoadState error={error} onRetry={load} />
+        <LoadState error={isLoading ? null : error} onRetry={load} />
       </ScreenContainer>
     );
   }

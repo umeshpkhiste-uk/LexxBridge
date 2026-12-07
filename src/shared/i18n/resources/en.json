@@ -1251,6 +1251,7 @@
     "remove": "Remove nominee"
   },
   "griev": {
+    "board": "If you're not satisfied with our response, you may complain to the Data Protection Board of India.",
     "received": "Received",
     "inProgress": "In progress",
     "resolved": "Resolved",

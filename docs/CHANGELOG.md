@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Hindi/Marathi: the Calendar screen title and the "complain to the Data Protection Board of India" line on the privacy complaint screen were in English.
 - Android: after photo or camera access was refused twice (Android then stops asking), the chat, receipt, client-photo and profile-photo screens only said "Permission needed" with no way forward. They now offer "Open Settings", like the post screen.
 - Deleting a payment entry: dismissing the "Delete?" confirmation by tapping outside (Android) left the delete button not responding until you left the screen. It now counts as Cancel.
 - Website: clicking outside a pop-up or pressing Escape closed it without doing anything (e.g. you stayed on the hand-over screen after handing a case over). It now acts like "Cancel", or like the only button, as on Android.

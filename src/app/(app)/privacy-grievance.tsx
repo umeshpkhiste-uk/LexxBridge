@@ -110,7 +110,7 @@ export default function PrivacyGrievanceScreen() {
       <Button label={t("griev.submit")} onPress={submit} loading={isSending} disabled={!category || description.trim().length < 10} pill />
 
       <Text style={[typography.caption, { color: colors.textSecondary, marginTop: spacing.md }]}>
-        If you&apos;re not satisfied with our response, you may complain to the Data Protection Board of India.
+        {t("griev.board")}
       </Text>
 
       {historyError && history.length === 0 ? (

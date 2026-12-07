@@ -77,7 +77,7 @@ export default function CalendarScreen() {
           style={[styles.backRow, { marginBottom: spacing.md }]}
         >
           <Ionicons name="chevron-back" size={24} color={colors.textPrimary} />
-          <Text style={[typography.title, { color: colors.textPrimary }]}>Calendar</Text>
+          <Text style={[typography.title, { color: colors.textPrimary }]}>{t("tabs.calendar")}</Text>
         </Pressable>
 
         <MonthCalendar

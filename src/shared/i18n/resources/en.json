@@ -430,6 +430,7 @@
     "deleteAccountSubtitle": "Permanently erase your account and all data"
   },
   "ledger": {
+    "refreshFailed": "Saved, but the list couldn't be refreshed. Reopen this screen to see it.",
     "clientNotFound": "Client not found",
     "completeHistory": "Complete transaction history",
     "thisMonth": "This month ({{month}})",

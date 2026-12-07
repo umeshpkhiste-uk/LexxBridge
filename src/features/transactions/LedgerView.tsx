@@ -296,8 +296,12 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
         status: "completed",
         isRefund: kind === "expense",
       });
-      setTransactions((await (caseId ? listTransactionsForCase(caseId) : listTransactionsForClient(clientId))) as ClientTransaction[]);
+      // Saved: close first. A failed refresh used to leave the dialog open
+      // with an error, and confirming again recorded the payment twice.
       setMarkPaidRequest(null);
+      (caseId ? listTransactionsForCase(caseId) : listTransactionsForClient(clientId))
+        .then((list) => setTransactions(list as ClientTransaction[]))
+        .catch((err) => alertMessage(t("ledger.refreshFailed"), friendlyErrorMessage(err)));
     } catch (err) {
       setMarkAmountError(friendlyErrorMessage(err));
     } finally {

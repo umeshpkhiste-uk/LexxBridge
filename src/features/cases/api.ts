@@ -1,4 +1,5 @@
 import { supabase } from "@/shared/lib/supabase";
+import { likeContains } from "@/shared/lib/validation";
 
 export type CasePriority = "low" | "medium" | "high";
 
@@ -15,13 +16,6 @@ export type CaseSummary = {
   client_id: string;
   clients: { full_name: string } | null;
   created_at: string;
-};
-
-export type CaseDetail = CaseSummary & {
-  bench: string | null;
-  description: string | null;
-  internal_notes: string | null;
-  tags: string[];
   is_archived: boolean;
   /** Set when the client has ended the engagement / moved to another
    * advocate — distinct from winning/losing the case. Marking this also
@@ -30,8 +24,15 @@ export type CaseDetail = CaseSummary & {
   discontinuation_reason: string | null;
 };
 
+export type CaseDetail = CaseSummary & {
+  bench: string | null;
+  description: string | null;
+  internal_notes: string | null;
+  tags: string[];
+};
+
 const CASE_SUMMARY_COLUMNS =
-  "id, title, case_number, case_type, court, agreed_fee, priority, next_hearing_at, client_id, created_at, clients(full_name)";
+  "id, title, case_number, case_type, court, agreed_fee, priority, next_hearing_at, client_id, created_at, clients(full_name), is_archived, discontinued_at, discontinuation_reason";
 
 const CASE_DETAIL_COLUMNS = `
   id, title, case_number, case_type, court, bench,
@@ -60,7 +61,7 @@ export async function listCases(
 
   if (!params.includeArchived) query = query.eq("is_archived", false);
   if (params.clientId) query = query.eq("client_id", params.clientId);
-  if (params.search?.trim()) query = query.ilike("title", `%${params.search.trim()}%`);
+  if (params.search?.trim()) query = query.ilike("title", likeContains(params.search.trim()));
 
   const { data, error } = await query;
   if (error) throw new Error(error.message);

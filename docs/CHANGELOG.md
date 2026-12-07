@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Calculator: after 10 ÷ 3, carrying on with "× 3" gave 9.9999 instead of 10 (it reused the rounded number on screen), and "+/−" on "Error" showed "-Error". Searching clients, cases or advocates for "_" or "%" matched everything; those characters are now searched for as typed. An old link to a client whose cases are all archived opened "New case" instead of their case.
 - Chats after a block (either way): the message box still showed, and every message failed with "Something went wrong" and kept retrying. It now says "You blocked this advocate…" or "You can't send messages in this chat" instead. The chat header's "typing…", "online" and "tap for profile" are translated too.
 - Hindi/Marathi: the Calendar screen title and the "complain to the Data Protection Board of India" line on the privacy complaint screen were in English.
 - Android: after photo or camera access was refused twice (Android then stops asking), the chat, receipt, client-photo and profile-photo screens only said "Permission needed" with no way forward. They now offer "Open Settings", like the post screen.

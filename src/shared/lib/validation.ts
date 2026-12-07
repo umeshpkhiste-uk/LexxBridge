@@ -18,6 +18,12 @@ export function dialable(phone: string | null | undefined): string {
   return (phone ?? "").replace(/[^\d+]/g, "");
 }
 
+/** A search box's text as a LIKE pattern: % and _ are matched literally, so
+ * typing "_" or "100%" no longer matches every row. */
+export function likeContains(text: string): string {
+  return `%${text.replace(/[\\%_]/g, "\\$&")}%`;
+}
+
 export function mobileError(input: string): string | null {
   if (!input.trim()) return null;
   return normalizeIndianMobile(input) ? null : "Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9";

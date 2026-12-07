@@ -83,8 +83,17 @@ export default function CalculatorScreen() {
   const [pendingOp, setPendingOp] = useState<Operator | null>(null);
   const [overwrite, setOverwrite] = useState(true);
   const [expression, setExpression] = useState("");
+  // Full precision behind a computed display ("3.3333" is 10 ÷ 3), so
+  // carrying on with "× 3" gives 10, not 9.9999. Null while typing.
+  const [exact, setExact] = useState<number | null>(null);
+  const currentValue = () => exact ?? Number(display);
+  const showResult = (value: number) => {
+    setExact(value);
+    setDisplay(formatValue(value));
+  };
 
   const inputDigit = (digit: string) => {
+    setExact(null);
     if (overwrite) {
       // No pending operator means this digit starts a brand-new number —
       // after "=" (or on a fresh calculator) the old "a + b =" line above
@@ -99,11 +108,11 @@ export default function CalculatorScreen() {
   };
 
   const applyOperator = (op: Operator) => {
-    const current = Number(display);
+    const current = currentValue();
     if (stored !== null && pendingOp && !overwrite) {
       const result = compute(stored, current, pendingOp);
       setStored(result);
-      setDisplay(formatValue(result));
+      showResult(result);
       setExpression(`${formatValue(result)} ${op}`);
     } else {
       setStored(current);
@@ -115,10 +124,9 @@ export default function CalculatorScreen() {
 
   const equals = () => {
     if (stored === null || pendingOp === null) return;
-    const current = Number(display);
-    const result = compute(stored, current, pendingOp);
+    const result = compute(stored, currentValue(), pendingOp);
     setExpression(`${expression} ${display} =`);
-    setDisplay(formatValue(result));
+    showResult(result);
     setStored(null);
     setPendingOp(null);
     setOverwrite(true);
@@ -126,18 +134,24 @@ export default function CalculatorScreen() {
 
   const clear = () => {
     setDisplay("0");
+    setExact(null);
     setStored(null);
     setPendingOp(null);
     setOverwrite(true);
     setExpression("");
   };
 
-  const toggleSign = () => setDisplay((prev) => (prev.startsWith("-") ? prev.slice(1) : prev === "0" ? prev : `-${prev}`));
-  const percent = () => setDisplay(formatValue(Number(display) / 100));
+  const toggleSign = () => {
+    if (Number.isNaN(currentValue())) return; // not "-Error"
+    if (exact !== null) return showResult(-exact);
+    setDisplay((prev) => (prev.startsWith("-") ? prev.slice(1) : prev === "0" ? prev : `-${prev}`));
+  };
+  const percent = () => showResult(currentValue() / 100);
 
   /** Removes the last entered digit — fixes a wrong tap without clearing the whole entry. */
   const backspace = () => {
     if (overwrite) return;
+    setExact(null);
     setDisplay((prev) => {
       const next = prev.length > 1 ? prev.slice(0, -1) : "0";
       return next === "-" ? "0" : next;

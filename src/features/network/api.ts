@@ -1,4 +1,5 @@
 import { supabase } from "@/shared/lib/supabase";
+import { likeContains } from "@/shared/lib/validation";
 
 export type PublicProfile = {
   id: string;
@@ -51,7 +52,7 @@ export async function searchAdvocates(query: string): Promise<PublicProfile[]> {
   const trimmed = query.trim();
   let q = supabase.from("public_advocate_profiles").select(PROFILE_COLUMNS).neq("id", me).limit(30);
   if (trimmed) {
-    const pattern = escapeOrFilterValue(`%${trimmed}%`);
+    const pattern = escapeOrFilterValue(likeContains(trimmed));
     q = q.or(`full_name.ilike.${pattern},city.ilike.${pattern},state.ilike.${pattern}`);
   }
   const { data, error } = await q;

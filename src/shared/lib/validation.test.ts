@@ -1,6 +1,7 @@
 import {
   caseNumberError,
   dialable,
+  likeContains,
   enrolmentError,
   gstinError,
   mobileError,
@@ -129,5 +130,12 @@ describe("dialable", () => {
   it("drops the spaces iPhones refuse in tel:/sms: links", () => {
     expect(dialable("+91 98765 43210")).toBe("+919876543210");
     expect(dialable(null)).toBe("");
+  });
+});
+
+describe("likeContains", () => {
+  it("escapes LIKE wildcards", () => {
+    expect(likeContains("100%_a\\b")).toBe("%100\\%\\_a\\\\b%");
+    expect(likeContains("Sharma")).toBe("%Sharma%");
   });
 });

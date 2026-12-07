@@ -1,6 +1,7 @@
 import { decode } from "base64-arraybuffer";
 import { fileUriToBase64 } from "@/shared/lib/fileBase64";
 import { supabase } from "@/shared/lib/supabase";
+import { likeContains } from "@/shared/lib/validation";
 
 const PHOTO_BUCKET = "documents";
 
@@ -52,7 +53,7 @@ export async function listClients(
     .limit(params.limit ?? 1000);
 
   if (!params.includeArchived) query = query.eq("is_archived", false);
-  if (params.search?.trim()) query = query.ilike("full_name", `%${params.search.trim()}%`);
+  if (params.search?.trim()) query = query.ilike("full_name", likeContains(params.search.trim()));
 
   const { data, error } = await query;
   if (error) throw new Error(error.message);

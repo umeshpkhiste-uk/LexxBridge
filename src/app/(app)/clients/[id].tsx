@@ -10,7 +10,8 @@ import { useTheme } from "@/shared/ui/theme";
 /**
  * There is no separate client page: a client is always viewed through their
  * case. Old links to /clients/[id] land here and are sent on to the client's
- * latest open case, or to "New case" if they have none.
+ * latest open case (else their latest archived one), or to "New case" if
+ * they have none.
  */
 export default function ClientRedirectScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -19,10 +20,10 @@ export default function ClientRedirectScreen() {
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    // listCases skips archived cases, matching the Clients tab.
-    listCases({ clientId: id })
+    // Archived cases too: an old client's link used to open "New case".
+    listCases({ clientId: id, includeArchived: true })
       .then((cases) => {
-        const [target] = clientCaseTargets(cases.map((c) => ({ ...c, is_archived: false, discontinued_at: null, discontinuation_reason: null })));
+        const [target] = clientCaseTargets(cases);
         router.replace(target ? `/(app)/cases/${target.id}` : `/(app)/cases/new?clientId=${id}`);
       })
       .catch((err) => setError(friendlyErrorMessage(err)));

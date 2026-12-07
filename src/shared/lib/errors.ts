@@ -10,7 +10,7 @@ export const GENERIC_ERROR_MESSAGE = "Something went wrong. This will resolve so
 
 export const NETWORK_ERROR_MESSAGE = "Your network is slow or offline. Check your connection and try again.";
 
-/** Money columns are numeric(12,2): an extra zero past ₹99,99,99,99,999 was "Something went wrong". */
+/** Money columns are numeric(12,2): an extra zero past ₹9,99,99,99,999 (₹999 crore) was "Something went wrong". */
 export const AMOUNT_TOO_LARGE_MESSAGE = "That amount is too large. Check it and try again.";
 
 /** Every platform words a dropped, refused or timed-out request differently

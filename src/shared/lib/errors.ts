@@ -31,11 +31,22 @@ export function isRateLimitMessage(message: string): boolean {
   return /please (wait|slow down)/i.test(message);
 }
 
+/** Database refusals written for the user (raise exception in SQL): shown
+ * as they are, translated by localizeMessage, instead of the generic error. */
+const DATABASE_MESSAGES: Record<string, string> = {
+  "Messages can only be edited within 15 minutes of sending": "errors.editWindow",
+  "Messages can only be deleted for everyone within 24 hours of sending": "errors.deleteWindow",
+  "You can't edit messages in this chat": "errors.cantEditChat",
+  "This payment is already being recorded — try again in a moment": "errors.paymentInProgress",
+  "You already have a pending verification request.": "errors.verificationPending",
+};
+
 export function friendlyErrorMessage(err: unknown): string {
   if (err instanceof UserFacingError) return err.message;
   if (err instanceof Error && isRateLimitMessage(err.message)) return err.message;
   if (err instanceof Error && isNetworkErrorMessage(err.message)) return NETWORK_ERROR_MESSAGE;
   if (err instanceof Error && /numeric field overflow/i.test(err.message)) return AMOUNT_TOO_LARGE_MESSAGE;
+  if (err instanceof Error && DATABASE_MESSAGES[err.message]) return err.message;
   return GENERIC_ERROR_MESSAGE;
 }
 
@@ -86,6 +97,7 @@ export const MESSAGE_KEYS: Record<string, string> = {
   [GENERIC_ERROR_MESSAGE]: "errors.generic",
   [NETWORK_ERROR_MESSAGE]: "errors.network",
   [AMOUNT_TOO_LARGE_MESSAGE]: "errors.amountTooLarge",
+  ...DATABASE_MESSAGES,
   [AUTH_MESSAGES.invalid_credentials]: "auth.invalidCredentials",
   [AUTH_MESSAGES.email_not_confirmed]: "auth.emailNotConfirmed",
   [AUTH_MESSAGES.user_already_exists]: "auth.alreadyExists",

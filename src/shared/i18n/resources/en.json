@@ -136,6 +136,11 @@
     "tryAgainMoment": "Please try again in a moment."
   },
   "errors": {
+    "editWindow": "Messages can only be edited within 15 minutes of sending",
+    "deleteWindow": "Messages can only be deleted for everyone within 24 hours of sending",
+    "cantEditChat": "You can't edit messages in this chat",
+    "paymentInProgress": "This payment is already being recorded — try again in a moment",
+    "verificationPending": "You already have a pending verification request.",
     "generic": "Something went wrong. This will resolve soon.",
     "network": "Your network is slow or offline. Check your connection and try again.",
     "amountTooLarge": "That amount is too large. Check it and try again."

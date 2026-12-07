@@ -73,3 +73,11 @@ describe("amount overflow", () => {
     expect(friendlyErrorMessage(new Error('numeric field overflow'))).toBe(AMOUNT_TOO_LARGE_MESSAGE);
   });
 });
+
+describe("database refusals written for the user", () => {
+  it("are shown as they are, not as the generic error", () => {
+    const message = "Messages can only be edited within 15 minutes of sending";
+    expect(friendlyErrorMessage(new Error(message))).toBe(message);
+    expect(MESSAGE_KEYS[message]).toBe("errors.editWindow");
+  });
+});

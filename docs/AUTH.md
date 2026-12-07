@@ -170,6 +170,10 @@ On every cold start, `RootNavigator` decides one of four states before showing a
 | `login` | No session, but a PIN/pattern was set before the last sign-out — offer quick re-login via the stored refresh token instead of the password screen. |
 | `unlocked` | Proceed to the app (or the sign-in screen, if no session at all). |
 
+While signed in, the lock comes back when the app returns after more than 60 seconds in the
+background (`LOCK_GRACE_MS`). Not on every background: on Android the photo/file pickers, camera,
+share sheet and dialer all background the app, and locking there lost the screen and the picked file.
+
 A password-recovery session (`isPasswordRecovery`) always skips straight to `unlocked`, since the
 user needs to reach the "set new password" screen, not get stuck behind their own lock screen.
 

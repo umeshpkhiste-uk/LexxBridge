@@ -33,6 +33,9 @@ export const unstable_settings = { screenErrorBoundary: CrashScreen };
  * can sign this user back in with the token kept at log out. */
 type LockState = "checking" | "locked" | "login" | "unlocked";
 
+/** How long the app may be away (e.g. in the photo picker) before it asks for the lock again. */
+const LOCK_GRACE_MS = 60_000;
+
 function RootNavigator() {
   const { session, isLoading, isPasswordRecovery, deepLinkError, consentStatus } = useAuth();
   // A signed-in user who hasn't accepted the current Terms/Privacy Policy
@@ -112,10 +115,23 @@ function RootNavigator() {
   }, [lockState]);
   useEffect(() => {
     if (!session || isPasswordRecovery) return;
+    // Locks on coming back after more than LOCK_GRACE_MS away, not on every
+    // background: on Android the gallery, camera, file picker, share sheet and
+    // dialer all background the app, so attaching a photo asked for the PIN
+    // and the lock screen (which replaces the navigator) lost the screen and
+    // the picked file.
+    let backgroundedAt: number | null = null;
     const subscription = AppState.addEventListener("change", (nextAppState) => {
       // "inactive" (iOS control center, share sheet, incoming call) is too
       // noisy to lock on; only a real background transition counts.
-      if (nextAppState !== "background" || lockStateRef.current !== "unlocked") return;
+      if (nextAppState === "background") {
+        backgroundedAt = Date.now();
+        return;
+      }
+      if (nextAppState !== "active" || backgroundedAt === null) return;
+      const away = Date.now() - backgroundedAt;
+      backgroundedAt = null;
+      if (away < LOCK_GRACE_MS || lockStateRef.current !== "unlocked") return;
       Promise.all([isBiometricEnabledFor(session.user.id), getAppLockMethod(session.user.id)])
         .then(([biometricOn, lockMethod]) => {
           if (biometricOn || lockMethod) setLockState("locked");

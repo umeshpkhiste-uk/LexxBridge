@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { backupKeyPair, deleteKeyBackup, fetchKeyBackup } from "@/features/messaging/encryption";
+import { backupKeyPair, deleteKeyBackup, fetchKeyBackup, restoreKeyPairFromBackup } from "@/features/messaging/encryption";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { Button } from "@/shared/ui/Button";
 import { SettingsGroup, SettingsRow } from "@/shared/ui/SettingsGroup";
@@ -12,7 +12,7 @@ import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { LoadState } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
 
-type Step = { kind: "menu" } | { kind: "set" };
+type Step = { kind: "menu" } | { kind: "set" } | { kind: "restore" };
 
 const MIN_LENGTH = 8;
 
@@ -70,6 +70,29 @@ export default function MessageBackupScreen() {
     }
   };
 
+  // "Start fresh" at startup points here to try the passphrase again; without
+  // this, the only option was to overwrite that backup (and the old key) for good.
+  const restore = async () => {
+    if (!userId) return;
+    setBusy(true);
+    try {
+      const backup = await fetchKeyBackup(userId);
+      if (!backup || !(await restoreKeyPairFromBackup(userId, passphrase, backup))) return setError(t("restore.noMatch"));
+      go({ kind: "menu" });
+      alertMessage(t("backup.restored"), t("backup.restoredBody"));
+    } catch {
+      setError(t("restore.wrong"));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const confirmRestore = () =>
+    confirmAlert(t("backup.restoreTitle"), t("backup.restoreBody"), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("restore.restore"), onPress: () => go({ kind: "restore" }) },
+    ]);
+
   const turnOff = () => {
     if (!userId) return;
     confirmAlert(
@@ -124,10 +147,42 @@ export default function MessageBackupScreen() {
 
         {hasBackup ? (
           <SettingsGroup>
+            <SettingsRow icon="refresh-outline" label={t("backup.restoreRow")} onPress={confirmRestore} />
+          </SettingsGroup>
+        ) : null}
+
+        {hasBackup ? (
+          <SettingsGroup>
             <SettingsRow icon="shield-outline" label={t("backup.turnOffBackup")} onPress={turnOff} destructive showChevron={false} />
           </SettingsGroup>
         ) : null}
       </ScrollView>
+    );
+  }
+
+  if (step.kind === "restore") {
+    return (
+      <View style={[styles.flow, { backgroundColor: colors.background, padding: spacing.lg }]}>
+        <Text style={[typography.title, { color: colors.textPrimary, textAlign: "center" }]}>{t("backup.restoreEnter")}</Text>
+        <View style={{ flex: 1, justifyContent: "center" }}>
+          <TextField
+            label={t("restore.label")}
+            value={passphrase}
+            onChangeText={(value) => {
+              setPassphrase(value);
+              setError(null);
+            }}
+            secureTextEntry
+            autoCapitalize="none"
+            autoCorrect={false}
+            error={error ?? undefined}
+          />
+        </View>
+        <View style={{ gap: spacing.sm }}>
+          <Button label={t("restore.restore")} onPress={restore} loading={busy} disabled={!passphrase} />
+          <Button label={t("common.cancel")} variant="ghost" onPress={() => go({ kind: "menu" })} disabled={busy} />
+        </View>
+      </View>
     );
   }
 

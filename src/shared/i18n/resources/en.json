@@ -1163,6 +1163,12 @@
     "wrongPattern_other": "Wrong pattern. {{count}} tries left."
   },
   "backup": {
+    "restoreRow": "Restore from backup",
+    "restoreTitle": "Restore from backup?",
+    "restoreBody": "This brings back the messaging key in your backup, so your past messages open again. Messages sent or received on this device since it started fresh won't open after this.",
+    "restoreEnter": "Enter your backup passphrase",
+    "restored": "Messages restored",
+    "restoredBody": "Your past messages from the backup open again.",
     "minLength": "Use at least {{count}} characters.",
     "noMatch": "Those don't match.",
     "saved": "Backup saved",

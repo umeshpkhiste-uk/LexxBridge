@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { dialable } from "@/shared/lib/validation";
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Linking, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
@@ -562,7 +563,7 @@ export default function NetworkScreen() {
                                 icon="call-outline"
                                 label=""
                                 accessibilityLabel={t("net.call")}
-                                onPress={() => Linking.openURL(`tel:${c.otherParty.phone}`)}
+                                onPress={() => Linking.openURL(`tel:${dialable(c.otherParty.phone)}`)}
                               />
                             ) : null}
                             <SmallButton

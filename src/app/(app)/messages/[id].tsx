@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { dialable } from "@/shared/lib/validation";
 import * as Clipboard from "expo-clipboard";
 import * as DocumentPicker from "expo-document-picker";
 import { UPLOAD_FILE_TYPES } from "@/shared/lib/fileTypes";
@@ -444,7 +445,7 @@ export default function ChatScreen() {
             {partner?.phone ? (
               <Pressable
                 onLongPress={holdLabel(t("chat.call", { name: withAdvPrefix(partner.full_name) }))}
-                onPress={() => Linking.openURL(`tel:${partner.phone}`)}
+                onPress={() => Linking.openURL(`tel:${dialable(partner.phone)}`)}
                 hitSlop={10}
                 accessibilityLabel={t("chat.call", { name: withAdvPrefix(partner.full_name) })}
                 style={{ padding: 6 }}

@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { dialable } from "@/shared/lib/validation";
 import * as ImagePicker from "expo-image-picker";
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -305,7 +306,7 @@ export default function CasesScreen() {
                   {item.phone ? (
                     <Pressable
                       onLongPress={holdLabel(t("a11y.call", { name: item.full_name }))}
-                      onPress={() => Linking.openURL(`tel:${item.phone}`)}
+                      onPress={() => Linking.openURL(`tel:${dialable(item.phone)}`)}
                       hitSlop={8}
                       accessibilityLabel={t("a11y.call", { name: item.full_name })}
                       style={({ pressed }) => ({

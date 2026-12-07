@@ -12,6 +12,12 @@ export function normalizeIndianMobile(input: string): string | null {
   return `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`;
 }
 
+/** A stored number ("+91 98765 43210") for tel:/sms: links: iOS refuses a
+ * link with spaces, so Call and SMS did nothing on iPhones. */
+export function dialable(phone: string | null | undefined): string {
+  return (phone ?? "").replace(/[^\d+]/g, "");
+}
+
 export function mobileError(input: string): string | null {
   if (!input.trim()) return null;
   return normalizeIndianMobile(input) ? null : "Enter a valid 10-digit Indian mobile number starting with 6, 7, 8 or 9";

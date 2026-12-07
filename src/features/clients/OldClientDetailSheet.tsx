@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { dialable } from "@/shared/lib/validation";
 import { Linking, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
@@ -60,7 +61,7 @@ export function OldClientDetailSheet({ client, onClose }: Props) {
             {client.phone || client.email || client.address ? (
               <View style={{ gap: spacing.xs }}>
                 {client.phone ? (
-                  <Pressable onPress={() => Linking.openURL(`tel:${client.phone}`)} style={styles.row}>
+                  <Pressable onPress={() => Linking.openURL(`tel:${dialable(client.phone)}`)} style={styles.row}>
                     <Ionicons name="call-outline" size={16} color={colors.brand} />
                     <Text style={[typography.body, { color: colors.textPrimary }]}>{client.phone}</Text>
                   </Pressable>

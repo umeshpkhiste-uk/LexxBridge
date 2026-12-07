@@ -1,4 +1,5 @@
 import * as Clipboard from "expo-clipboard";
+import { dialable } from "@/shared/lib/validation";
 import { Linking, Platform, Share } from "react-native";
 import { getCase } from "@/features/cases/api";
 import { getClient } from "@/features/clients/api";
@@ -619,7 +620,7 @@ export async function shareViaSms(text: string, phone?: string | null) {
     return;
   }
   const separator = Platform.OS === "ios" ? "&" : "?";
-  await open(`sms:${phone ?? ""}${separator}body=${encodeURIComponent(text)}`, "Messages");
+  await open(`sms:${dialable(phone)}${separator}body=${encodeURIComponent(text)}`, "Messages");
 }
 
 export async function shareViaSystem(text: string, title: string) {

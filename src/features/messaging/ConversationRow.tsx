@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { dialable } from "@/shared/lib/validation";
 import { Linking, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
@@ -113,7 +114,7 @@ export function ConversationRow({
       {selected ? null : (
         <View style={{ flexDirection: "row", gap: 6 }}>
           {phone ? (
-            <RowIconButton icon="call-outline" accessibilityLabel={t("net.call")} onPress={() => Linking.openURL(`tel:${phone}`)} />
+            <RowIconButton icon="call-outline" accessibilityLabel={t("net.call")} onPress={() => Linking.openURL(`tel:${dialable(phone)}`)} />
           ) : null}
           <RowIconButton icon="chatbubble-ellipses-outline" accessibilityLabel={t("net.message")} onPress={onPress} />
         </View>

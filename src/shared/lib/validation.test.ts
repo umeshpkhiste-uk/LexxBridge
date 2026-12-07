@@ -1,5 +1,6 @@
 import {
   caseNumberError,
+  dialable,
   enrolmentError,
   gstinError,
   mobileError,
@@ -121,5 +122,12 @@ describe("normalizePan", () => {
     expect(normalizePan("ABCDE12345")).toBeNull();
     expect(panError("NOTAPAN")).not.toBeNull();
     expect(panError("")).toBeNull();
+  });
+});
+
+describe("dialable", () => {
+  it("drops the spaces iPhones refuse in tel:/sms: links", () => {
+    expect(dialable("+91 98765 43210")).toBe("+919876543210");
+    expect(dialable(null)).toBe("");
   });
 });

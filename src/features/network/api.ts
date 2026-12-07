@@ -187,7 +187,13 @@ export async function listMyConnections(): Promise<ConnectionRow[]> {
     ...new Set(rows.filter((r) => r.status === "accepted").map((r) => (r.requester_id === me ? r.addressee_id : r.requester_id))),
   ];
   const [profilesResult, phonesResult] = await Promise.all([
-    supabase.from("public_advocate_profiles").select("id, full_name, profile_photo_url").in("id", otherIds),
+    // In batches: every id goes in the URL, and a few hundred overflowed its
+    // length limit, so the whole Connections list failed to load.
+    Promise.all(
+      Array.from({ length: Math.ceil(otherIds.length / 150) }, (_, i) =>
+        supabase.from("public_advocate_profiles").select("id, full_name, profile_photo_url").in("id", otherIds.slice(i * 150, i * 150 + 150)),
+      ),
+    ).then((parts) => ({ data: parts.flatMap((p) => p.data ?? []), error: parts.find((p) => p.error)?.error ?? null })),
     // Only accepted connections' numbers are ever returned — see migration 0040.
     acceptedOtherIds.length
       ? supabase.rpc("connection_phone_numbers", { p_ids: acceptedOtherIds })

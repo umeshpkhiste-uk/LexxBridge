@@ -152,8 +152,14 @@ export async function syncCalendarReminders(enabled: boolean): Promise<void> {
   // Cancel only once the new list is in hand: a failed fetch (offline, or
   // the app suspended right after leaving it) keeps the old reminders.
   await cancelReminders();
+  // From the start of today: a to-do on today's list is saved at midnight
+  // and reminded at 9 AM, so "due after now" dropped it. buildReminders
+  // skips times already past. Compared as times: the server's "+00:00"
+  // and toISOString's "Z" don't sort reliably as text.
+  const startOfToday = new Date(from);
+  startOfToday.setHours(0, 0, 0, 0);
   const taskItems: ReminderSourceItem[] = pendingTasks
-    .filter((t) => t.due_at && t.due_at >= from.toISOString() && t.due_at <= to.toISOString())
+    .filter((t) => t.due_at && new Date(t.due_at) >= startOfToday && new Date(t.due_at) <= to)
     .map((t) => ({ id: t.id, type: "task", title: t.title, subtitle: null, at: t.due_at!, caseId: t.case_id }));
   const items: ReminderSourceItem[] = [...agendaItems, ...taskItems];
   for (const r of buildReminders(items)) {

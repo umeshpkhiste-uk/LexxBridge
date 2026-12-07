@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Android: hearing, meeting and to-do reminders could arrive late (Android delays inexact alarms on an idle phone). The app now asks Android for exact alarms; on Android 12–13 they fire on time. Takes effect from the next phone build.
 - An advocate who blocked you: their profile showed Connect and Follow, which then failed with a general error. It now shows "Profile not available", like a private profile. That screen's explanation line is also translated.
 - iPhone: the Call buttons (client list, chat, connections, old clients) and "Send statement by SMS" did nothing, because phone numbers are saved with spaces and iOS refuses a link with spaces. The spaces are now removed from the link.
 - Bar Council verification: approving or rejecting a request didn't tell the advocate anything (the app promised "we'll let you know"). They now get a notification with the result, and the reason if it was rejected; tapping it opens the Verification screen. Needs migration 0105 run in the SQL editor.

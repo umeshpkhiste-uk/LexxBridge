@@ -2,7 +2,7 @@ import * as Crypto from "expo-crypto";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
-import { Linking, ScrollView, StyleSheet, Text, TextInput, View, type ViewInstance } from "react-native";
+import { KeyboardAvoidingView, Linking, ScrollView, StyleSheet, Text, TextInput, View, type ViewInstance } from "react-native";
 import { Pressable, PressableText } from "@/shared/ui/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CaseDetail, getCase, listCases } from "@/features/cases/api";
@@ -769,6 +769,9 @@ function MarkAsPaidSheet({
   const isFee = request?.kind === "fee";
   return (
     <AppModal visible={!!request} transparent animationType="slide" onRequestClose={onCancel}>
+      {/* Lifts the sheet above the keyboard: with Android's edge-to-edge the
+          modal window doesn't resize, and the number pad covered the amount. */}
+      <KeyboardAvoidingView behavior="padding" style={styles.flexFill}>
       <Pressable style={styles.backdrop} onPress={onCancel}>
         <Pressable
           style={[styles.sheet, { backgroundColor: colors.surface, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.lg }]}
@@ -789,6 +792,7 @@ function MarkAsPaidSheet({
           <Button label={isSaving ? t("ledger.saving") : t("ledger.markPaid")} onPress={onConfirm} disabled={isSaving} pill />
         </Pressable>
       </Pressable>
+      </KeyboardAvoidingView>
     </AppModal>
   );
 }
@@ -894,6 +898,7 @@ function TransactionRow({ item, showCase }: { item: ClientTransaction; showCase:
 }
 
 const styles = StyleSheet.create({
+  flexFill: { flex: 1 },
   backdrop: { flex: 1, justifyContent: "flex-end", backgroundColor: "rgba(15, 23, 42, 0.4)" },
   sheet: {},
   cardActions: { flexDirection: "row", justifyContent: "flex-end" },

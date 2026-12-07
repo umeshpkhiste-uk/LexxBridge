@@ -17,6 +17,7 @@ jest.mock("@/features/applock/appLock", () => ({}));
 jest.mock("@/features/notifications/device", () => ({}));
 
 const refresh = supabase.auth.refreshSession as jest.Mock;
+const ENABLED_KEY = "biometric.userId";
 const savedToken = () => SecureStore.getItemAsync("biometric.refreshToken");
 
 describe.each([
@@ -26,6 +27,8 @@ describe.each([
   beforeEach(async () => {
     await SecureStore.setItemAsync("biometric.refreshToken", "token");
     await SecureStore.setItemAsync("quicklogin.savedAt", String(Date.now()));
+    await SecureStore.setItemAsync("quicklogin.userId", "me");
+    await SecureStore.setItemAsync(ENABLED_KEY, "me");
   });
 
   it("keeps the saved login when the network fails", async () => {
@@ -45,4 +48,14 @@ describe.each([
     expect((await login()).error).toBeNull();
     expect(await savedToken()).toBeNull();
   });
+});
+
+it("Face ID never restores another account's saved login", async () => {
+  // A signed out keeping their login; B then turned Face ID on for B.
+  await SecureStore.setItemAsync("biometric.refreshToken", "token-of-A");
+  await SecureStore.setItemAsync("quicklogin.userId", "A");
+  await SecureStore.setItemAsync(ENABLED_KEY, "B");
+  refresh.mockClear();
+  expect((await loginWithBiometric("Face ID")).error).toMatch(/password first/);
+  expect(refresh).not.toHaveBeenCalled();
 });

@@ -93,12 +93,15 @@ export async function disableBiometric(): Promise<void> {
  * and its local expiry window hasn't passed. */
 export async function getBiometricLoginEmail(): Promise<string | null> {
   if (Platform.OS === "web") return null;
-  const [userId, token, email] = await Promise.all([
+  const [userId, token, email, savedUser] = await Promise.all([
     SecureStore.getItemAsync(ENABLED_USER_KEY),
     SecureStore.getItemAsync(REFRESH_TOKEN_KEY),
     SecureStore.getItemAsync(EMAIL_KEY),
+    SecureStore.getItemAsync(SAVED_USER_KEY),
   ]);
-  if (!userId || !token) return null;
+  // The saved login can be another account's (it signed out keeping it,
+  // then someone else turned Face ID on here): it must not log them in as that one.
+  if (!userId || !token || savedUser !== userId) return null;
   if (await isQuickLoginExpired()) {
     await forgetSavedLogin();
     return null;
@@ -134,8 +137,12 @@ export async function signOutKeepingBiometric(): Promise<{ error: string | null 
 }
 
 export async function loginWithBiometric(label: string): Promise<{ error: string | null }> {
-  const token = await SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
-  if (!token) return { error: "Log in with your password first." };
+  const [token, savedUser, enabledUser] = await Promise.all([
+    SecureStore.getItemAsync(REFRESH_TOKEN_KEY),
+    SecureStore.getItemAsync(SAVED_USER_KEY),
+    SecureStore.getItemAsync(ENABLED_USER_KEY),
+  ]);
+  if (!token || savedUser !== enabledUser) return { error: "Log in with your password first." };
   if (await isQuickLoginExpired()) {
     await forgetSavedLogin();
     return { error: "Your saved login has expired. Please log in with your password." };

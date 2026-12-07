@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Two accounts on one phone: if one signed out keeping their Face ID / fingerprint login and the other then turned it on for themselves, the sign-in screen offered the second person's email but signed in to the first person's account. Face ID login now only uses a saved login that belongs to the person it was turned on for.
 - Completing a hearing with a new "Next hearing" date: if the save timed out after going through, saving again added the next hearing a second time. A retry now moves the one already created.
 - New client, New case and New hearing: on a slow network a save could time out after it had already gone through, and saving again added a duplicate. On the free plan the retry was even refused as "over the 5-client limit" because of the first copy. Each form now saves under one fixed id, so a retry finds the saved one instead.
 - Payments and expenses: on a slow network a save could time out after it had already reached the server, and saving again recorded the same entry twice. Each new payment/expense screen (and "Mark as paid") now saves under one fixed id, so a resend is recognised and not added again.

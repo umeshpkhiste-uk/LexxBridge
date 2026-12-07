@@ -428,7 +428,7 @@ function CaseEditForm({
         <TextField label={t("caseForm.summary")} placeholder={t("caseForm.summaryPlaceholder")} value={description} onChangeText={setDescription} multiline />
         <TextField
           label={t("caseForm.notes")}
-          placeholder="e.g. Client prefers WhatsApp updates"
+          placeholder={t("ph.caseNotes")}
           value={notes}
           onChangeText={setNotes}
           multiline

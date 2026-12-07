@@ -281,13 +281,13 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
         />
         <TextField
           label={t("pe.headline")}
-          placeholder="e.g. Advocate-on-Record | Commercial Disputes & Arbitration"
+          placeholder={t("ph.headline")}
           value={headline}
           onChangeText={setHeadline}
         />
         <TextField
           label={t("profileView.about")}
-          placeholder="e.g. 10+ years practicing civil and property law before the Bombay High Court"
+          placeholder={t("ph.about")}
           value={about}
           onChangeText={setAbout}
           multiline
@@ -405,7 +405,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
             <TextInput
               value={entry.institution ?? ""}
               onChangeText={(v) => updateEducation(i, { institution: v })}
-              placeholder="e.g. Government Law College, Mumbai"
+              placeholder={t("ph.education")}
               placeholderTextColor={colors.textSecondary}
               style={[typography.body, { color: colors.textPrimary, paddingVertical: 6 }]}
             />
@@ -441,7 +441,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
           label={t("pe.barMemberships")}
           values={memberships}
           onChange={setMemberships}
-          placeholder="e.g. Bombay Bar Association – Life Member"
+          placeholder={t("ph.barMembership")}
         />
       </View>
 
@@ -450,7 +450,7 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
         {title("home-outline", t("pe.chambers"), t("pe.privateOnlyYou"))}
         <TextField
           label={t("pe.chambersAddress")}
-          placeholder="e.g. Chamber No. 12, District Court Complex, Pune"
+          placeholder={t("ph.chamber")}
           value={chamber}
           onChangeText={setChamber}
           multiline

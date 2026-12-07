@@ -76,7 +76,7 @@ export default function NewCommunicationScreen() {
       <DateField label={t("hearingForm.dateTime")} value={occurredAt} onChange={setOccurredAt} mode="datetime" maximumDate={new Date()} />
       <TextField
         label={t("comm.summary")}
-        placeholder="e.g. Called client to discuss next hearing date"
+        placeholder={t("ph.commSummary")}
         value={summary}
         onChangeText={setSummary}
         onBlur={() => setSummaryTouched(true)}
@@ -86,7 +86,7 @@ export default function NewCommunicationScreen() {
       />
       <TextField
         label={t("comm.followUp")}
-        placeholder="e.g. Send draft affidavit for client's review"
+        placeholder={t("ph.commFollowUp")}
         value={followUp}
         onChangeText={setFollowUp}
         multiline

@@ -1338,6 +1338,14 @@
     "notIncludedBody": "Payment reminders and fee statements (WhatsApp, email, SMS and PDF) aren't included in the free plan."
   },
   "ph": {
+    "commSummary": "e.g. Called client to discuss next hearing date",
+    "commFollowUp": "e.g. Send draft affidavit for client's review",
+    "caseNotes": "e.g. Client prefers WhatsApp updates",
+    "headline": "e.g. Advocate-on-Record | Commercial Disputes & Arbitration",
+    "about": "e.g. 10+ years practicing civil and property law before the Bombay High Court",
+    "education": "e.g. Government Law College, Mumbai",
+    "barMembership": "e.g. Bombay Bar Association – Life Member",
+    "chamber": "e.g. Chamber No. 12, District Court Complex, Pune",
     "phone": "e.g. 98765 43210",
     "email": "e.g. ramesh@example.com",
     "caseNumber": "e.g. CS/123/2024 or CNR"

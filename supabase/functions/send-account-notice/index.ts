@@ -52,7 +52,8 @@ function brandWrap(title: string, bodyHtml: string): string {
 
 const SECURITY_NOTICE =
   '<p style="margin:0 0 24px;color:#B3261E;font-size:14px;line-height:1.5;background-color:#FEF2F2;border-radius:8px;padding:14px 16px;">' +
-  "If this wasn't you, your account may be compromised — contact us immediately so we can help secure it.</p>" +
+  // Said "contact us" with no way to: same address as the Privacy Policy (legalContent.ts SUPPORT_EMAIL).
+  'If this wasn\'t you, your account may be compromised — reset your password at <a href="https://lexxbridge.app/forgot-password" style="color:#B3261E;">lexxbridge.app</a> and write to <a href="mailto:support@lexxbridge.app" style="color:#B3261E;">support@lexxbridge.app</a> immediately so we can help secure it.</p>' +
   '<p style="margin:0;color:#64748B;font-size:13px;line-height:1.5;">If you made this change yourself, no action is needed.</p>';
 
 Deno.serve(async (req) => {

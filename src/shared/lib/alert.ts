@@ -26,7 +26,12 @@ export function confirmAlert(title: string, message?: string, buttons?: AlertBut
   // Fixed error texts (friendlyErrorMessage) are English inside the app.
   if (message) message = localizeMessage(message);
   if (Platform.OS !== "web") {
-    Alert.alert(title, message, resolved);
+    // Android closes an alert on a tap outside (or Back) without pressing any
+    // button, so screens that leave from a button stayed open (and e.g. "Mark
+    // as handed over" could be tapped again). Treat that as Cancel, or as the
+    // only button when there's just one.
+    const onDismissButton = resolved.find((b) => b.style === "cancel") ?? (resolved.length === 1 ? resolved[0] : undefined);
+    Alert.alert(title, message, resolved, { cancelable: true, onDismiss: onDismissButton?.onPress });
     return;
   }
   if (!listener) {

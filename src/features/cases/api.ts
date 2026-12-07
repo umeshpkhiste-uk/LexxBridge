@@ -52,11 +52,11 @@ export async function listCases(
     .from("cases")
     .select(CASE_SUMMARY_COLUMNS)
     .order("created_at", { ascending: false })
-    // Spec §43: never load unbounded record sets. This is a cap, not full
-    // pagination — fine for a single advocate's practice today, but a
-    // cursor-based "load more" is the follow-up once case counts grow past
-    // what one screen should render anyway.
-    .limit(params.limit ?? 100);
+    // Spec §43: never load unbounded record sets. The cap is the server's
+    // per-request maximum: at 100, Home (sorted by next hearing) and its
+    // search silently missed every older case, hearing tomorrow or not.
+    // shortcut: no "load more" past 1000 cases; add paging if anyone gets near it.
+    .limit(params.limit ?? 1000);
 
   if (!params.includeArchived) query = query.eq("is_archived", false);
   if (params.clientId) query = query.eq("client_id", params.clientId);

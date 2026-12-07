@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Advocates with more than 100 cases: Home showed only the 100 newest (so an older case with a hearing tomorrow was missing, the count said "100 cases", and Home search couldn't find it), and the Cases tab stopped there too. The new-case client list stopped at 200 clients, hiding later names. Both now load up to 1000.
 - Uploading a large case document (e.g. a 40 MB scanned PDF) on a phone loaded the whole file into memory several times over and could crash the app on low-memory phones. It's now sent straight from storage, like post videos.
 - Uploading a case document over 50 MB failed with "Something went wrong"; it now says "Files must be under 50 MB" (in the app language) before uploading anything.
 - Case documents, chat files and post attachments: the file picker offered any file, but only PDF, Word, Excel, PowerPoint, text, CSV, images and ZIP can be uploaded, so e.g. an audio recording or video failed with "Something went wrong". The picker now offers only the files that can be uploaded.

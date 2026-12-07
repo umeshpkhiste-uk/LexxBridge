@@ -48,7 +48,8 @@ export async function listClients(
     .from("clients")
     .select(`${CLIENT_COLUMNS}, cases(id, title, court, created_at, is_archived, discontinued_at, discontinuation_reason)`)
     .order("full_name", { ascending: true })
-    .limit(params.limit ?? 200);
+    // Server's per-request maximum: at 200, the new-case client picker (no search) hid clients late in the alphabet.
+    .limit(params.limit ?? 1000);
 
   if (!params.includeArchived) query = query.eq("is_archived", false);
   if (params.search?.trim()) query = query.ilike("full_name", `%${params.search.trim()}%`);

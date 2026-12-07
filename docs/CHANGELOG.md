@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Security (hardening): editing a payment, to-do, meeting, document or communication now also checks that the case and client it's attached to are yours, as adding one already did (migration 0109).
 - Security: anyone with the public app key could change or delete any advocate's profile (including the key their chats are encrypted to) by writing through the public profile view, which bypasses the database's row rules. All views are now read-only (migration 0108). "Connections only" profiles were shown in full to everyone; non-connections now see only name, headline, place, photo and the verified badge.
 - Blocking: the connection was ended by a second request after the block was saved; if that failed (e.g. a dropped network) the blocked person could still see your phone number. The database now ends the connection in the same step as the block (migration 0107).
 - Send feedback: after several in a short time the server refuses more with "please wait before sending more", but the app showed "Something went wrong". It now shows that reason.

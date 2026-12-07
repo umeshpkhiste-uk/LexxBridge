@@ -55,7 +55,9 @@ export default function CaseDetailScreen() {
     }, [load])
   );
 
-  if (isLoading || error || !caseDetail) {
+  // Only before the first load: a failed refresh on returning (e.g. offline)
+  // replaced the case on screen with an error page.
+  if (!caseDetail) {
     return (
       <View style={{ flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: colors.background }}>
         <LoadState

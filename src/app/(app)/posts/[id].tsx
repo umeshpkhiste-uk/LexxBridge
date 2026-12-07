@@ -92,7 +92,9 @@ export default function PostDetailScreen() {
     ]);
   };
 
-  if (isLoading || error || !post) {
+  // Only before the first load: a refresh (on every return, and after each
+  // comment) blanked the post to a spinner, or to an error if offline.
+  if (!post) {
     return (
       <ScreenContainer>
         <LoadState error={isLoading ? null : (error ?? t("postView.unavailable"))} onRetry={load} />

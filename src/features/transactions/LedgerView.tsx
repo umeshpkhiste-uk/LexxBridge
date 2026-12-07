@@ -167,7 +167,8 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
 
   const monthLabel = (key: string) => parseDay(`${key}-01`).toLocaleDateString(dateLocale(), { month: "short", year: "numeric" });
 
-  if (isLoading || error || !client) {
+  // Only before the first load: a failed refresh replaced the ledger with an error page.
+  if (!client) {
     return (
       <View style={[styles.center, { backgroundColor: colors.background, padding: spacing.lg }]}>
         <LoadState error={isLoading ? null : (error ?? t("ledger.clientNotFound"))} onRetry={retryLoad} />

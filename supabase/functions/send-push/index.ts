@@ -73,6 +73,9 @@ Deno.serve(async (req) => {
     sound: "default",
     channelId,
     priority: "high",
+    // A phone that's off or offline gets it when it reconnects: Firebase
+    // holds it this long (the maximum, 28 days) instead of its default.
+    ttl: 2_419_200,
   }));
 
   let res: Response | null = null;

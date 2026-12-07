@@ -7,6 +7,7 @@ import { listPendingTasks } from "@/features/tasks/api";
 import { t } from "@/shared/i18n/instance";
 import { confirmAlert } from "@/shared/lib/alert";
 import { supabase } from "@/shared/lib/supabase";
+import { getActiveConversation } from "./activeChat";
 import { Notifications } from "./notificationsModule";
 import { buildReminders, ReminderSourceItem } from "./reminders";
 
@@ -34,11 +35,15 @@ export function configureNotifications() {
   configured = true;
   Notifications.setNotificationHandler({
     handleNotification: async (notification) => {
-      const isPayment = notification.request.content.data?.kind === "payment";
+      const data = notification.request.content.data;
+      const isPayment = data?.kind === "payment";
+      // A push for the chat being read right now: it's already on screen.
+      const isOpenChat = data?.type === "new_message" && !!data.conversation_id && data.conversation_id === getActiveConversation();
+      const hide = isPayment || isOpenChat;
       return {
-        shouldShowBanner: !isPayment,
-        shouldShowList: !isPayment,
-        shouldPlaySound: true,
+        shouldShowBanner: !hide,
+        shouldShowList: !hide,
+        shouldPlaySound: !isOpenChat,
         shouldSetBadge: false,
       };
     },

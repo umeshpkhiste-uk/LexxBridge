@@ -1204,6 +1204,8 @@
     "skip": "Skip"
   },
   "verify": {
+    "resubmitTitle": "Submit again?",
+    "resubmitBody": "You're already verified. Submitting again removes your Verified badge until the new request is reviewed.",
     "underReview": "Under review",
     "verified": "Verified",
     "rejected": "Rejected",

@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Bar Council verification: an already-verified advocate submitting the form again lost the Verified badge (back to "Under review") without warning. The app now asks first and explains this.
 - Hindi/Marathi: screen readers read an empty date box as "not set" in English.
 - Security emails (password, email or phone changed) said "contact us immediately" with no way to: they now link to the password reset page and support@lexxbridge.app.
 - After a sign-out on the "Restore your messages" screen, a different account signing in on the same phone was shown the previous account's restore prompt. It now only shows for the account it belongs to.

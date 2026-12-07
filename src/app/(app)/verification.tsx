@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { getMyProfile } from "@/features/profile/api";
 import { getMyVerification, submitVerificationRequest, VerificationStatus } from "@/features/verification/api";
-import { alertMessage } from "@/shared/lib/alert";
+import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { STATE_NAMES } from "@/shared/data/indiaLocations";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { Badge } from "@/shared/ui/Badge";
@@ -57,6 +57,16 @@ export default function VerificationScreen() {
   );
 
   const canSubmit = Boolean(status !== "pending" && barNumber.trim() && barState.trim() && document && !submitting);
+
+  // A new request sets the profile back to "pending" (and drops the approved
+  // ID photo), so a verified advocate lost the badge without being told.
+  const confirmSubmit = () => {
+    if (status !== "verified") return handleSubmit();
+    confirmAlert(t("verify.resubmitTitle"), t("verify.resubmitBody"), [
+      { text: t("common.cancel"), style: "cancel" },
+      { text: t("verify.submit"), style: "destructive", onPress: () => void handleSubmit() },
+    ]);
+  };
 
   const handleSubmit = async () => {
     if (!document) return;
@@ -129,7 +139,7 @@ export default function VerificationScreen() {
             allowedMimeTypes={["image/png", "image/jpeg"]}
           />
 
-          <Button label={t("verify.submit")} onPress={handleSubmit} loading={submitting} disabled={!canSubmit} />
+          <Button label={t("verify.submit")} onPress={confirmSubmit} loading={submitting} disabled={!canSubmit} />
         </>
       )}
     </ScreenContainer>

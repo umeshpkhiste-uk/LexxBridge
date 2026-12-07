@@ -36,8 +36,18 @@ function escapeOrFilterValue(value: string): string {
   return `"${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`;
 }
 
+/** People I blocked or who blocked me (RLS shows both directions of my own
+ * blocks): left out of search and suggestions, which otherwise kept showing
+ * a blocked advocate to the person who blocked them, and the reverse. */
+async function blockedIds(me: string): Promise<Set<string>> {
+  const { data, error } = await supabase.from("blocks").select("blocker_id, blocked_id").or(`blocker_id.eq.${me},blocked_id.eq.${me}`);
+  if (error) throw new Error(error.message);
+  return new Set((data ?? []).map((b) => (b.blocker_id === me ? b.blocked_id : b.blocker_id)));
+}
+
 export async function searchAdvocates(query: string): Promise<PublicProfile[]> {
   const me = await currentUserId();
+  const blocked = await blockedIds(me);
   const trimmed = query.trim();
   let q = supabase.from("public_advocate_profiles").select(PROFILE_COLUMNS).neq("id", me).limit(30);
   if (trimmed) {
@@ -46,11 +56,12 @@ export async function searchAdvocates(query: string): Promise<PublicProfile[]> {
   }
   const { data, error } = await q;
   if (error) throw new Error(error.message);
-  return data as PublicProfile[];
+  return (data as PublicProfile[]).filter((p) => !blocked.has(p.id));
 }
 
 export async function listSuggestedAdvocates(): Promise<PublicProfile[]> {
   const me = await currentUserId();
+  const blocked = await blockedIds(me);
   const { data, error } = await supabase
     .from("public_advocate_profiles")
     .select(PROFILE_COLUMNS)
@@ -58,7 +69,7 @@ export async function listSuggestedAdvocates(): Promise<PublicProfile[]> {
     .order("created_at", { ascending: false })
     .limit(20);
   if (error) throw new Error(error.message);
-  return data as PublicProfile[];
+  return (data as PublicProfile[]).filter((p) => !blocked.has(p.id));
 }
 
 export async function getPublicProfile(id: string): Promise<PublicProfile> {

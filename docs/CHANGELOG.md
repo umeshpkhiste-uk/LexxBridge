@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Blocking: a blocked advocate still appeared in search and "suggested" to the person who blocked them, and the blocker still appeared to them. Both are now left out, in both directions.
 - Connections: with a few hundred connections the list failed to load (the request got too long). It now loads in batches.
 - Private profiles: opening the app briefly showed you as online (green dot) to other advocates until your privacy setting loaded. You are now only shown online when your profile is public.
 - Hindi/Marathi: the Cancel button on the Face ID/fingerprint prompt and on the delete-payment confirmation, and the "saved login" message when no saved login is left, were in English.

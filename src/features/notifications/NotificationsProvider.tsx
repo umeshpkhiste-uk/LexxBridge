@@ -21,7 +21,13 @@ function openFromNotification(data: Record<string, unknown> | undefined) {
     if (typeof data.caseId === "string") return router.push(`/(app)/cases/${data.caseId}`);
     if (typeof data.at === "string") return router.push(`/(app)/(tabs)/calendar?date=${toDateParam(data.at)}`);
   }
-  if (data.kind === "payment" && typeof data.caseId === "string") return router.push(`/(app)/cases/${data.caseId}`);
+  if (data.kind === "payment" && typeof data.caseId === "string") {
+    router.push(`/(app)/cases/${data.caseId}`);
+    // Tapped from the notification bar (the app was closed or in the
+    // background): offer the WhatsApp reminder too, not just the case.
+    handlePaymentReminderReceived(data);
+    return;
+  }
   if (data.kind === "verification") return router.push("/(app)/verification");
   if (typeof data.conversation_id === "string") return router.push(`/(app)/messages/${data.conversation_id}`);
   if (typeof data.post_id === "string") return router.push(`/(app)/posts/${data.post_id}`);

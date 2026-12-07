@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Payment reminders (6 PM the evening before and 9 AM on a hearing day): tapping one from the notification bar only opened the case; the "send the client a WhatsApp reminder" offer appeared only if the app happened to be open. Tapping it now opens the case and makes the offer.
 - Chat: the 15-minute edit window and 24-hour "delete for everyone" window were only checked by the app; the server now enforces them too (migration 0106). These refusals, "You can't edit messages in this chat", "This payment is already being recorded" and "You already have a pending verification request" now show as written (translated) instead of "Something went wrong".
 - Hindi/Marathi: the "PIN code" label on the profile edit form was in English.
 - Deleting a case or a document: the files were removed first, so if the delete itself then failed (e.g. a dropped network) the case or document stayed in the list but its documents and receipts no longer opened. The record is now removed first, then its files. Deleting your account no longer skips your chat attachments if the chat list fails to load; it stops and asks you to try again.

@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Chat: messages that arrived while the phone was locked or the app was in the background didn't appear in an open chat (or the Messages list) until you left and came back, because the live connection drops meanwhile and doesn't replay what it missed. Both now catch up when the app comes back to the front.
 - Cases and Calendar tabs: returning to the tab (and, on Cases, every letter typed in the search) swapped the list for a loading spinner, and a failed refresh (e.g. offline) for an error page. The list now stays on screen while it refreshes; the Calendar still shows a spinner when you move to a month not yet loaded.
 - Post, case and ledger screens refresh whenever you return to them; that refresh blanked a post to a loading spinner (also after every comment you added), and if it failed (e.g. offline) the post, case or ledger on screen was replaced by an error page. The loaded content now stays while it refreshes. The same on another advocate's profile, which flashed a spinner on every return and was wiped to an error page by an offline refresh.
 - Privacy (Android): copies of files picked for upload (case documents, receipts, client and ID photos) stayed in the app's cache after signing out or deleting the account. They're now deleted on sign-out, like shared PDFs and chat files.

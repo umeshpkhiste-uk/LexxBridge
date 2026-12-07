@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { dialable } from "@/shared/lib/validation";
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Linking, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { AppState, Linking, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Pressable, PressableText } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -137,9 +137,14 @@ export default function NetworkScreen() {
           reloadConversations().catch(() => {});
         }, 400);
       });
+      // The live feed misses what arrived while the app was in the background.
+      const appState = AppState.addEventListener("change", (state) => {
+        if (state === "active") reloadConversations().catch(() => {});
+      });
       return () => {
         if (timer) clearTimeout(timer);
         unsubscribe();
+        appState.remove();
       };
     }, [reloadConversations])
   );

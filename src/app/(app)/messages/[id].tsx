@@ -9,7 +9,7 @@ import * as ImagePicker from "expo-image-picker";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useHeaderHeight } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FlatList, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputKeyPressEvent, type ViewInstance } from "react-native";
+import { AppState, FlatList, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, TextInput, View, type TextInputInstance, type TextInputKeyPressEvent, type ViewInstance } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/features/auth/AuthProvider";
@@ -170,6 +170,22 @@ export default function ChatScreen() {
       if (partnerTypingTimer.current) clearTimeout(partnerTypingTimer.current);
     };
   }, [id, myId, upsert, attempt]);
+
+  // Back from the background (phone locked, another app): the live
+  // connection drops meanwhile and doesn't replay what it missed, so messages
+  // sent in that time only appeared after leaving and reopening the chat.
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state !== "active") return;
+      listMessages(id)
+        .then((rows) => {
+          rows.forEach(upsert);
+          if (rows.some((m) => m.sender_id !== myId && !m.read_at)) markConversationRead(id).catch(() => {});
+        })
+        .catch(() => {});
+    });
+    return () => sub.remove();
+  }, [id, myId, upsert]);
 
   const retryLoad = () => {
     setError(null);

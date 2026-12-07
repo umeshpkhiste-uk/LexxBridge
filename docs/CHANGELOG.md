@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Declining the privacy policy on the consent screen signed you out of every phone and browser; it now signs out only the one you are using, like Log out.
 - Website: posting a video always failed (the phone-only upload was used). Posts: if a video upload failed, the photo already uploaded was left on the server; post files now upload from storage on phones instead of all at once in memory; the "one photo or one video (up to 50 MB)" hint is translated.
 - Blocking: a blocked advocate still appeared in search and "suggested" to the person who blocked them, and the blocker still appeared to them. Both are now left out, in both directions.
 - Connections: with a few hundred connections the list failed to load (the request got too long). It now loads in batches.

@@ -49,11 +49,13 @@ export async function signInWithEmail(params: { email: string; password: string 
   return { error: authErrorMessage(error) };
 }
 
-export async function signOut(): Promise<AuthResult> {
+/** "global" (default) ends every session, e.g. after a password change;
+ * "local" only this device's, like a normal log out. */
+export async function signOut(scope: "global" | "local" = "global"): Promise<AuthResult> {
   // Stop this phone's pushes and reminders for the account while still signed in.
   await unregisterPushToken().catch(() => {});
   await clearDeviceNotifications().catch(() => {});
-  const { error } = await supabase.auth.signOut();
+  const { error } = await supabase.auth.signOut({ scope });
   return { error: authErrorMessage(error) };
 }
 

@@ -232,7 +232,7 @@ export function ConsentScreen() {
         {error ? <Text style={[typography.caption, { color: colors.danger }]}>{copy.saveError}</Text> : null}
 
         <Button label={copy.accept} onPress={accept} loading={isSaving} disabled={!isAdult || !agrees} pill />
-        <Button label={copy.decline} variant="secondary" onPress={() => signOut()} pill />
+        <Button label={copy.decline} variant="secondary" onPress={() => signOut("local")} pill />
       </View>
     </ScreenContainer>
   );

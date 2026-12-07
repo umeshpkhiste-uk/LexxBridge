@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { requestPhotoAccess } from "@/shared/lib/photoAccess";
 import * as DocumentPicker from "expo-document-picker";
 import { UPLOAD_FILE_TYPES } from "@/shared/lib/fileTypes";
 import * as FileSystem from "expo-file-system/legacy";
@@ -52,7 +53,8 @@ export default function NewPostScreen() {
   // Gallery asks for photo access; camera asks for camera access.
   const pickImage = async (source: "library" | "camera") => {
     const permission =
-      source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await requestPhotoAccess();
+    if (!permission) return; // chose "Don\'t allow"
     if (!permission.granted) {
       Alert.alert(
         source === "camera" ? t("newPost.cameraNeeded") : t("newPost.photoNeeded"),
@@ -76,7 +78,8 @@ export default function NewPostScreen() {
 
   // A post carries one attachment: a photo or a video (under 50 MB).
   const pickVideo = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const permission = await requestPhotoAccess();
+    if (!permission) return; // chose "Don\'t allow"
     if (!permission.granted) {
       Alert.alert(
         t("newPost.photoNeeded"),

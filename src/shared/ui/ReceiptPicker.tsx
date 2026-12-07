@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { requestPhotoAccess } from "@/shared/lib/photoAccess";
 import { Image } from "expo-image";
 import * as ImagePicker from "expo-image-picker";
 import { StyleSheet, Text, View } from "react-native";
@@ -50,7 +51,8 @@ export function ReceiptPicker({
 
   const pick = async (source: "camera" | "library") => {
     const permission =
-      source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await requestPhotoAccess();
+    if (!permission) return; // chose "Don\'t allow"
     if (!permission.granted) {
       alertMessage(tr("common.permissionNeeded"), tr(source === "camera" ? "receipt.cameraPermission" : "receipt.photoPermission"));
       return;

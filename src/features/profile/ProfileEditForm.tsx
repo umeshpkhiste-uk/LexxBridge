@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { requestPhotoAccess } from "@/shared/lib/photoAccess";
 import * as ImagePicker from "expo-image-picker";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, TextInput, View } from "react-native";
@@ -152,7 +153,8 @@ export function ProfileEditForm({ profile, email, submitLabel, secondaryLabel, o
   };
 
   const pickPhoto = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    const permission = await requestPhotoAccess();
+    if (!permission) return; // chose "Don\'t allow"
     if (!permission.granted) {
       alertMessage(t("common.permissionNeeded"), t("pe.photoBody"));
       return;

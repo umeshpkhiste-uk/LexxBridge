@@ -1,4 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
+import { requestPhotoAccess } from "@/shared/lib/photoAccess";
 import { dialable } from "@/shared/lib/validation";
 import * as Clipboard from "expo-clipboard";
 import * as DocumentPicker from "expo-document-picker";
@@ -278,7 +279,8 @@ export default function ChatScreen() {
 
   const pickImage = async (source: "library" | "camera") => {
     const permission =
-      source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+      source === "camera" ? await ImagePicker.requestCameraPermissionsAsync() : await requestPhotoAccess();
+    if (!permission) return; // chose "Don\'t allow"
     if (!permission.granted) {
       alertMessage(t("common.permissionNeeded"), t(source === "camera" ? "chat.cameraPermission" : "chat.photoPermission"));
       return;

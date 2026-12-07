@@ -9,7 +9,7 @@ import { getMyProfile } from "@/features/profile/api";
 import { getActiveConversation } from "./activeChat";
 import { notificationBody, notificationTitle } from "./notificationText";
 import { Notifications } from "./notificationsModule";
-import { configureNotifications, ensurePermission, isPushActive, presentNow, registerPushToken, syncCalendarReminders } from "./device";
+import { askForExactAlarmsOnce, configureNotifications, ensurePermission, isPushActive, presentNow, registerPushToken, syncCalendarReminders } from "./device";
 
 /** Opens the screen a notification is about. */
 function openFromNotification(data: Record<string, unknown> | undefined) {
@@ -53,7 +53,11 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
       await syncPaymentReminders(enabled).catch((err) => console.warn("Payment reminder sync failed", err));
     };
 
-    refresh().then(() => registerPushToken(userId));
+    refresh().then(() => {
+      registerPushToken(userId);
+      // After the notification prompt, never on top of it.
+      if (enabled) askForExactAlarmsOnce().catch(() => {});
+    });
     const appState = AppState.addEventListener("change", (state) => {
       // Also on leaving the app, so a hearing/task added or finished just
       // before is reminded (or not) even if the app isn't reopened first.

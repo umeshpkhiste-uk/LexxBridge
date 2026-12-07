@@ -1,4 +1,15 @@
 {
+  "exactAlarm": {
+    "title": "Allow on-time reminders?",
+    "body": "So hearing and meeting reminders arrive exactly on time, turn on \"Alarms & reminders\" for LexxBridge on the next screen.",
+    "open": "Open settings"
+  },
+  "photoAccess": {
+    "title": "Allow LexxBridge to access your photos?",
+    "body": "Your gallery opens only when you choose a photo to attach — to a chat, post, payment receipt or profile. Only the photos you pick are uploaded.",
+    "allow": "Allow",
+    "deny": "Don't allow"
+  },
   "a11y": {
     "edit": "Edit {{name}}",
     "call": "Call {{name}}",

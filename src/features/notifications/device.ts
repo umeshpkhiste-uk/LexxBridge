@@ -1,8 +1,11 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
 import * as Device from "expo-device";
 import { Platform } from "react-native";
 import { listAgendaItems } from "@/features/calendar/api";
 import { listPendingTasks } from "@/features/tasks/api";
+import { t } from "@/shared/i18n/instance";
+import { confirmAlert } from "@/shared/lib/alert";
 import { supabase } from "@/shared/lib/supabase";
 import { Notifications } from "./notificationsModule";
 import { buildReminders, ReminderSourceItem } from "./reminders";
@@ -62,6 +65,22 @@ export async function ensurePermission(): Promise<boolean> {
   if (!current.canAskAgain) return false;
   const asked = await Notifications.requestPermissionsAsync();
   return asked.granted;
+}
+
+const EXACT_ALARMS_ASKED_KEY = "exact-alarms-asked";
+
+/** Android 14+ starts with "Alarms & reminders" off (Android has no pop-up
+ * for it), so reminders can arrive late. Asks once, after notifications are
+ * allowed, and opens that setting if the user agrees. */
+export async function askForExactAlarmsOnce(): Promise<void> {
+  if (Platform.OS !== "android" || !Notifications) return;
+  if ((await AsyncStorage.getItem(EXACT_ALARMS_ASKED_KEY)) === "yes") return;
+  if ((await Notifications.getExactAlarmPermissionsAsync()).granted) return;
+  await AsyncStorage.setItem(EXACT_ALARMS_ASKED_KEY, "yes");
+  confirmAlert(t("exactAlarm.title"), t("exactAlarm.body"), [
+    { text: t("reminder.notNow"), style: "cancel" },
+    { text: t("exactAlarm.open"), onPress: () => void Notifications!.requestExactAlarmPermissionsAsync().catch(() => {}) },
+  ]);
 }
 
 let registeredToken: string | null = null;

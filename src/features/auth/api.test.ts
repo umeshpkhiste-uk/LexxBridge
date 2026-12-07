@@ -8,6 +8,7 @@ jest.mock("@/shared/lib/supabase", () => ({
 // api.ts only needs onPasswordSignIn from here, and the real module drags in
 // expo-secure-store/notifications transitively — mock it out entirely.
 jest.mock("@/features/biometric/biometric", () => ({ onPasswordSignIn: jest.fn() }));
+jest.mock("@/features/notifications/device", () => ({ clearDeviceNotifications: jest.fn(), unregisterPushToken: jest.fn() }));
 
 const mockSignOut = supabase.auth.signOut as jest.Mock;
 const mockUpdateUser = supabase.auth.updateUser as jest.Mock;

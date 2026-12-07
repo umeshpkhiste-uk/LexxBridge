@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Completing a hearing again (e.g. to add the orders later) erased its saved next hearing date, and re-entering it put a second copy of that next hearing on the calendar. Changing the next date also left the old one there. The saved date is now kept, and a changed date moves the existing next hearing.
 - Hindi/Marathi: "Couldn't load photo/video. Tap to try again", and the press-and-hold labels for Edit/Call client, Add/Remove tag and Clear date, were in English.
 - Hindi/Marathi: the example hints in the profile (headline, about, education, bar membership, chamber address), case client notes and client-call log boxes were in English.
 - Amounts typed with Indian commas or a ₹ sign (e.g. "1,00,000" or "₹ 5,000") were rejected as invalid in agreed fee, payment, edit-entry, received and mark-as-paid boxes. They are now accepted.

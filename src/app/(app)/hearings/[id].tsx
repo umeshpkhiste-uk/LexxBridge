@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
-import { completeHearing, createHearing, getHearing, Hearing } from "@/features/hearings/api";
+import { completeHearing, getHearing, Hearing, scheduleNextHearing } from "@/features/hearings/api";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
@@ -37,6 +37,8 @@ export default function HearingDetailScreen() {
         setArgumentsText(data.arguments ?? "");
         setOrders(data.orders ?? "");
         setNextAction(data.next_action ?? "");
+        // Kept, not blank: re-saving a completed hearing wiped its next date.
+        setNextHearingAt(data.next_hearing_at ? new Date(data.next_hearing_at) : null);
       })
       .catch((err) => setError(friendlyErrorMessage(err)))
       .finally(() => setIsLoading(false));
@@ -50,7 +52,11 @@ export default function HearingDetailScreen() {
 
   const handleComplete = async () => {
     if (!hearing) return;
-    if (nextHearingAt && nextHearingAt.toDateString() === new Date().toDateString()) {
+    // Only a new or moved date schedules a hearing: re-saving the same one
+    // (e.g. adding orders later) created a second copy of the next hearing.
+    const savedNext = hearing.next_hearing_at ? new Date(hearing.next_hearing_at).getTime() : null;
+    const nextChanged = !!nextHearingAt && nextHearingAt.getTime() !== savedNext;
+    if (nextChanged && nextHearingAt.toDateString() === new Date().toDateString()) {
       setError(t("hearingDetail.nextNotToday"));
       return;
     }
@@ -68,8 +74,14 @@ export default function HearingDetailScreen() {
       });
       // The next date must be its own hearing, or the case shows "Not
       // scheduled" and nothing is in the calendar or reminded.
-      if (nextHearingAt) {
-        await createHearing({ caseId: hearing.case_id, hearingAt: nextHearingAt, court: hearing.court ?? undefined, courtroom: hearing.courtroom ?? undefined });
+      if (nextChanged) {
+        await scheduleNextHearing({
+          caseId: hearing.case_id,
+          at: nextHearingAt,
+          previousAt: hearing.next_hearing_at,
+          court: hearing.court ?? undefined,
+          courtroom: hearing.courtroom ?? undefined,
+        });
       }
       router.back();
     } catch (err) {

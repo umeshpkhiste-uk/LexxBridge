@@ -148,6 +148,28 @@ export async function setNextHearing(caseId: string, hearingAt: Date): Promise<v
   await createHearing({ caseId, hearingAt });
 }
 
+/** The hearing a completed one points to as its next date: moved when that
+ * date changes (it stayed on the calendar next to a new copy), or scheduled
+ * if there's none yet. */
+export async function scheduleNextHearing(input: { caseId: string; at: Date; previousAt: string | null; court?: string; courtroom?: string }): Promise<void> {
+  if (input.previousAt) {
+    const { data: existing, error } = await supabase
+      .from("hearings")
+      .select("id")
+      .eq("case_id", input.caseId)
+      .eq("hearing_at", new Date(input.previousAt).toISOString())
+      .in("status", ["scheduled", "unknown"])
+      .limit(1);
+    if (error) throw new Error(error.message);
+    if (existing?.[0]) {
+      const { error: moveError } = await supabase.from("hearings").update({ hearing_at: input.at.toISOString() }).eq("id", existing[0].id);
+      if (moveError) throw new Error(moveError.message);
+      return;
+    }
+  }
+  await createHearing({ caseId: input.caseId, hearingAt: input.at, court: input.court, courtroom: input.courtroom });
+}
+
 /** Edits a hearing's schedule and details. */
 export async function updateHearing(
   id: string,

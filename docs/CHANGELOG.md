@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Settings → Download my data on a phone: the export was shared as one long text message, which fails above about 1 MB on Android, so an account with a lot of data couldn't export. It is now shared as a file (lexxbridge-data-export.json), deleted from the phone on sign-out.
 - Completing a hearing again (e.g. to add the orders later) erased its saved next hearing date, and re-entering it put a second copy of that next hearing on the calendar. Changing the next date also left the old one there. The saved date is now kept, and a changed date moves the existing next hearing.
 - Hindi/Marathi: "Couldn't load photo/video. Tap to try again", and the press-and-hold labels for Edit/Call client, Add/Remove tag and Clear date, were in English.
 - Hindi/Marathi: the example hints in the profile (headline, about, education, bar membership, chamber address), case client notes and client-call log boxes were in English.

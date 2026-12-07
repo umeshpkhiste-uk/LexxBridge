@@ -2,7 +2,7 @@ import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { dateLocale } from "@/shared/i18n/instance";
-import { Platform, ScrollView, Share } from "react-native";
+import { Platform, ScrollView } from "react-native";
 import { exportMyData } from "@/features/account/api";
 import { getAppLockMethod } from "@/features/applock/appLock";
 import { LockMethod } from "@/features/applock/rules";
@@ -14,6 +14,7 @@ import { confirmDeleteAccount } from "@/features/account/confirmDeleteAccount";
 import { getMyLatestConsent } from "@/features/legal/dpdpApi";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
+import { DATA_EXPORT_FILE, shareDataExport } from "@/shared/lib/sharePdf";
 import { ActionSheet } from "@/shared/ui/ActionSheet";
 import { SettingsGroup, SettingsRow } from "@/shared/ui/SettingsGroup";
 import { useTheme } from "@/shared/ui/theme";
@@ -138,11 +139,11 @@ export default function SettingsScreen() {
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = "lexxbridge-data-export.json";
+        link.download = DATA_EXPORT_FILE;
         link.click();
         URL.revokeObjectURL(url);
       } else {
-        await Share.share({ title: "LexxBridge data export", message: json });
+        await shareDataExport(json);
       }
     } catch (err) {
       alertMessage(t("set.exportFailed"), friendlyErrorMessage(err));

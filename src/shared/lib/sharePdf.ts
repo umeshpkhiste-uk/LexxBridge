@@ -28,11 +28,25 @@ export async function sharePdf(html: string, title: string) {
   await Sharing.shareAsync(uri, { mimeType: "application/pdf", dialogTitle: title, UTI: "com.adobe.pdf" });
 }
 
-/** Deletes shared PDFs kept in the app's cache, on sign-out. They can't go
+export const DATA_EXPORT_FILE = "lexxbridge-data-export.json";
+
+/** Shares the data export as a file: as a share-sheet text message it hit
+ * Android's ~1 MB limit, so a long-used account's export failed. */
+export async function shareDataExport(json: string) {
+  if (!(await Sharing.isAvailableAsync())) {
+    alertMessage(t("msg.sharingUnavailable"), t("msg.sharingUnavailableBody"));
+    return;
+  }
+  const uri = `${FileSystem.cacheDirectory}${DATA_EXPORT_FILE}`;
+  await FileSystem.writeAsStringAsync(uri, json);
+  await Sharing.shareAsync(uri, { mimeType: "application/json", UTI: "public.json" });
+}
+
+/** Deletes shared PDFs (and the data export) kept in the app's cache, on sign-out. They can't go
  * right after sharing (the receiving app may still be reading the file). */
 export async function clearSharedPdfs(): Promise<void> {
   const dir = FileSystem.cacheDirectory;
   if (!dir) return;
   const names = await FileSystem.readDirectoryAsync(dir);
-  await Promise.all(names.filter((n) => n.endsWith(".pdf")).map((n) => FileSystem.deleteAsync(`${dir}${n}`, { idempotent: true })));
+  await Promise.all(names.filter((n) => n.endsWith(".pdf") || n === DATA_EXPORT_FILE).map((n) => FileSystem.deleteAsync(`${dir}${n}`, { idempotent: true })));
 }

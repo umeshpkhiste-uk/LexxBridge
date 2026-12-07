@@ -1,4 +1,5 @@
 import { DarkTheme, DefaultTheme, router, Stack, ThemeProvider } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { allowScreenCaptureAsync, enableAppSwitcherProtectionAsync, preventScreenCaptureAsync } from "expo-screen-capture";
 import { useEffect, useRef, useState } from "react";
 import { AppState, Platform, View } from "react-native";
@@ -268,6 +269,9 @@ function NavigationTheme({ children }: { children: React.ReactNode }) {
         },
       }}
     >
+      {/* Clock/battery icons follow the app's own theme: with Settings → dark
+          on a light phone they stayed dark on the dark header. */}
+      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       {children}
     </ThemeProvider>
   );

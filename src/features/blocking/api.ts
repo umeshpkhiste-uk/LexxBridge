@@ -18,6 +18,14 @@ export async function isBlocked(targetId: string): Promise<boolean> {
   return data !== null;
 }
 
+/** True when this advocate has blocked me (RLS lets me see blocks involving me). */
+export async function hasBlockedMe(targetId: string): Promise<boolean> {
+  const me = await currentUserId();
+  const { data, error } = await supabase.from("blocks").select("blocker_id").eq("blocker_id", targetId).eq("blocked_id", me).maybeSingle();
+  if (error) throw new Error(error.message);
+  return data !== null;
+}
+
 export async function blockAdvocate(targetId: string): Promise<void> {
   const me = await currentUserId();
   const { error } = await supabase.from("blocks").insert({ blocker_id: me, blocked_id: targetId });

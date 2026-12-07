@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
 import { Pressable, PressableText } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
-import { blockAdvocate, isBlocked, unblockAdvocate } from "@/features/blocking/api";
+import { blockAdvocate, hasBlockedMe, isBlocked, unblockAdvocate } from "@/features/blocking/api";
 import { getOrCreateConversation } from "@/features/messaging/api";
 import {
   ConnectionState,
@@ -64,9 +64,11 @@ export default function PublicProfileScreen() {
     getMutualConnectionCounts([id])
       .then((counts) => setMutualCount(counts[id] ?? 0))
       .catch(() => {});
-    Promise.all([getPublicProfile(id), getNetworkStats(id), isFollowing(id), getConnectionState(id), isBlocked(id)])
-      .then(([profileData, statsData, followingData, connectionData, blockedData]) => {
-        setProfile(profileData);
+    Promise.all([getPublicProfile(id), getNetworkStats(id), isFollowing(id), getConnectionState(id), isBlocked(id), hasBlockedMe(id)])
+      .then(([profileData, statsData, followingData, connectionData, blockedData, blockedMe]) => {
+        // Blocked by them: "not available", not Connect/Follow buttons that
+        // could only fail with a general error.
+        setProfile(blockedMe ? null : profileData);
         setStats(statsData);
         setFollowing(followingData);
         setConnection(connectionData);
@@ -213,7 +215,7 @@ export default function PublicProfileScreen() {
         <Ionicons name="lock-closed-outline" size={32} color={colors.textSecondary} />
         <Text style={[typography.subtitle, { color: colors.textPrimary, marginTop: spacing.sm }]}>{t("profileView.notAvailable")}</Text>
         <Text style={[typography.body, { color: colors.textSecondary, textAlign: "center", marginTop: spacing.xs }]}>
-          This advocate&apos;s profile is private or no longer on LexxBridge.
+          {t("profileView.notAvailableBody")}
         </Text>
       </ScreenContainer>
     );

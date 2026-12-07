@@ -954,6 +954,7 @@
     "blockBody": "They won't be able to follow, connect, or message you.",
     "unblock": "Unblock",
     "notAvailable": "Profile not available",
+    "notAvailableBody": "This advocate's profile is private or no longer on LexxBridge.",
     "acceptRequest": "Accept connection request",
     "requestedCancel": "Requested · tap to cancel",
     "removeConnection": "Remove connection",

@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- After a sign-out on the "Restore your messages" screen, a different account signing in on the same phone was shown the previous account's restore prompt. It now only shows for the account it belongs to.
 - Message backup: after choosing "Start fresh" on a new phone, the app said you could try the passphrase again from Settings → Message backup, but that screen had no way to restore (only to overwrite the backup, losing old messages for good). It now has "Restore from backup".
 - Settings → Download my data on a phone: the export was shared as one long text message, which fails above about 1 MB on Android, so an account with a lot of data couldn't export. It is now shared as a file (lexxbridge-data-export.json), deleted from the phone on sign-out.
 - Completing a hearing again (e.g. to add the orders later) erased its saved next hearing date, and re-entering it put a second copy of that next hearing on the calendar. Changing the next date also left the old one there. The saved date is now kept, and a changed date moves the existing next hearing.

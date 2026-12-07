@@ -192,7 +192,8 @@ function RootNavigator() {
 
   if (needsConsent) return <ConsentScreen />;
 
-  if (pendingRestore && session) {
+  // Only for the account it was found for: after a sign-out, the next account saw the previous one's restore prompt.
+  if (pendingRestore && session && pendingRestore.userId === session.user.id) {
     return (
       <MessageRestoreScreen
         userId={pendingRestore.userId}

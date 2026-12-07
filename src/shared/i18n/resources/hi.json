@@ -960,6 +960,7 @@
     "report": "शिकायत करें"
   },
   "newPost": {
+    "mediaHint": "एक फ़ोटो या एक वीडियो जोड़ें (50 MB तक)।",
     "writeSomething": "पोस्ट करने के लिए कुछ लिखें",
     "fileTooLarge": "{{name}} 20 MB की सीमा से बड़ी है।",
     "cameraNeeded": "कैमरा की अनुमति चाहिए",

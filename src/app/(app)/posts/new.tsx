@@ -192,7 +192,7 @@ export default function NewPostScreen() {
 
       {!image && !video ? (
         <Text style={[typography.caption, { color: colors.textSecondary, marginTop: -spacing.xs, marginBottom: spacing.md }]}>
-          Add one photo or one video (up to 50 MB).
+          {t("newPost.mediaHint")}
         </Text>
       ) : null}
 

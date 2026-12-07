@@ -208,7 +208,13 @@ export async function createPost(input: {
     const mime = input.video.mimeType ?? "video/mp4";
     const ext = mime.split("/")[1]?.replace("quicktime", "mov") ?? "mp4";
     videoPath = `${me}/${Date.now()}.${ext}`;
-    await uploadFileFromDisk(VIDEO_BUCKET, videoPath, input.video.uri, mime, t("ufe.videoTooLarge"));
+    try {
+      await uploadFileFromDisk(VIDEO_BUCKET, videoPath, input.video.uri, mime, t("ufe.videoTooLarge"));
+    } catch (err) {
+      // The photo already uploaded would otherwise stay in the public bucket.
+      if (imagePath) await supabase.storage.from(BUCKET).remove([imagePath]);
+      throw err;
+    }
   }
 
   const { data: post, error } = await supabase
@@ -245,11 +251,8 @@ export async function createPost(input: {
 async function addPostAttachment(postId: string, authorId: string, file: PickedFile): Promise<string> {
   const safeName = file.name.replace(/[^\w.\-]+/g, "_").slice(-80) || "file";
   const path = `${authorId}/${postId}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}-${safeName}`;
-  const base64 = await fileUriToBase64(file.uri);
-  const { error: uploadError } = await supabase.storage
-    .from(ATTACHMENT_BUCKET)
-    .upload(path, decode(base64), { contentType: file.mimeType ?? "application/octet-stream" });
-  if (uploadError) throw new Error(uploadError.message);
+  // From disk, not base64 in memory: several 20 MB files at once could crash a phone.
+  await uploadFileFromDisk(ATTACHMENT_BUCKET, path, file.uri, file.mimeType ?? "application/octet-stream", t("ufe.fileTooLarge", { name: file.name }));
   const { error } = await supabase
     .from("post_attachments")
     .insert({ post_id: postId, file_path: path, file_name: file.name, file_size: file.size ?? null, mime_type: file.mimeType ?? null });

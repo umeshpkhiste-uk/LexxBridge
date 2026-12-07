@@ -960,6 +960,7 @@
     "report": "Report"
   },
   "newPost": {
+    "mediaHint": "Add one photo or one video (up to 50 MB).",
     "writeSomething": "Write something to post",
     "fileTooLarge": "{{name}} is over the 20 MB attachment limit.",
     "cameraNeeded": "Camera access needed",

@@ -1,3 +1,4 @@
+import * as Crypto from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Text } from "react-native";
@@ -18,6 +19,7 @@ export default function HearingDetailScreen() {
   const { colors, spacing, typography } = useTheme();
   const { t } = useTranslation();
 
+  const [nextId] = useState(() => Crypto.randomUUID());
   const [hearing, setHearing] = useState<Hearing | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [outcome, setOutcome] = useState("");
@@ -76,6 +78,7 @@ export default function HearingDetailScreen() {
       // scheduled" and nothing is in the calendar or reminded.
       if (nextChanged) {
         await scheduleNextHearing({
+          id: nextId,
           caseId: hearing.case_id,
           at: nextHearingAt,
           previousAt: hearing.next_hearing_at,

@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Deleting a payment entry: dismissing the "Delete?" confirmation by tapping outside (Android) left the delete button not responding until you left the screen. It now counts as Cancel.
 - Website: clicking outside a pop-up or pressing Escape closed it without doing anything (e.g. you stayed on the hand-over screen after handing a case over). It now acts like "Cancel", or like the only button, as on Android.
 - Permissions: the first time you open the gallery, the app now asks "Allow LexxBridge to access your photos?" (Allow / Don't allow) before the picker opens; Allow is remembered. On Android 14+, after notifications are allowed, the app asks once to turn on "Alarms & reminders" so hearing reminders arrive on time. Camera and notifications already used the system prompt the first time.
 - Android build: removed the "read all photos" permission (READ_MEDIA_IMAGES) that the screenshot-blocking library added for a feature the app doesn't use. Google Play rejects apps that declare it without a core need; photo picking uses Android's photo picker and doesn't need it.

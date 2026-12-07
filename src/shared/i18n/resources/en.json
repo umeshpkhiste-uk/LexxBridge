@@ -901,6 +901,11 @@
     "like": "Like"
   },
   "chat": {
+    "typing": "typing…",
+    "online": "online",
+    "tapForProfile": "tap for profile",
+    "youBlocked": "You blocked this advocate. Unblock them from their profile to send messages.",
+    "cantMessage": "You can't send messages in this chat.",
     "deleteForEveryone": "Delete for everyone",
     "editFailed": "Couldn't edit message",
     "sendFailed": "Couldn't send message",

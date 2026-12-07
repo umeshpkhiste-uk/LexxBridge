@@ -13,7 +13,7 @@ import { FlatList, KeyboardAvoidingView, Linking, Platform, StyleSheet, Text, Te
 import { Pressable } from "@/shared/ui/Pressable";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/features/auth/AuthProvider";
-import { blockAdvocate } from "@/features/blocking/api";
+import { blockAdvocate, hasBlockedMe, isBlocked } from "@/features/blocking/api";
 import {
   Attachment,
   ChatPartner,
@@ -72,6 +72,9 @@ export default function ChatScreen() {
   const [messages, setMessages] = useState<ChatMessage[] | null>(null);
   const [pending, setPending] = useState<ChatMessage[]>([]);
   const [partner, setPartner] = useState<ChatPartner | null>(null);
+  // After a block either way the database refuses every message, so the box
+  // gave only "Something went wrong" and failed messages that kept retrying.
+  const [blockState, setBlockState] = useState<"none" | "iBlocked" | "blockedMe">("none");
   const [error, setError] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [draft, setDraft] = useState("");
@@ -136,6 +139,9 @@ export default function ChatScreen() {
         earlyArrivals.current.clear();
         setMessages(missed.length ? [...rows, ...missed].sort((a, b) => a.created_at.localeCompare(b.created_at)) : rows);
         setPartner(other);
+        Promise.all([isBlocked(other.id), hasBlockedMe(other.id)])
+          .then(([iBlocked, blockedMe]) => active && setBlockState(iBlocked ? "iBlocked" : blockedMe ? "blockedMe" : "none"))
+          .catch(() => {});
         markConversationRead(id).catch(() => {});
       })
       .catch((err) => active && setError(friendlyErrorMessage(err)));
@@ -417,7 +423,7 @@ export default function ChatScreen() {
     ]);
   };
 
-  const status = partnerTyping ? "typing…" : isPartnerOnline ? "online" : "tap for profile";
+  const status = partnerTyping ? t("chat.typing") : isPartnerOnline ? t("chat.online") : t("chat.tapForProfile");
 
   const header = (
     <Stack.Screen
@@ -588,49 +594,57 @@ export default function ChatScreen() {
       ) : null}
 
       {/* Composer */}
-      <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, spacing.sm), backgroundColor: colors.background }]}>
-        <View style={[styles.inputPill, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-          {!editing ? (
-            <Pressable
-              onLongPress={holdLabel(t("chat.attach"))}
-              ref={attachButtonRef}
-              onPress={() => measureAnchor(attachButtonRef, setAttachMenu)}
-              hitSlop={8}
-              accessibilityLabel={t("chat.attach")}
-              style={styles.inputIcon}
-            >
-              <Ionicons name="attach" size={24} color={colors.textSecondary} style={{ transform: [{ rotate: "45deg" }] }} />
-            </Pressable>
-          ) : null}
-          <TextInput
-            ref={inputRef}
-            value={draft}
-            onChangeText={onChangeDraft}
-            onKeyPress={onComposerKeyPress}
-            placeholder={attachment ? t("chat.addCaption") : t("net.message")}
-            placeholderTextColor={colors.textSecondary}
-            multiline
-            // Encrypted, a Hindi/Marathi letter (3 bytes) takes ~4 stored characters and the
-            // database allows 6000: 1490 always fits (2000 Hindi letters failed to send).
-            maxLength={1490}
-            style={[typography.body, styles.input, { color: colors.textPrimary }]}
-          />
-          {!editing && !draft ? (
-            <Pressable onLongPress={holdLabel(t("receipt.takePhoto"))} onPress={() => pickImage("camera")} hitSlop={8} accessibilityLabel={t("receipt.takePhoto")} style={styles.inputIcon}>
-              <Ionicons name="camera-outline" size={22} color={colors.textSecondary} />
-            </Pressable>
-          ) : null}
+      {blockState !== "none" ? (
+        <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, spacing.sm), backgroundColor: colors.background }]}>
+          <Text style={[typography.caption, { flex: 1, color: colors.textSecondary, textAlign: "center", padding: spacing.sm }]}>
+            {t(blockState === "iBlocked" ? "chat.youBlocked" : "chat.cantMessage")}
+          </Text>
         </View>
-        <Pressable
-          onLongPress={holdLabel(editing ? t("chat.saveEdit") : t("chat.send"))}
-          onPress={handleSend}
-          disabled={!canSend}
-          accessibilityLabel={editing ? t("chat.saveEdit") : t("chat.send")}
-          style={[styles.send, { backgroundColor: canSend ? colors.brandFill : colors.surfaceAlt }]}
-        >
-          <Ionicons name={editing ? "checkmark" : "send"} size={20} color={canSend ? colors.textInverse : colors.textSecondary} />
-        </Pressable>
-      </View>
+      ) : (
+        <View style={[styles.composer, { paddingBottom: Math.max(insets.bottom, spacing.sm), backgroundColor: colors.background }]}>
+          <View style={[styles.inputPill, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+            {!editing ? (
+              <Pressable
+                onLongPress={holdLabel(t("chat.attach"))}
+                ref={attachButtonRef}
+                onPress={() => measureAnchor(attachButtonRef, setAttachMenu)}
+                hitSlop={8}
+                accessibilityLabel={t("chat.attach")}
+                style={styles.inputIcon}
+              >
+                <Ionicons name="attach" size={24} color={colors.textSecondary} style={{ transform: [{ rotate: "45deg" }] }} />
+              </Pressable>
+            ) : null}
+            <TextInput
+              ref={inputRef}
+              value={draft}
+              onChangeText={onChangeDraft}
+              onKeyPress={onComposerKeyPress}
+              placeholder={attachment ? t("chat.addCaption") : t("net.message")}
+              placeholderTextColor={colors.textSecondary}
+              multiline
+              // Encrypted, a Hindi/Marathi letter (3 bytes) takes ~4 stored characters and the
+              // database allows 6000: 1490 always fits (2000 Hindi letters failed to send).
+              maxLength={1490}
+              style={[typography.body, styles.input, { color: colors.textPrimary }]}
+            />
+            {!editing && !draft ? (
+              <Pressable onLongPress={holdLabel(t("receipt.takePhoto"))} onPress={() => pickImage("camera")} hitSlop={8} accessibilityLabel={t("receipt.takePhoto")} style={styles.inputIcon}>
+                <Ionicons name="camera-outline" size={22} color={colors.textSecondary} />
+              </Pressable>
+            ) : null}
+          </View>
+          <Pressable
+            onLongPress={holdLabel(editing ? t("chat.saveEdit") : t("chat.send"))}
+            onPress={handleSend}
+            disabled={!canSend}
+            accessibilityLabel={editing ? t("chat.saveEdit") : t("chat.send")}
+            style={[styles.send, { backgroundColor: canSend ? colors.brandFill : colors.surfaceAlt }]}
+          >
+            <Ionicons name={editing ? "checkmark" : "send"} size={20} color={canSend ? colors.textInverse : colors.textSecondary} />
+          </Pressable>
+        </View>
+      )}
 
       <ContextMenu
         visible={!!menu}

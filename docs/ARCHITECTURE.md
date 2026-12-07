@@ -104,11 +104,12 @@ and the view's *own* definition becomes the sole security boundary instead:
 - `advocate_network_stats` only ever exposes aggregate counts, never raw
   follow/connection rows.
 
-Known gap, not yet a bug in practice: `profile_visibility = 'connections_only'`
-is currently treated identically to `'public'` by this view (no UI sets
-`connections_only` yet, so this has no live effect) — tightening it to
-require an accepted connection is follow-up work before that visibility
-tier is exposed in the UI.
+`profile_visibility = 'connections_only'` (0108): such a profile still appears
+in search, but to anyone who isn't a connection the view returns only name,
+headline, city/state, photo and the verified flag; the other columns read as
+empty. Every view is read-only for `anon`/`authenticated` (0108): these two
+run as their owner, so a write through them would bypass RLS on
+`advocate_profiles`.
 
 ## What Phase 1 does not include
 

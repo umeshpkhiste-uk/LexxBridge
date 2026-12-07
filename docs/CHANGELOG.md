@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Private profiles: opening the app briefly showed you as online (green dot) to other advocates until your privacy setting loaded. You are now only shown online when your profile is public.
 - Hindi/Marathi: the Cancel button on the Face ID/fingerprint prompt and on the delete-payment confirmation, and the "saved login" message when no saved login is left, were in English.
 - App lock: after 3 wrong PINs or patterns, closing the app at the "locked" message and reopening it gave more guesses, and the right PIN still opened the app. Once locked out, only a password login (or Face ID/fingerprint) opens it now. The "Use Face ID" link on the lock screen also follows the app language.
 - Deleting your account now always cancels a Razorpay subscription that could still charge, including one set up during the trial or one whose renewal reached the server late. Before, only a subscription showing as "Monthly plan" was cancelled, so in those cases the account was deleted and billing could continue.

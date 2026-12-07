@@ -30,7 +30,9 @@ export function PresenceProvider({ children }: PropsWithChildren) {
     if (!userId) return;
 
     let isActive = true;
-    let shouldAnnounce = true;
+    // Off until the profile says it's public: announcing straight away showed
+    // private-profile advocates as online until their profile loaded.
+    let shouldAnnounce = false;
     const channel = supabase.channel(CHANNEL, { config: { presence: { key: userId } } });
     channelRef.current = channel;
 
@@ -51,7 +53,7 @@ export function PresenceProvider({ children }: PropsWithChildren) {
     getMyProfile()
       .then((profile) => {
         shouldAnnounce = profile.profile_visibility !== "private";
-        if (!shouldAnnounce) channel.untrack();
+        if (shouldAnnounce && isActive) announce();
       })
       .catch(() => {});
 

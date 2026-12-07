@@ -67,6 +67,8 @@ export async function getClient(id: string): Promise<Client> {
 }
 
 export async function createClientRecord(input: {
+  /** Fixed per form, so a resend after a lost reply returns the saved client instead of adding it twice. */
+  id?: string;
   fullName: string;
   clientType: ClientType;
   phone?: string;
@@ -83,6 +85,7 @@ export async function createClientRecord(input: {
   const { data, error } = await supabase
     .from("clients")
     .insert({
+      ...(input.id ? { id: input.id } : {}),
       advocate_id: userData.user.id,
       full_name: input.fullName.trim(),
       client_type: input.clientType,
@@ -96,7 +99,13 @@ export async function createClientRecord(input: {
     .select(CLIENT_COLUMNS)
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    // Already saved by an earlier attempt (the free plan's limit check
+    // fires before the duplicate one, so look rather than match the error).
+    const saved = input.id ? await supabase.from("clients").select(CLIENT_COLUMNS).eq("id", input.id).maybeSingle() : null;
+    if (saved?.data) return saved.data as Client;
+    throw new Error(error.message);
+  }
 
   await supabase.rpc("log_audit_event", {
     p_action: "client_created",

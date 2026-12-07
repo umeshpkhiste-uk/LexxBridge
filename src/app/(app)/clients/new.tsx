@@ -1,3 +1,4 @@
+import * as Crypto from "expo-crypto";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { requestPhotoAccess, showPermissionDenied } from "@/shared/lib/photoAccess";
 import * as ImagePicker from "expo-image-picker";
@@ -28,6 +29,7 @@ export default function NewClientScreen() {
   const isEdit = !!id;
   const { colors, spacing, typography } = useTheme();
   const { t } = useTranslation();
+  const [newId] = useState(() => Crypto.randomUUID());
   const [existing, setExisting] = useState<Client | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [photo, setPhoto] = useState<{ uri: string; mimeType: string } | null>(null);
@@ -104,6 +106,7 @@ export default function NewClientScreen() {
         return;
       }
       const client = await createClientRecord({
+        id: newId,
         fullName,
         clientType,
         phone: phoneValue ?? "",

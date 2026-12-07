@@ -1,3 +1,4 @@
+import * as Crypto from "expo-crypto";
 import { router, useLocalSearchParams } from "expo-router";
 import { parseAmount } from "@/shared/lib/format";
 import { useEffect, useState } from "react";
@@ -32,6 +33,7 @@ export default function NewCaseScreen() {
   const { colors, spacing, radius, typography } = useTheme();
   const { t } = useTranslation();
 
+  const [newId] = useState(() => Crypto.randomUUID());
   const [selectedClient, setSelectedClient] = useState<Client | null>(null);
   const [clientOptions, setClientOptions] = useState<Client[] | null>(null);
 
@@ -94,6 +96,7 @@ export default function NewCaseScreen() {
     const caseNumberValue = caseNumber.trim() ? normalizeCaseNumber(caseNumber) ?? caseNumber.trim() : "";
     try {
       await createCase({
+        id: newId,
         clientId: selectedClient.id,
         title,
         caseNumber: caseNumberValue,

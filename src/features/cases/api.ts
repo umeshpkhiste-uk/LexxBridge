@@ -75,6 +75,8 @@ export async function getCase(id: string): Promise<CaseDetail> {
 }
 
 export async function createCase(input: {
+  /** Fixed per form, so a resend after a lost reply returns the saved case instead of adding it twice. */
+  id?: string;
   clientId: string;
   title: string;
   caseNumber?: string;
@@ -92,6 +94,7 @@ export async function createCase(input: {
   const { data, error } = await supabase
     .from("cases")
     .insert({
+      ...(input.id ? { id: input.id } : {}),
       advocate_id: userData.user.id,
       client_id: input.clientId,
       title: input.title.trim(),
@@ -107,7 +110,12 @@ export async function createCase(input: {
     .select(CASE_DETAIL_COLUMNS)
     .single();
 
-  if (error) throw new Error(error.message);
+  if (error) {
+    // Already saved by an earlier attempt whose reply was lost.
+    const saved = input.id ? await supabase.from("cases").select(CASE_DETAIL_COLUMNS).eq("id", input.id).maybeSingle() : null;
+    if (saved?.data) return saved.data as unknown as CaseDetail;
+    throw new Error(error.message);
+  }
 
   await supabase.rpc("log_audit_event", {
     p_action: "case_created",

@@ -24,6 +24,9 @@ export function WebAlertHost() {
     setPending(null);
     button?.onPress?.();
   };
+  // A click outside or Escape counts as Cancel (or the only button), like on
+  // Android: screens that leave from a button otherwise stayed open.
+  const dismiss = () => close(pending.buttons.find((b) => b.style === "cancel") ?? (pending.buttons.length === 1 ? pending.buttons[0] : undefined));
 
   // Two buttons (the common Cancel/Confirm shape) sit side by side, like a
   // native alert; three or more (a choice picker such as Theme) stack as a
@@ -31,8 +34,8 @@ export function WebAlertHost() {
   const sideBySide = pending.buttons.length === 2;
 
   return (
-    <AppModal visible transparent animationType="fade" onRequestClose={() => close()}>
-      <Pressable style={styles.backdrop} onPress={() => close()}>
+    <AppModal visible transparent animationType="fade" onRequestClose={dismiss}>
+      <Pressable style={styles.backdrop} onPress={dismiss}>
         <Pressable style={[styles.card, { backgroundColor: colors.surface, borderRadius: radius.lg }]}>
           <View style={{ padding: spacing.lg, paddingBottom: spacing.md }}>
             <Text style={[typography.bodyStrong, { color: colors.textPrimary, fontSize: 17, textAlign: "center" }]}>{pending.title}</Text>

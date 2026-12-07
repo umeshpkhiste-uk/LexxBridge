@@ -93,7 +93,7 @@ export function DateField({ label, value, onChange, mode = "date", placeholder, 
       <Pressable
         onPress={open}
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${value ? format(value, mode) : "not set"}`}
+        accessibilityLabel={`${label}: ${value ? format(value, mode) : t("select.notSelected")}`}
         style={[
           styles.field,
           {

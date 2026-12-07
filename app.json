@@ -33,7 +33,8 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-    "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"]
+    "permissions": ["android.permission.SCHEDULE_EXACT_ALARM"],
+    "blockedPermissions": ["android.permission.READ_MEDIA_IMAGES"]
     },
     "web": {
       "output": "single",

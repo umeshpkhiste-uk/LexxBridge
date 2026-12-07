@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Android build: removed the "read all photos" permission (READ_MEDIA_IMAGES) that the screenshot-blocking library added for a feature the app doesn't use. Google Play rejects apps that declare it without a core need; photo picking uses Android's photo picker and doesn't need it.
 - Android, with an app lock or fingerprint login: attaching a photo or file, sharing a statement or making a call asked for the PIN on return and lost the screen you were on (and the picked file), because Android counts the picker as leaving the app. The lock now comes back only after more than 60 seconds away.
 - Android: tapping outside a pop-up (or pressing Back) closed it without doing anything, so after marking a case as handed over, saving a nominee, sending feedback or setting an app-lock PIN you were left on that screen (and could hand the case over again). Tapping outside now acts like "Cancel", or like the only button.
 - Android: hearing, meeting and to-do reminders could arrive late (Android delays inexact alarms on an idle phone). The app now asks Android for exact alarms; on Android 12–13 they fire on time. Takes effect from the next phone build.

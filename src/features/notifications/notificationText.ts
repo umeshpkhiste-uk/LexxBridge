@@ -15,6 +15,12 @@ const TITLE_PHRASES: [string, string][] = [
   [" endorsed your post", "notifText.endorsed"],
 ];
 
+/** Whole titles (no name in them): verification results (migration 0105). */
+const TITLES: Record<string, string> = {
+  "Your Bar Council verification was approved": "notifText.verifApproved",
+  "Your Bar Council verification was not approved": "notifText.verifRejected",
+};
+
 const BODIES: Record<string, string> = {
   "Sent you a message": "notifText.bodyMessage",
   "Sent you a photo": "notifText.bodyPhoto",
@@ -22,6 +28,7 @@ const BODIES: Record<string, string> = {
 };
 
 export function notificationTitle(title: string): string {
+  if (TITLES[title]) return t(TITLES[title]);
   for (const [phrase, key] of TITLE_PHRASES) {
     if (title.endsWith(phrase)) {
       const name = title.slice(0, -phrase.length);

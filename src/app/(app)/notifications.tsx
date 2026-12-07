@@ -27,6 +27,7 @@ const ICON_BY_TYPE: Record<string, keyof typeof Ionicons.glyphMap> = {
   // Personal data breach notice (DPDP Act §8(6)) — sent from the SQL editor
   // per docs/BREACH_RESPONSE.md.
   security_notice: "shield-outline",
+  verification_result: "shield-checkmark-outline",
 };
 
 
@@ -37,6 +38,7 @@ function handleNotificationPress(notification: NotificationRow) {
   else if (data.actor_id) router.push(`/(app)/network/${data.actor_id}`);
   // A breach notice leads to where the user can raise a question about it.
   else if (notification.type === "security_notice") router.push("/(app)/privacy-grievance");
+  else if (notification.type === "verification_result") router.push("/(app)/verification");
 }
 
 export default function NotificationsScreen() {

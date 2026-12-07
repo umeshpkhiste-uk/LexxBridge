@@ -1418,6 +1418,8 @@
     "grievLong": "Please keep it under 4000 characters."
   },
   "notifText": {
+    "verifApproved": "Your Bar Council verification was approved",
+    "verifRejected": "Your Bar Council verification was not approved",
     "message": "{{name}} sent you a message",
     "commented": "{{name}} commented on your post",
     "connRequest": "{{name}} sent you a connection request",

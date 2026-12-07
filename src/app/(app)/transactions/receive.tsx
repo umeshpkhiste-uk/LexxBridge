@@ -11,7 +11,7 @@ import {
   updateTransactionCategory,
 } from "@/features/transactions/api";
 import { PickedReceipt, ReceiptPicker } from "@/shared/ui/ReceiptPicker";
-import { formatINR } from "@/shared/lib/format";
+import { formatINR, parseAmount } from "@/shared/lib/format";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { Button } from "@/shared/ui/Button";
 import { ErrorNotice } from "@/shared/ui/ErrorNotice";
@@ -78,7 +78,7 @@ export default function EditPendingPaymentScreen() {
   }
 
   const pendingAmount = Number(tx.amount);
-  const received = Number(amountReceived) || 0;
+  const received = parseAmount(amountReceived) || 0;
   const remaining = Math.max(pendingAmount - received, 0);
   const categories = INCOME_CATEGORIES.includes(tx.category) ? INCOME_CATEGORIES : [tx.category, ...INCOME_CATEGORIES];
   const amountError =

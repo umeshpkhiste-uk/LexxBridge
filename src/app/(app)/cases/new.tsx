@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from "expo-router";
+import { parseAmount } from "@/shared/lib/format";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { Pressable, PressableText } from "@/shared/ui/Pressable";
@@ -50,7 +51,7 @@ export default function NewCaseScreen() {
   const titleErr = touched.title && !title.trim() ? t("caseForm.titleRequired") : null;
   const caseNumberErr = touched.caseNumber ? caseNumberError(caseNumber) : null;
   const agreedFeeErr =
-    touched.agreedFee && agreedFee.trim() && (Number.isNaN(Number(agreedFee)) || Number(agreedFee) < 0)
+    touched.agreedFee && agreedFee.trim() && (Number.isNaN(parseAmount(agreedFee)) || parseAmount(agreedFee) < 0)
       ? t("caseForm.validAmount")
       : null;
 
@@ -82,7 +83,7 @@ export default function NewCaseScreen() {
       setError(t("caseForm.numberError", { error: caseNumberSubmitErr }));
       return;
     }
-    const fee = agreedFee.trim() ? Number(agreedFee) : null;
+    const fee = agreedFee.trim() ? parseAmount(agreedFee) : null;
     if (fee !== null && (Number.isNaN(fee) || fee < 0)) {
       setError(t("caseForm.feeInvalid"));
       return;

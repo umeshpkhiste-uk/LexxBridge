@@ -12,7 +12,7 @@ import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { SelectField } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
-import { formatINR } from "@/shared/lib/format";
+import { formatINR, parseAmount } from "@/shared/lib/format";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { useTranslation } from "react-i18next";
 import { dataLabel } from "@/shared/i18n/dataLabels";
@@ -53,9 +53,9 @@ export default function NewTransactionScreen() {
   const selectedCase = cases.find((c) => c.id === selectedCaseId) ?? null;
   const currentFee = selectedCase?.agreed_fee === null || selectedCase?.agreed_fee === undefined ? null : Number(selectedCase.agreed_fee);
   const amountFormatError =
-    touched.amount && amount.trim() && (Number.isNaN(Number(amount)) || Number(amount) <= 0) ? t("caseForm.validAmount") : null;
+    touched.amount && amount.trim() && (Number.isNaN(parseAmount(amount)) || parseAmount(amount) <= 0) ? t("caseForm.validAmount") : null;
   const feeFormatError =
-    touched.fee && feeDraft.trim() && (Number.isNaN(Number(feeDraft)) || Number(feeDraft) < 0) ? t("txn.validFee") : null;
+    touched.fee && feeDraft.trim() && (Number.isNaN(parseAmount(feeDraft)) || parseAmount(feeDraft) < 0) ? t("txn.validFee") : null;
 
   // The client's cases: to pick which case a payment is for, and to read and
   // update that case's agreed total fees.
@@ -89,13 +89,13 @@ export default function NewTransactionScreen() {
   const handleSave = async () => {
     setTouched({ amount: true, fee: true });
     const feeEditing = type === "income" && !!selectedCase && (isEditingFee || currentFee === null) && feeDraft.trim() !== "";
-    const feeValue = feeEditing ? Number(feeDraft) : null;
+    const feeValue = feeEditing ? parseAmount(feeDraft) : null;
     if (feeEditing && (Number.isNaN(feeValue) || (feeValue ?? 0) < 0)) {
       setError(t("caseForm.feeInvalid"));
       return;
     }
     const feeChanged = feeEditing && feeValue !== currentFee;
-    const amountValue = Number(amount);
+    const amountValue = parseAmount(amount);
     const hasAmount = amount.trim() !== "";
     if (!hasAmount && !feeChanged) {
       setError(type === "income" ? t("txn.enterReceived") : t("txn.enterAmount"));

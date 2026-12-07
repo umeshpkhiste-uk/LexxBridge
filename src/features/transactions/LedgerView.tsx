@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { CaseDetail, getCase, listCases } from "@/features/cases/api";
 import { Client, getClient } from "@/features/clients/api";
 import { getMyProfile } from "@/features/profile/api";
-import { formatINR } from "@/shared/lib/format";
+import { formatINR, parseAmount } from "@/shared/lib/format";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { canUseMoneyTools } from "@/features/subscription/paywall";
 import { SheetAction } from "@/shared/ui/ActionSheet";
@@ -266,7 +266,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
   const confirmMarkAsPaid = async () => {
     if (!markPaidRequest || !caseDetail) return;
     const { kind, pending } = markPaidRequest;
-    const amount = Number(markAmount.trim());
+    const amount = parseAmount(markAmount);
     if (!markAmount.trim() || Number.isNaN(amount) || amount <= 0) {
       setMarkAmountError(t("caseForm.validAmount"));
       return;

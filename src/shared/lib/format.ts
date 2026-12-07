@@ -36,3 +36,9 @@ export function fromDateParam(value: string | undefined): Date | null {
   const d = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
   return Number.isNaN(d.getTime()) ? null : d;
 }
+
+/** A typed amount as a number: "1,00,000", "₹ 5000" and "5 000" all work
+ * (Number() alone rejected the commas everyone writes). NaN if not a number. */
+export function parseAmount(value: string): number {
+  return Number(value.replace(/[,\s₹]/g, ""));
+}

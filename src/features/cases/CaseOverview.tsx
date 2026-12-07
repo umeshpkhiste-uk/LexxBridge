@@ -13,7 +13,7 @@ import { CASE_TYPE_OPTIONS } from "@/shared/data/caseTypes";
 import { COURT_OPTIONS } from "@/shared/data/courts";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
-import { formatHearingDate, formatINR } from "@/shared/lib/format";
+import { formatHearingDate, formatINR, parseAmount } from "@/shared/lib/format";
 import { caseNumberError, normalizeCaseNumber } from "@/shared/lib/validation";
 import { Button } from "@/shared/ui/Button";
 import { ErrorNotice } from "@/shared/ui/ErrorNotice";
@@ -316,7 +316,7 @@ function CaseEditForm({
   const titleErr = touched.title && !title.trim() ? t("caseForm.titleRequired") : null;
   const caseNumberErr = touched.caseNumber ? caseNumberError(caseNumber) : null;
   const agreedFeeErr =
-    touched.agreedFee && agreedFee.trim() && (Number.isNaN(Number(agreedFee)) || Number(agreedFee) < 0)
+    touched.agreedFee && agreedFee.trim() && (Number.isNaN(parseAmount(agreedFee)) || parseAmount(agreedFee) < 0)
       ? t("caseForm.validAmount")
       : null;
 
@@ -325,7 +325,7 @@ function CaseEditForm({
     if (!title.trim()) return setError(t("caseForm.titleRequired"));
     const caseNumberSubmitErr = caseNumberError(caseNumber);
     if (caseNumberSubmitErr) return setError(t("caseForm.numberError", { error: caseNumberSubmitErr }));
-    const fee = agreedFee.trim() ? Number(agreedFee) : null;
+    const fee = agreedFee.trim() ? parseAmount(agreedFee) : null;
     if (fee !== null && (Number.isNaN(fee) || fee < 0)) return setError(t("caseForm.feeInvalid"));
     setError(null);
     setIsSaving(true);

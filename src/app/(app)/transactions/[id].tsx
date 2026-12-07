@@ -15,7 +15,7 @@ import {
   updateTransaction,
 } from "@/features/transactions/api";
 import { confirmAsync } from "@/shared/lib/confirm";
-import { formatINR } from "@/shared/lib/format";
+import { formatINR, parseAmount } from "@/shared/lib/format";
 import { fromDateOnly } from "@/shared/lib/dateInput";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
 import { AppModal } from "@/shared/ui/AppModal";
@@ -118,11 +118,11 @@ export default function TransactionDetailsScreen() {
   };
 
   const amountFormatError =
-    amountTouched && (!amount.trim() || Number.isNaN(Number(amount)) || Number(amount) <= 0) ? t("caseForm.validAmount") : null;
+    amountTouched && (!amount.trim() || Number.isNaN(parseAmount(amount)) || parseAmount(amount) <= 0) ? t("caseForm.validAmount") : null;
 
   const saveEdit = async () => {
     setAmountTouched(true);
-    const amountValue = Number(amount);
+    const amountValue = parseAmount(amount);
     if (!amount.trim() || Number.isNaN(amountValue) || amountValue <= 0) {
       setError(t("txn.amountInvalid"));
       return;

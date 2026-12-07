@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Subscriptions: a subscription started during the trial shows as "trial" until its first charge, so tapping Subscribe again in that window started a second one that billed twice; and Cancel (also used when deleting the account) stopped only the newest, leaving the other charging. Subscribe now refuses while any subscription is still billing, and Cancel stops all of them (razorpay-subscription function).
 - Payment reminders (6 PM the evening before and 9 AM on a hearing day): tapping one from the notification bar only opened the case; the "send the client a WhatsApp reminder" offer appeared only if the app happened to be open. Tapping it now opens the case and makes the offer.
 - Chat: the 15-minute edit window and 24-hour "delete for everyone" window were only checked by the app; the server now enforces them too (migration 0106). These refusals, "You can't edit messages in this chat", "This payment is already being recorded" and "You already have a pending verification request" now show as written (translated) instead of "Something went wrong".
 - Hindi/Marathi: the "PIN code" label on the profile edit form was in English.

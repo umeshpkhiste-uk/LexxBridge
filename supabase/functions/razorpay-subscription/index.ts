@@ -79,6 +79,14 @@ Deno.serve(async (req) => {
   if (action === "create") {
     const { data: plan } = await userClient.rpc("my_plan").single<{ plan: string }>();
     if (plan?.plan === "paid") return json({ error: "You already have an active subscription." }, 409);
+    // One set up during the trial is "authenticated" and the plan still reads
+    // "trial" until it's charged: a second Subscribe then billed twice.
+    const { data: billing } = await userClient
+      .from("subscriptions")
+      .select("razorpay_subscription_id")
+      .in("status", ["active", "pending", "authenticated"])
+      .limit(1);
+    if (billing?.length) return json({ error: "You already have an active subscription." }, 409);
 
     const res = await razorpay("/subscriptions", {
       method: "POST",
@@ -98,22 +106,23 @@ Deno.serve(async (req) => {
   }
 
   if (action === "cancel") {
-    // RLS: only the caller's own rows are visible here.
+    // RLS: only the caller's own rows are visible here. Every one still
+    // billing, not just the latest: cancelling one of two (or deleting the
+    // account) left the other charging.
     const { data: rows } = await userClient
       .from("subscriptions")
       .select("razorpay_subscription_id")
-      .in("status", ["active", "pending", "authenticated"])
-      .order("last_event_at", { ascending: false })
-      .limit(1);
-    const id = rows?.[0]?.razorpay_subscription_id;
-    if (!id) return json({ error: "No active subscription to cancel." }, 404);
+      .in("status", ["active", "pending", "authenticated"]);
+    if (!rows?.length) return json({ error: "No active subscription to cancel." }, 404);
 
     // Cancel now (no further charges); my_plan() keeps access until the
     // period already paid for ends.
-    const res = await razorpay(`/subscriptions/${id}/cancel`, { method: "POST", body: JSON.stringify({ cancel_at_cycle_end: 0 }) });
-    if (!res.ok) {
-      log("error", "razorpay_cancel_failed", { status: res.status, body: (await res.text()).slice(0, 500) });
-      return json({ error: "Couldn't cancel. Please try again." }, 502);
+    for (const { razorpay_subscription_id: id } of rows) {
+      const res = await razorpay(`/subscriptions/${id}/cancel`, { method: "POST", body: JSON.stringify({ cancel_at_cycle_end: 0 }) });
+      if (!res.ok) {
+        log("error", "razorpay_cancel_failed", { status: res.status, body: (await res.text()).slice(0, 500) });
+        return json({ error: "Couldn't cancel. Please try again." }, 502);
+      }
     }
     return json({ ok: true });
   }

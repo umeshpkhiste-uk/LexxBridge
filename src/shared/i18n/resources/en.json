@@ -429,7 +429,7 @@
     "deleteAccountData": "Delete account & data",
     "support": "Support",
     "aboutApp": "About app",
-    "settingsSubtitle": "Theme, Face ID, app lock, data export",
+    "settingsSubtitle": "Theme, biometric login, app lock, data export",
     "deletingAccount": "Deleting account…",
     "deleteAccount": "Delete account",
     "deleteAccountSubtitle": "Permanently erase your account and all data"
@@ -663,7 +663,7 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "biometricsUnavailable": "Biometrics unavailable",
-    "biometricsSetup": "Set up Face ID, Touch ID or a fingerprint in your device settings first.",
+    "biometricsSetup": "Set up a fingerprint or face unlock in your device settings first.",
     "enableLogin": "Enable {{method}} login",
     "enabledTitle": "{{method}} enabled",
     "enabledBody": "Next time you open LexxBridge or log back in, use {{method}} instead of your password.",
@@ -1363,8 +1363,8 @@
     "a3": "Add a client first from the Cases tab, then create a case for that client. Hearings, meetings, tasks and payments are added from inside the case.",
     "q4": "How do I schedule a hearing?",
     "a4": "Open the case and tap to schedule a hearing. It will appear on your Calendar and on the Home screen on the day.",
-    "q5": "How does Face ID / fingerprint login work?",
-    "a5": "Turn it on from Profile → Preferences. After that, LexxBridge asks for your Face ID or fingerprint when you open the app, and after you log out you can log back in with it instead of your password.",
+    "q5": "How does fingerprint / face login work?",
+    "a5": "Turn it on from Profile → Preferences. After that, LexxBridge asks for your fingerprint or face when you open the app, and after you log out you can log back in with it instead of your password.",
     "q6": "How do I turn off notifications?",
     "a6": "Use the Notifications switch in Profile → Preferences. While it's off, no new in-app notifications are created for you.",
     "q7": "I forgot my password. What do I do?",
@@ -1472,6 +1472,7 @@
     "unknown": "Status unknown"
   },
   "bio": {
+    "biometric": "Biometric",
     "faceUnlock": "Face unlock",
     "fingerprint": "Fingerprint"
   },

@@ -49,15 +49,14 @@ export async function getBiometricSupport(): Promise<{ available: boolean; label
     LocalAuthentication.isEnrolledAsync(),
     LocalAuthentication.supportedAuthenticationTypesAsync(),
   ]);
-  const label = types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)
-    ? Platform.OS === "ios"
-      ? "Face ID"
-      : t("bio.faceUnlock")
-    : types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)
-      ? Platform.OS === "ios"
-        ? "Touch ID"
-        : t("bio.fingerprint")
-      : t("set.biometrics");
+  const face = types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION);
+  const finger = types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT);
+  // Most Android phones have both; the system prompt then accepts either, so
+  // naming only one ("Face unlock") is wrong for someone who uses fingerprint.
+  const label =
+    Platform.OS === "ios"
+      ? face ? "Face ID" : finger ? "Touch ID" : t("set.biometrics")
+      : face && finger ? t("bio.biometric") : face ? t("bio.faceUnlock") : finger ? t("bio.fingerprint") : t("set.biometrics");
   return { available: hasHardware && isEnrolled, label };
 }
 

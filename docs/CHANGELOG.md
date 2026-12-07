@@ -37,6 +37,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Biometric login: on Android phones with both fingerprint and face unlock (most of them), the option was called "Face unlock login" even though the phone accepts either. It is now "Biometric login"; phones with only one show "Fingerprint" or "Face unlock". Settings and the FAQ no longer talk about Face ID, an iPhone term.
 - Notifications: the list of past notifications could only be opened by tapping certain notifications, never from inside the app. Home now has a bell at the top right that opens it, with a red dot while any are unread.
 - Push notifications: a phone that is off or offline now gets missed notifications when it reconnects for up to 28 days (Firebase's maximum), set explicitly in send-push. A push for the chat you're reading no longer pops up a banner or plays a sound.
 - Chat: messages that arrived while the phone was locked or the app was in the background didn't appear in an open chat (or the Messages list) until you left and came back, because the live connection drops meanwhile and doesn't replay what it missed. Both now catch up when the app comes back to the front.

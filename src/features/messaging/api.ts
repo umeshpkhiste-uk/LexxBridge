@@ -579,10 +579,8 @@ export function subscribeToConversation(
  * with no filter at all (the previous version) meant the realtime server
  * had to evaluate every message anyone on the platform sent against every
  * connected client, which doesn't hold up under real traffic. A
- * conversation started after this subscribes won't be covered until the
- * next call — acceptable since the screen re-subscribes on every focus
- * and starting a new conversation is rare next to sending messages in
- * existing ones. */
+ * conversation started after this subscribes is caught through the
+ * user's own new-message notification instead. */
 export function subscribeToMyMessages(onChange: () => void) {
   let channel: ReturnType<typeof supabase.channel> | null = null;
   let cancelled = false;
@@ -593,14 +591,25 @@ export function subscribeToMyMessages(onChange: () => void) {
         .from("conversations")
         .select("id")
         .or(`participant_one_id.eq.${me},participant_two_id.eq.${me}`)
-        .limit(100),
+        // Unordered, past 100 chats it watched an arbitrary 100, not the recent ones.
+        .order("last_message_at", { ascending: false })
+        .limit(100)
+        .then(({ data }) => ({ me, data })),
     )
-    .then(({ data }) => {
-      if (cancelled || !data || data.length === 0) return;
-      const ids = data.map((c) => c.id).join(",");
-      channel = supabase
-        .channel(`chat-list:${Math.random().toString(36).slice(2)}`)
-        .on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: `conversation_id=in.(${ids})` }, onChange)
+    .then(({ me, data }) => {
+      if (cancelled) return;
+      channel = supabase.channel(`chat-list:${Math.random().toString(36).slice(2)}`);
+      if (data?.length) {
+        const ids = data.map((c) => c.id).join(",");
+        channel.on("postgres_changes", { event: "*", schema: "public", table: "messages", filter: `conversation_id=in.(${ids})` }, onChange);
+      }
+      // A first message from someone new (or in an older chat) arrives with
+      // its "new message" notification, so the list still updates live.
+      // shortcut: not when the user turned notifications off (none are created); they see it on next visit.
+      channel
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: "notifications", filter: `recipient_id=eq.${me}` }, (payload) => {
+          if ((payload.new as { type?: string }).type === "new_message") onChange();
+        })
         .subscribe();
     })
     .catch(() => {});

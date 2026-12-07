@@ -104,9 +104,11 @@ export async function getDocumentSignedUrl(storagePath: string): Promise<string>
 }
 
 export async function deleteDocument(id: string, storagePath: string): Promise<void> {
-  const { error: storageError } = await supabase.storage.from(BUCKET).remove([storagePath]);
-  if (storageError) throw new Error(storageError.message);
-
+  // The record first: removing the file first and then failing here left a
+  // document in the list that no longer opened.
   const { error } = await supabase.from("documents").update({ is_archived: true }).eq("id", id);
   if (error) throw new Error(error.message);
+
+  const { error: storageError } = await supabase.storage.from(BUCKET).remove([storagePath]);
+  if (storageError) console.warn("Document file not removed", storageError.message);
 }

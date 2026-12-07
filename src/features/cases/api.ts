@@ -196,11 +196,12 @@ export async function deleteCase(id: string): Promise<void> {
   // delete it without knowing which files to remove.
   if (docsError || receiptsError) throw new Error((docsError ?? receiptsError)!.message);
   const paths = [...(docs ?? []).map((d) => d.storage_path), ...(txReceipts ?? []).map((t) => t.receipt_path as string)];
-  if (paths.length) {
-    // Best-effort: a stray orphaned file is recoverable manually later;
-    // blocking the actual case deletion on a storage hiccup is worse.
-    await supabase.storage.from("documents").remove(paths).catch(() => {});
-  }
+  // The case first: removing the files first and then failing to delete it
+  // left a case whose documents and receipts no longer opened.
   const { error } = await supabase.from("cases").delete().eq("id", id);
   if (error) throw new Error(error.message);
+  if (paths.length) {
+    // Best-effort: a stray orphaned file is recoverable manually later.
+    await supabase.storage.from("documents").remove(paths).catch(() => {});
+  }
 }

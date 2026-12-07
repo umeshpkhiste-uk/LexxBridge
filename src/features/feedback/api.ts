@@ -1,4 +1,4 @@
-import { UserFacingError } from "@/shared/lib/errors";
+import { isRateLimitMessage, UserFacingError } from "@/shared/lib/errors";
 import { supabase } from "@/shared/lib/supabase";
 import { t } from "@/shared/i18n/instance";
 
@@ -35,5 +35,11 @@ export async function submitFeedback(comment: string): Promise<void> {
     throw new UserFacingError(t("ufe.feedbackWords", { max: FEEDBACK_MAX_WORDS }));
   }
   const { error } = await supabase.functions.invoke("send-feedback", { body: { comment: trimmed } });
-  if (error) throw new Error(error.message || "Couldn't send your comment. Try again.");
+  if (error) {
+    // The function's own reason ("…please wait before sending more") was
+    // lost behind "Something went wrong".
+    const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    if (typeof body?.error === "string" && isRateLimitMessage(body.error)) throw new UserFacingError(body.error);
+    throw new Error(error.message || "Couldn't send your comment. Try again.");
+  }
 }

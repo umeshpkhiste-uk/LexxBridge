@@ -126,20 +126,18 @@ What only you can do (needs accounts I don't have access to):
    text), description, content rating questionnaire.
 5. **Submission** — `eas submit` once builds succeed, or manual upload via
    App Store Connect / Play Console.
-6. **Push notifications (Android) — not set up, so no phone gets pushes.**
-   `push_tokens` was empty on 2026-12-06: without Firebase, Android can't
-   get a push token, so messages, connection requests etc. only show while
-   the app is open (on-device reminders are unaffected). Expo Go can't
-   receive pushes on Android at all; test with a development or preview build.
-   - Firebase console → create a project → add an Android app with package
-     `com.lexxbridge.app` → download `google-services.json` to the repo root
-     (it holds only public identifiers; Expo says it may be committed).
-   - `app.json` → `expo.android.googleServicesFile: "./google-services.json"`
-     (add this only once the file exists, or the build fails).
-   - Firebase → Project settings → Service accounts → Generate new private
-     key. Upload that JSON yourself at expo.dev → project → Credentials →
-     Android → FCM V1 service account key (or `eas credentials`). Never
-     commit it.
+6. **Push notifications (Android) — set up 2026-12-08, needs a new build.**
+   Firebase project `lexxbridge-f4f4a`, Android app `com.lexxbridge.app`.
+   Expo Go can't receive pushes on Android; test with a preview/production build.
+   - `google-services.json` sits in the repo root but is gitignored (the repo
+     is public). `app.config.js` points `android.googleServicesFile` at the
+     `GOOGLE_SERVICES_JSON` EAS file variable, falling back to the local file.
+     Upload it once: `eas env:create --scope project --name GOOGLE_SERVICES_JSON
+     --type file --value ./google-services.json --visibility secret
+     --environment production --environment preview --environment development`.
+   - FCM V1 service account key: uploaded via `eas credentials` (Google
+     Service Account → FCM V1). The key file itself stays off this machine's
+     repo and is never committed.
    - Rebuild (`eas build --platform android`), install, sign in, then check
      `select count(*) from push_tokens` is above 0.
    - iOS: EAS sets up the APNs key during `eas build --platform ios`.

@@ -58,3 +58,6 @@ coverage/
 
 # Supabase CLI link state (project ref, CLI version)
 supabase/.temp/
+
+# Firebase (Android push) - supplied to EAS as the GOOGLE_SERVICES_JSON file variable
+google-services.json

@@ -27,6 +27,8 @@ encryption, retention, access control), see
 | Personal info | Phone number | Yes | With other users (if profile visibility allows); with the SMS provider when a login code is sent | Account management, Authentication (optional SMS-code login), App functionality | Optional |
 | Personal info | Address | Yes | No | App functionality (profile, ledger statements) | Optional |
 | Personal info | Date of birth | Yes | No | App functionality (profile) | Optional |
+| Personal info | User IDs (account ID, enrolment/registration number) | Yes | With other users (if profile visibility allows) | Account management, App functionality | Required |
+| Financial info | User payment info (the advocate's own UPI ID, shown on fee statements) | Yes | No | App functionality | Optional |
 | Financial info | Payment/fee history | Yes | No (private to your account) | App functionality (fee ledger) | Optional |
 | Messages | In-app messages | Yes | With the message recipient only (end-to-end encrypted, not readable by us) | App functionality | Required for messaging feature |
 | Photos and videos | Photos | Yes | With other users only if attached to shared content (posts, chats you send) | App functionality | Optional |

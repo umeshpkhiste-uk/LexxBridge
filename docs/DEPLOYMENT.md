@@ -140,6 +140,10 @@ What only you can do (needs accounts I don't have access to):
      repo and is never committed.
    - Rebuild (`eas build --platform android`), install, sign in, then check
      `select count(*) from push_tokens` is above 0.
+   - Tester builds: `eas build -p android --profile closed-testing` makes a
+     Play .aab from the `preview` EAS environment, where
+     `EXPO_PUBLIC_ALLOW_SCREEN_CAPTURE=1` lets testers screenshot bugs. The
+     `production` environment never sets it, so store builds block capture.
    - iOS: EAS sets up the APNs key during `eas build --platform ios`.
 
 Per spec §56, don't consider the app store-ready until: a production build

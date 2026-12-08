@@ -19,6 +19,7 @@ a flagged gap in another doc before this file consolidated them.
 | Enter `https://lexxbridge.app` in Play Console / App Store Connect | Google/Apple review the live Privacy Policy URL — domain is live on Vercel, nothing left to confirm | [`legal/PLAY_STORE_CHECKLIST.md`](../legal/PLAY_STORE_CHECKLIST.md) §2 |
 | Design a 1024×500 feature graphic + phone/tablet screenshots | Not in this repo; store listing assets | [`legal/PLAY_STORE_CHECKLIST.md`](../legal/PLAY_STORE_CHECKLIST.md) §3 |
 | Commission an independent security review | Currently declared "No" in the Play Store data-safety answers, accurately | [`SECURITY_CHECKLIST.md`](SECURITY_CHECKLIST.md) |
+| Google Play Billing prerequisites | Play Console → Setup → Payments profile (merchant account, bank, PAN/GST); pick the Play price (Google keeps 15%); approve a service account with Play API access — it would be a sixth service-role Edge Function | [`SUBSCRIPTIONS.md`](SUBSCRIPTIONS.md) |
 | Install crash/error monitoring (Sentry or equivalent) | Deliberately skipped so far to avoid destabilizing active Expo Go testing | [`SECURITY_CHECKLIST.md`](SECURITY_CHECKLIST.md), [`DEPLOYMENT.md`](DEPLOYMENT.md) §4 |
 
 ## Open engineering work
@@ -31,6 +32,7 @@ a flagged gap in another doc before this file consolidated them.
 | Global omnibox search | Each feature area (clients/cases/network) has its own scoped search; no single search spanning all of them | [`PRD.md`](PRD.md) §5 |
 | No MFA on any account, including admin | Not built; no current plan blocker specifically for TOTP | [`SECURITY_CHECKLIST.md`](SECURITY_CHECKLIST.md), [`AUTH.md`](AUTH.md) |
 | No dedicated "change email" screen | The Supabase template and the `email_changed` notice trigger are both ready; nothing in the app calls `supabase.auth.updateUser({ email })` yet | [`AUTH.md`](AUTH.md) |
+| Google Play Billing for Android | Android users can't buy the monthly plan in the app (by policy it shows no web link either). Planned during the closed test: in-app subscription, server-side purchase check, Play's real-time notifications writing `public.subscriptions`; testers as license testers | [`SUBSCRIPTIONS.md`](SUBSCRIPTIONS.md) |
 | Offline / poor-network support | No local caching, no local write queue, no sync-conflict handling — a real gap for the low-connectivity court environments the original spec called out as the target use case | [`PRD.md`](PRD.md) §7 |
 
 ## Deferred by design — not open work, don't pick these up unprompted

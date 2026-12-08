@@ -16,6 +16,10 @@
       },
       "environment": "preview"
     },
+    "closed-testing": {
+      "extends": "production",
+      "environment": "preview"
+    },
     "production": {
       "autoIncrement": true,
       "environment": "production"

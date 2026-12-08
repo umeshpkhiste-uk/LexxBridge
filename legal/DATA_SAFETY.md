@@ -56,9 +56,10 @@ encryption, retention, access control), see
 - No advertising ID, no analytics or crash-reporting SDK, no location data.
   If a crash reporter (e.g. Sentry) is added later, change "Crash logs,
   diagnostics" to Yes before the next release.
-- Subscriptions are bought on the website (Razorpay), never inside the
-  Android app, so no payment card or UPI details pass through the app. The
-  app only reads the plan and its status.
+- Subscriptions are bought through Razorpay: on the website, or (closed-testing
+  builds only) on Razorpay's own payment page opened in the phone's browser.
+  Card and UPI details go straight to Razorpay and never pass through the app,
+  which only reads the plan and its status.
 - SMS-code login is switched off until an SMS provider is set up. When it is
   switched on, name the provider in the Privacy Policy and keep the phone
   number row above as is.

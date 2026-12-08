@@ -31,6 +31,9 @@ encryption, retention, access control), see
 | Messages | In-app messages | Yes | With the message recipient only (end-to-end encrypted, not readable by us) | App functionality | Required for messaging feature |
 | Photos and videos | Photos | Yes | With other users only if attached to shared content (posts, chats you send) | App functionality | Optional |
 | Files and docs | Documents | Yes | No (private to your account, unless attached to a chat you send) | App functionality | Optional |
+| Photos and videos | Videos | Yes | With other users only if attached to a post | App functionality | Optional |
+| Calendar | Calendar events (hearings, meetings, tasks stored in the app) | Yes | No | App functionality | Optional |
+| App activity | Other user-generated content (posts, comments, case notes) | Yes | Posts and comments with other users the author allows | App functionality | Optional |
 | App activity | App interactions | No | — | — | — |
 | Financial info | Purchase history (subscription plan and status) | Yes | No | App functionality (unlocking the monthly plan) | Optional |
 | App info and performance | Crash logs, diagnostics | No | — | — | — |

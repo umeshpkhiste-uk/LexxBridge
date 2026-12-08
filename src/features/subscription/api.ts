@@ -49,7 +49,7 @@ export function getPlanPrice() {
 }
 
 export function createSubscription() {
-  return callSubscription<{ subscriptionId: string; keyId: string; email: string | null }>("create");
+  return callSubscription<{ subscriptionId: string; keyId: string; email: string | null; shortUrl: string | null }>("create");
 }
 
 export function cancelSubscription() {

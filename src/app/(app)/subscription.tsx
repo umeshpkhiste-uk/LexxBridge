@@ -1,9 +1,9 @@
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Platform, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { PressableText } from "@/shared/ui/Pressable";
 import { cancelSubscription, countMyClients, FREE_CLIENT_LIMIT, getMyPlan, getPlanPrice, MyPlan } from "@/features/subscription/api";
-import { openCheckout } from "@/features/subscription/checkout";
+import { CAN_BUY, openCheckout } from "@/features/subscription/checkout";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { formatINR } from "@/shared/lib/format";
 import { Badge } from "@/shared/ui/Badge";
@@ -20,10 +20,6 @@ const formatDay = (iso: string) => new Date(iso).toLocaleDateString(dateLocale()
 
 const daysLeft = (iso: string) => Math.max(0, Math.ceil((new Date(iso).getTime() - Date.now()) / 86_400_000));
 
-// Google Play and the App Store don't allow selling a subscription, or
-// pointing to where to buy one, outside their own billing. So the phone app
-// only shows the plan; buying happens on the web (it unlocks the app too).
-const CAN_BUY = Platform.OS === "web";
 
 const PAID_FEATURES = ["sub.f1", "sub.f2", "sub.f3", "sub.f4"];
 
@@ -65,7 +61,7 @@ export default function SubscriptionScreen() {
     setBusy(true);
     try {
       const result = await openCheckout();
-      if (result !== "paid") return;
+      if (result === "closed") return;
       // The payment is done; the plan turns "paid" once Razorpay's webhook
       // reaches the server — usually a few seconds.
       setActivating(true);
@@ -77,7 +73,8 @@ export default function SubscriptionScreen() {
         }
         await new Promise((r) => setTimeout(r, 2000));
       }
-      alertMessage(t("sub.paymentReceivedTitle"), t("sub.paymentReceivedBody"));
+      // From the phone's payment page we can't tell a payment from a closed page.
+      if (result === "paid") alertMessage(t("sub.paymentReceivedTitle"), t("sub.paymentReceivedBody"));
     } catch (err) {
       alertMessage(t("sub.subscribeFailed"), friendlyErrorMessage(err));
     } finally {

@@ -13,6 +13,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - Terms: how to report content, with the IT Rules 2021 timelines (acknowledge in 24 h, resolve in 15 days). Privacy Policy: no AI training on user data, ImprovMX and YouTube listed as processors, no cookies on lexxbridge.com.
 - Hindi and Marathi across the app; it follows the phone's language.
 - Monthly subscription (Razorpay, web) and the free plan's 5-client limit.
+- Android tester builds (closed-testing profile only): Plan & Subscription and the free-plan limit popups offer the monthly plan, paid on Razorpay's payment page. Production Android builds still don't sell it until Google Play Billing is built.
 - Sign in with an SMS code for verified mobile numbers (off until an SMS provider is set up).
 - Quick actions menu from the + button; today marked in the calendars.
 - Loading, slow-network, error and crash screens.

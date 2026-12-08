@@ -102,7 +102,8 @@ Deno.serve(async (req) => {
       return json({ error: "Couldn't start the subscription. Please try again." }, 502);
     }
     const subscription = await res.json();
-    return json({ subscriptionId: subscription.id, keyId, email: user.email ?? null });
+    // shortUrl: Razorpay's hosted payment page, opened by the Android tester build.
+    return json({ subscriptionId: subscription.id, keyId, email: user.email ?? null, shortUrl: subscription.short_url ?? null });
   }
 
   if (action === "cancel") {

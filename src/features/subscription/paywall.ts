@@ -1,15 +1,15 @@
 import { router } from "expo-router";
-import { Platform } from "react-native";
 import { t } from "@/shared/i18n/instance";
 import { alertMessage, confirmAlert } from "@/shared/lib/alert";
 import { countMyClients, FREE_CLIENT_LIMIT, getMyPlan } from "./api";
+import { CAN_BUY } from "./checkout";
 
 const goToSubscription = () => router.push("/(app)/subscription");
 
-/** On the web: offer to subscribe. In the phone app: just explain — Play and
- * the App Store don't allow pointing to a purchase outside their billing. */
+/** Where buying is allowed (see CAN_BUY): offer to subscribe. Otherwise just
+ * explain — Play doesn't allow pointing to a purchase outside its billing. */
 function showPlanLimit(title: string, limit: string) {
-  if (Platform.OS !== "web") return alertMessage(title, limit);
+  if (!CAN_BUY) return alertMessage(title, limit);
   confirmAlert(title, t("paywall.subscribeHint", { limit }), [
     { text: t("reminder.notNow"), style: "cancel" },
     { text: t("paywall.subscribe"), onPress: goToSubscription },

@@ -1,3 +1,4 @@
+import * as WebBrowser from "expo-web-browser";
 import { Platform } from "react-native";
 import { UserFacingError } from "@/shared/lib/errors";
 import { createSubscription } from "./api";
@@ -20,12 +21,25 @@ function loadCheckoutScript(): Promise<RazorpayConstructor> {
   });
 }
 
-/** Opens Razorpay Checkout (web only for now — the Play Store build will use
- * Google Play Billing). Resolves "paid" once the payment goes through,
- * "closed" if the user closes it. The subscription only shows as active once
- * Razorpay's webhook has reached the server — the caller polls for that. */
-export async function openCheckout(): Promise<"paid" | "closed"> {
-  if (Platform.OS !== "web") throw new UserFacingError(t("ufe.subscribeOnWeb"));
+/** Where the monthly plan can be bought. Play doesn't allow selling it
+ * outside Google Play Billing, so in the phone app only tester builds
+ * (EXPO_PUBLIC_TESTER_CHECKOUT=1, closed-testing profile) offer Razorpay.
+ * shortcut: Razorpay on Android for testers only; replace with Play Billing before production. */
+export const CAN_BUY = Platform.OS === "web" || process.env.EXPO_PUBLIC_TESTER_CHECKOUT === "1";
+
+/** Opens Razorpay Checkout. Resolves "paid" once the payment goes through,
+ * "closed" if the user closes it — in the phone app, "unknown" when the
+ * payment page is closed, since it can't report back. The subscription only
+ * shows as active once Razorpay's webhook has reached the server — the caller
+ * polls for that. */
+export async function openCheckout(): Promise<"paid" | "closed" | "unknown"> {
+  if (!CAN_BUY) throw new UserFacingError(t("ufe.subscribeOnWeb"));
+  if (Platform.OS !== "web") {
+    const { shortUrl } = await createSubscription();
+    if (!shortUrl) throw new UserFacingError(t("ufe.paymentPageFailed"));
+    await WebBrowser.openBrowserAsync(shortUrl);
+    return "unknown";
+  }
   const [Razorpay, { subscriptionId, keyId, email }] = await Promise.all([loadCheckoutScript(), createSubscription()]);
   return new Promise((resolve) => {
     const checkout = new Razorpay({

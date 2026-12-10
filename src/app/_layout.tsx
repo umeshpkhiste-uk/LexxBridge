@@ -91,10 +91,10 @@ function RootNavigator() {
         if (lockMethod) await rememberLockedAccount(session.user.id);
         return biometricOn || lockMethod ? "locked" : "unlocked";
       }
-      // Logged out earlier with a PIN / pattern set: ask for it instead of
-      // the password.
+      // Logged out earlier with a PIN / pattern or fingerprint/face login set:
+      // ask for only that, not the password page.
       const userId = await getSavedLoginUser();
-      if (userId && (await getAppLockMethod(userId))) {
+      if (userId && ((await getAppLockMethod(userId)) || (await isBiometricEnabledFor(userId)))) {
         setSavedUserId(userId);
         return "login";
       }
@@ -142,7 +142,7 @@ function RootNavigator() {
     return () => subscription.remove();
   }, [session, isPasswordRecovery]);
 
-  // Logging out during this run: if a PIN / pattern is set, go straight to
+  // Logging out during this run: if a PIN / pattern or fingerprint/face login is set, go straight to
   // the lock screen (log back in with it) instead of the login page.
   const previousUserId = useRef<string | null>(null);
   useEffect(() => {
@@ -153,7 +153,7 @@ function RootNavigator() {
     let active = true;
     getSavedLoginUser()
       .then(async (userId) => {
-        if (!active || !userId || !(await getAppLockMethod(userId))) return;
+        if (!active || !userId || !((await getAppLockMethod(userId)) || (await isBiometricEnabledFor(userId)))) return;
         setSavedUserId(userId);
         setLockState("login");
       })

@@ -550,7 +550,9 @@ export default function ChatScreen() {
           );
         }}
         ListEmptyComponent={
-          <View style={[styles.empty, { transform: [{ scaleY: -1 }] }]}>
+          // No own flip: the inverted list already counter-flips this per platform
+          // (scale -1 on Android, scaleY -1 elsewhere); a scaleY here mirrored it on Android.
+          <View style={styles.empty}>
             <View style={[styles.emptyCard, { backgroundColor: colors.surface, borderRadius: radius.lg }]}>
               <Ionicons name="lock-closed-outline" size={18} color={colors.accent} />
               <Text style={[typography.caption, { color: colors.textSecondary, textAlign: "center" }]}>

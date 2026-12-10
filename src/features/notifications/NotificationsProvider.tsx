@@ -7,6 +7,7 @@ import { toDateParam } from "@/shared/lib/format";
 import { supabase } from "@/shared/lib/supabase";
 import { getMyProfile } from "@/features/profile/api";
 import { getActiveConversation } from "./activeChat";
+import { pushData } from "./pushData";
 import { notificationBody, notificationTitle } from "./notificationText";
 import { Notifications } from "./notificationsModule";
 import { askForExactAlarmsOnce, configureNotifications, ensurePermission, isPushActive, presentNow, registerPushToken, syncCalendarReminders } from "./device";
@@ -88,7 +89,7 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
 
     const tapped = N.addNotificationResponseReceivedListener((response) => {
       N.clearLastNotificationResponse();
-      openFromNotification(response.notification.request.content.data as Record<string, unknown>);
+      openFromNotification(pushData(response.notification));
     });
     // Opened the app by tapping a notification while it was closed.
     // Cleared once handled: it's kept until then, so signing out and back in
@@ -96,13 +97,13 @@ export function NotificationsProvider({ children }: PropsWithChildren) {
     const last = N.getLastNotificationResponse();
     if (last) {
       N.clearLastNotificationResponse();
-      openFromNotification(last.notification.request.content.data as Record<string, unknown>);
+      openFromNotification(pushData(last.notification));
     }
 
     // Payment reminders show a richer in-app confirm instead of their OS
     // banner (suppressed in device.ts) while the app is foregrounded.
     const received = N.addNotificationReceivedListener((notification) => {
-      const data = notification.request.content.data as Record<string, unknown> | undefined;
+      const data = pushData(notification);
       if (data?.kind === "payment") handlePaymentReminderReceived(data);
     });
 

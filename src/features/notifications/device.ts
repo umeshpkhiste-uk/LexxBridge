@@ -8,6 +8,7 @@ import { t } from "@/shared/i18n/instance";
 import { confirmAlert } from "@/shared/lib/alert";
 import { supabase } from "@/shared/lib/supabase";
 import { getActiveConversation } from "./activeChat";
+import { pushData } from "./pushData";
 import { Notifications } from "./notificationsModule";
 import { buildReminders, ReminderSourceItem } from "./reminders";
 
@@ -35,7 +36,7 @@ export function configureNotifications() {
   configured = true;
   Notifications.setNotificationHandler({
     handleNotification: async (notification) => {
-      const data = notification.request.content.data;
+      const data = pushData(notification);
       const isPayment = data?.kind === "payment";
       // A push for the chat being read right now: it's already on screen.
       const isOpenChat = data?.type === "new_message" && !!data.conversation_id && data.conversation_id === getActiveConversation();

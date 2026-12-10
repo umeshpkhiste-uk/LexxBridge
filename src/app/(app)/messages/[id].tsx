@@ -174,18 +174,14 @@ export default function ChatScreen() {
   // Back from the background (phone locked, another app): the live
   // connection drops meanwhile and doesn't replay what it missed, so messages
   // sent in that time only appeared after leaving and reopening the chat.
+  // Reloading alone left the dead connection in place, so later messages and
+  // read ticks still didn't arrive: rerun the load effect to reconnect too.
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
-      if (state !== "active") return;
-      listMessages(id)
-        .then((rows) => {
-          rows.forEach(upsert);
-          if (rows.some((m) => m.sender_id !== myId && !m.read_at)) markConversationRead(id).catch(() => {});
-        })
-        .catch(() => {});
+      if (state === "active") setAttempt((n) => n + 1);
     });
     return () => sub.remove();
-  }, [id, myId, upsert]);
+  }, []);
 
   const retryLoad = () => {
     setError(null);

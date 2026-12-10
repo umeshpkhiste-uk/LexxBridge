@@ -824,7 +824,6 @@
     "connectionsCount": "Connections ({{count}})",
     "messages": "Messages",
     "messagesCount": "Messages ({{count}})",
-    "feedEmptyConnect": "Your feed shows posts from you and advocates you're connected with. Connect with colleagues to see their posts here.",
     "feedEmpty": "No posts yet. Tap New Post to share the first one.",
     "findColleagues": "Find colleagues",
     "searchPlaceholder": "Search connections & advocates by name, city…",

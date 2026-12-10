@@ -484,11 +484,7 @@ export default function NetworkScreen() {
           ) : segment === "feed" ? (
             <>
               {feed.length === 0
-                ? emptyText(
-                    accepted.length === 0
-                      ? t("net.feedEmptyConnect")
-                      : t("net.feedEmpty"),
-                  )
+                ? emptyText(t("net.feedEmpty"))
                 : null}
               {feed.length === 0 && accepted.length === 0 ? (
                 <View style={{ alignItems: "center" }}>

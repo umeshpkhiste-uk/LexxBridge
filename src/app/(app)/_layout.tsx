@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { Platform } from "react-native";
 import { getAppLockMethod } from "@/features/applock/appLock";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { isBiometricEnabledFor } from "@/features/biometric/biometric";
 import { confirmAlert } from "@/shared/lib/alert";
 import { NotificationsProvider } from "@/features/notifications/NotificationsProvider";
 import { getMyProfile } from "@/features/profile/api";
@@ -25,7 +26,9 @@ export default function AppLayout() {
         if (!profile.onboarding_completed_at) return router.replace("/(app)/basic-info?onboarding=1");
         // Once set up, offer a 6-digit MPIN (then fingerprint) a single time,
         // so later opens skip the password. Phones only: web has no keychain.
-        if (Platform.OS === "web" || !userId || (await getAppLockMethod(userId))) return;
+        // Not when fingerprint/face login is already on: one lock is enough.
+        if (Platform.OS === "web" || !userId) return;
+        if ((await getAppLockMethod(userId)) || (await isBiometricEnabledFor(userId))) return;
         const key = `mpin.prompted.${userId}`;
         if (await SecureStore.getItemAsync(key)) return;
         await SecureStore.setItemAsync(key, "1");

@@ -38,6 +38,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Home: the Calendar heading has an arrow, like Today's Schedule, to hide or show the month calendar. It starts expanded.
 - New meeting: the meeting type is now a dropdown that opens under the field, instead of a row of options scrolling sideways.
 - Clients: saving a new client now shows a "Client added" confirmation and opens Cases → Clients, instead of jumping to a new case.
 - Notifications: tapping a notification opens it and clears it from the Notifications list.

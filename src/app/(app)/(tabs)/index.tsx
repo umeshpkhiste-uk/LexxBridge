@@ -99,6 +99,7 @@ export default function HomeScreen() {
   });
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [search, setSearch] = useState("");
+  const [calendarOpen, setCalendarOpen] = useState(true);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
   const [menuCase, setMenuCase] = useState<CaseSummary | null>(null);
   const [menuAnchor, setMenuAnchor] = useState<MenuAnchor | null>(null);
@@ -427,11 +428,13 @@ export default function HomeScreen() {
           <>
             <SectionHeader
               title={t("tabs.calendar")}
+              open={calendarOpen}
+              onToggle={() => setCalendarOpen((open) => !open)}
               colors={colors}
               typography={typography}
               spacing={spacing}
             />
-            <HomeMonthCalendar />
+            <HomeMonthCalendar calendarOpen={calendarOpen} />
           </>
         ) : null}
 
@@ -525,7 +528,7 @@ type Theme = ReturnType<typeof useTheme>;
 
 /** The month calendar (same as the Calendar page) in a card, with the
  * picked day's hearings, meetings and tasks listed right below it. */
-function HomeMonthCalendar() {
+function HomeMonthCalendar({ calendarOpen }: { calendarOpen: boolean }) {
   const { colors, spacing, radius } = useTheme();
   const [visibleMonth, setVisibleMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedDate, setSelectedDate] = useState(() => startOfDay(new Date()));
@@ -565,17 +568,19 @@ function HomeMonthCalendar() {
 
   return (
     <View style={[styles.calendarCard, { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md }]}>
-      <MonthCalendar
-        visibleMonth={visibleMonth}
-        selectedDate={selectedDate}
-        items={items}
-        onSelectDate={setSelectedDate}
-        onChangeMonth={changeMonth}
-        onToday={() => {
-          setSelectedDate(startOfDay(today));
-          setVisibleMonth(new Date(today.getFullYear(), today.getMonth(), 1));
-        }}
-      />
+      {calendarOpen ? (
+        <MonthCalendar
+          visibleMonth={visibleMonth}
+          selectedDate={selectedDate}
+          items={items}
+          onSelectDate={setSelectedDate}
+          onChangeMonth={changeMonth}
+          onToday={() => {
+            setSelectedDate(startOfDay(today));
+            setVisibleMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+          }}
+        />
+      ) : null}
       <DayAgenda
         selectedDate={selectedDate}
         items={items}
@@ -593,19 +598,35 @@ function HomeMonthCalendar() {
 function SectionHeader({
   title,
   action,
+  open,
+  onToggle,
   colors,
   typography,
   spacing,
 }: {
   title: string;
   action?: { label: string; onPress: () => void };
+  /** With onToggle: an arrow, like Today's Schedule, hides/shows the section. */
+  open?: boolean;
+  onToggle?: () => void;
   colors: Theme["colors"];
   typography: Theme["typography"];
   spacing: Theme["spacing"];
 }) {
   return (
     <View style={[styles.sectionHeader, { marginTop: spacing.xl, marginBottom: spacing.md }]}>
-      <Text style={[typography.title, { color: colors.textPrimary }]}>{title}</Text>
+      {onToggle ? (
+        <Pressable
+          onPress={onToggle}
+          accessibilityState={{ expanded: open }}
+          style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}
+        >
+          <Text style={[typography.title, { color: colors.textPrimary }]}>{title}</Text>
+          <Ionicons name={open ? "chevron-down" : "chevron-forward"} size={20} color={colors.textPrimary} />
+        </Pressable>
+      ) : (
+        <Text style={[typography.title, { color: colors.textPrimary }]}>{title}</Text>
+      )}
       {action ? (
         <Pressable onPress={action.onPress} hitSlop={8} style={{ minHeight: 44, justifyContent: "center", paddingLeft: 12 }}>
           <Text style={[typography.bodyStrong, { color: colors.textSecondary }]}>{action.label}</Text>

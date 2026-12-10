@@ -38,6 +38,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Notifications: tapping a notification opens it and clears it from the Notifications list.
 - Network feed: posts and comments from every advocate now show in the feed, not only from people you are connected with. Blocked advocates stay hidden.
 - With fingerprint/face login already on, the app no longer also asks you to set up a 6-digit MPIN.
 - Chat: tapping a message notification while that chat was open opened it a second time, so Back had to be pressed twice.

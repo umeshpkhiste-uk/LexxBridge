@@ -20,8 +20,8 @@ export async function listNotifications(): Promise<NotificationRow[]> {
   return data as NotificationRow[];
 }
 
-export async function markNotificationRead(id: string): Promise<void> {
-  const { error } = await supabase.from("notifications").update({ is_read: true }).eq("id", id);
+export async function deleteNotification(id: string): Promise<void> {
+  const { error } = await supabase.from("notifications").delete().eq("id", id);
   if (error) throw new Error(error.message);
 }
 

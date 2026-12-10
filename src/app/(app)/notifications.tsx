@@ -7,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import {
   listNotifications,
   markAllNotificationsRead,
-  markNotificationRead,
+  deleteNotification,
   NotificationRow,
 } from "@/features/notifications/api";
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
@@ -63,7 +63,9 @@ export default function NotificationsScreen() {
   );
 
   const handlePress = (notification: NotificationRow) => {
-    if (!notification.is_read) markNotificationRead(notification.id).catch(() => {});
+    // Opened notifications are cleared from the list.
+    setNotifications((list) => list?.filter((n) => n.id !== notification.id) ?? null);
+    deleteNotification(notification.id).catch(() => {});
     handleNotificationPress(notification);
   };
 

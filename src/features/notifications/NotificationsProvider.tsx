@@ -30,7 +30,12 @@ function openFromNotification(data: Record<string, unknown> | undefined) {
     return;
   }
   if (data.kind === "verification") return router.push("/(app)/verification");
-  if (typeof data.conversation_id === "string") return router.push(`/(app)/messages/${data.conversation_id}`);
+  if (typeof data.conversation_id === "string") {
+    // Pushing a second copy of the chat on screen made Back need two taps.
+    const open = getActiveConversation();
+    if (open === data.conversation_id) return;
+    return open ? router.replace(`/(app)/messages/${data.conversation_id}`) : router.push(`/(app)/messages/${data.conversation_id}`);
+  }
   if (typeof data.post_id === "string") return router.push(`/(app)/posts/${data.post_id}`);
   if (typeof data.actor_id === "string") return router.push(`/(app)/network/${data.actor_id}`);
   router.push("/(app)/notifications");

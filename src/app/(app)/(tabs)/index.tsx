@@ -582,6 +582,7 @@ function HomeMonthCalendar({ calendarOpen }: { calendarOpen: boolean }) {
         />
       ) : null}
       <DayAgenda
+        flush={!calendarOpen}
         selectedDate={selectedDate}
         items={items}
         isLoading={isLoading}

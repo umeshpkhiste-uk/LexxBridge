@@ -37,12 +37,15 @@ export function DayAgenda({
   isLoading,
   error,
   onRetry,
+  flush,
 }: {
   selectedDate: Date;
   items: AgendaItem[];
   isLoading: boolean;
   error: string | null;
   onRetry: () => void;
+  /** Nothing above it in its card (the calendar is hidden): no top gap. */
+  flush?: boolean;
 }) {
   const { colors, spacing, radius, typography } = useTheme();
   const { t } = useTranslation();
@@ -56,7 +59,7 @@ export function DayAgenda({
 
   return (
     <View>
-      <View style={[styles.header, { marginTop: spacing.lg }]}>
+      <View style={[styles.header, { marginTop: flush ? 0 : spacing.lg }]}>
         <Pressable onPress={() => setIsOpen((open) => !open)} style={{ flexDirection: "row", alignItems: "center", gap: spacing.md }}>
           <Text style={[typography.title, { color: colors.textPrimary }]}>{title}</Text>
           <Ionicons name={isOpen ? "chevron-down" : "chevron-forward"} size={20} color={colors.textPrimary} />

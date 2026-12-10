@@ -238,6 +238,8 @@
     "nextHearingChange": "पुढील सुनावणी {{date}}, बदला"
   },
   "clientForm": {
+    "added": "क्लायंट जोडला",
+    "addedBody": "{{name}} तुमच्या क्लायंट्समध्ये जोडला गेला आहे.",
     "nameRequired": "क्लायंटचे नाव आवश्यक आहे",
     "mobileInvalid": "वैध मोबाइल नंबर टाका, किंवा रिकामे ठेवा",
     "photoNotSaved": "फोटो सेव्ह झाला नाही",

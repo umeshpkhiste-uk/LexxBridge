@@ -238,6 +238,8 @@
     "nextHearingChange": "Next hearing {{date}}, change"
   },
   "clientForm": {
+    "added": "Client added",
+    "addedBody": "{{name}} has been added to your clients.",
     "nameRequired": "Client name is required",
     "mobileInvalid": "Enter a valid mobile number, or leave it blank",
     "photoNotSaved": "Photo not saved",

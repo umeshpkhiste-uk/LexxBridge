@@ -1,6 +1,5 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { createMeeting, getMeeting, MeetingType, updateMeeting } from "@/features/meetings/api";
 import { friendlyErrorMessage } from "@/shared/lib/errors";
@@ -8,7 +7,7 @@ import { Button } from "@/shared/ui/Button";
 import { DateField } from "@/shared/ui/DateField";
 import { ErrorNotice } from "@/shared/ui/ErrorNotice";
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
-import { SegmentedControl } from "@/shared/ui/SegmentedControl";
+import { SelectField } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
 import { LoadState } from "@/shared/ui/LoadState";
 import { useTheme } from "@/shared/ui/theme";
@@ -27,7 +26,7 @@ export default function NewMeetingScreen() {
   const { caseId, clientId, id } = useLocalSearchParams<{ caseId?: string; clientId?: string; id?: string }>();
   const isEdit = !!id;
   const [loaded, setLoaded] = useState(!isEdit);
-  const { colors, spacing } = useTheme();
+  const { spacing } = useTheme();
   const { t } = useTranslation();
   const now = new Date();
 
@@ -109,14 +108,12 @@ export default function NewMeetingScreen() {
   return (
     <ScreenContainer scroll>
       <Stack.Screen options={{ title: isEdit ? t("meeting.edit") : t("header.newMeeting") }} />
-      <Text style={{ color: colors.textSecondary, fontSize: 13, fontWeight: "600", marginBottom: spacing.xs }}>
-        {t("meeting.type")}
-      </Text>
-      <SegmentedControl
-        segments={MEETING_TYPES.map((m) => ({ key: m.key, label: t(m.label) }))}
+      <SelectField<MeetingType>
+        label={t("meeting.type")}
+        icon="people-outline"
         value={meetingType}
-        onChange={(key) => setMeetingType(key as MeetingType)}
-        scrollable
+        options={MEETING_TYPES.map((m) => ({ value: m.key, label: t(m.label) }))}
+        onChange={setMeetingType}
       />
       <DateField label={t("hearingForm.dateTime")} value={meetingAt} onChange={setMeetingAt} mode="datetime" />
       <TextField label={t("meeting.location")} placeholder={t("meeting.locationPh")} value={location} onChangeText={setLocation} />

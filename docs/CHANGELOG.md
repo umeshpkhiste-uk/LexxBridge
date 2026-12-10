@@ -38,6 +38,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- New meeting: the meeting type is now a dropdown that opens under the field, instead of a row of options scrolling sideways.
 - Clients: saving a new client now shows a "Client added" confirmation and opens Cases → Clients, instead of jumping to a new case.
 - Notifications: tapping a notification opens it and clears it from the Notifications list.
 - Network feed: posts and comments from every advocate now show in the feed, not only from people you are connected with. Blocked advocates stay hidden.

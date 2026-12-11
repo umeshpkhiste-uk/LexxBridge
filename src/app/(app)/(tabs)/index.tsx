@@ -12,8 +12,6 @@ import { MonthCalendar } from "@/features/calendar/MonthCalendar";
 import { CaseSummary, deleteCase, listCases } from "@/features/cases/api";
 import { downloadCaseHandoverPdf } from "@/features/cases/caseHandover";
 import { listUpcomingHearings, UpcomingHearing } from "@/features/hearings/api";
-import { ConversationSummary, listConversations } from "@/features/messaging/api";
-import { OnlineDot } from "@/features/presence/OnlineDot";
 import { getMyProfile } from "@/features/profile/api";
 import { countUnreadNotifications } from "@/features/notifications/api";
 import { getPendingByCase } from "@/features/transactions/api";
@@ -26,8 +24,7 @@ import { SheetAction } from "@/shared/ui/ActionSheet";
 import { ContextMenu, measureAnchor, MenuAnchor } from "@/shared/ui/ContextMenu";
 import { useAppWidth } from "@/shared/ui/appFrame";
 import { ErrorView, LoadingView } from "@/shared/ui/LoadState";
-import { RemoteImage } from "@/shared/ui/RemoteImage";
-import { dateLocale, t as tr } from "@/shared/i18n/instance";
+import { dateLocale } from "@/shared/i18n/instance";
 import { dataLabel } from "@/shared/i18n/dataLabels";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
@@ -56,15 +53,6 @@ function groupByDay(hearings: UpcomingHearing[]): { key: string; date: Date; hea
   return [...groups.values()];
 }
 
-/** "10:42 am" today, "Yesterday", otherwise "24 Sep". */
-function formatMessageTime(iso: string) {
-  const date = new Date(iso);
-  const days = Math.round((startOfDay(new Date()).getTime() - startOfDay(date).getTime()) / 86_400_000);
-  if (days === 0) return date.toLocaleTimeString(dateLocale(), { hour: "numeric", minute: "2-digit" });
-  if (days === 1) return tr("common.yesterday");
-  return date.toLocaleDateString(dateLocale(), { day: "numeric", month: "short" });
-}
-
 /** Upcoming hearings first (soonest on top), then cases with no date set. */
 function sortByNextHearing(cases: CaseSummary[]): CaseSummary[] {
   const today = startOfDay(new Date()).getTime();
@@ -87,15 +75,13 @@ export default function HomeScreen() {
   const [cases, setCases] = useState<CaseSummary[]>([]);
   const [pendingByCase, setPendingByCase] = useState<Record<string, number>>({});
   const [upcoming, setUpcoming] = useState<UpcomingHearing[]>([]);
-  const [unreadChats, setUnreadChats] = useState<ConversationSummary[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   // Sections that failed to load, so an advocate is never told "no hearings"
   // when they simply couldn't be fetched.
-  const [loadErrors, setLoadErrors] = useState<{ today: string | null; hearings: string | null; cases: string | null; chats: string | null }>({
+  const [loadErrors, setLoadErrors] = useState<{ today: string | null; hearings: string | null; cases: string | null }>({
     today: null,
     hearings: null,
     cases: null,
-    chats: null,
   });
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [search, setSearch] = useState("");
@@ -117,8 +103,7 @@ export default function HomeScreen() {
       listCases(),
       getPendingByCase(),
       listUpcomingHearings({ from: startOfDay(today), to: endOfDay(new Date(today.getTime() + UPCOMING_DAYS_AHEAD * 86_400_000)) }),
-      listConversations(),
-    ]).then(([profile, agenda, caseList, pending, hearings, conversations]) => {
+    ]).then(([profile, agenda, caseList, pending, hearings]) => {
       if (profile.status === "fulfilled") setName(profile.value.full_name);
       // Like upcoming hearings and reminders: a cancelled or adjourned hearing,
       // or anything on a handed-over case, isn't on today's schedule.
@@ -127,13 +112,12 @@ export default function HomeScreen() {
       if (caseList.status === "fulfilled") setCases(caseList.value);
       if (pending.status === "fulfilled") setPendingByCase(pending.value);
       if (hearings.status === "fulfilled") setUpcoming(hearings.value);
-      if (conversations.status === "fulfilled") setUnreadChats(conversations.value.filter((c) => c.unreadCount > 0));
 
       const errorOf = (result: PromiseSettledResult<unknown>) =>
         result.status === "rejected" ? friendlyErrorMessage(result.reason) : null;
-      setLoadErrors({ today: errorOf(agenda), hearings: errorOf(hearings), cases: errorOf(caseList), chats: errorOf(conversations) });
+      setLoadErrors({ today: errorOf(agenda), hearings: errorOf(hearings), cases: errorOf(caseList) });
 
-      const failures = [profile, agenda, caseList, pending, hearings, conversations].filter((r) => r.status === "rejected");
+      const failures = [profile, agenda, caseList, pending, hearings].filter((r) => r.status === "rejected");
       if (failures.length > 0) console.warn("Home: some sections failed to load", failures.map((f) => f.reason));
     });
   }, []);
@@ -434,87 +418,7 @@ export default function HomeScreen() {
               typography={typography}
               spacing={spacing}
             />
-            <HomeMonthCalendar calendarOpen={calendarOpen} />
-          </>
-        ) : null}
-
-        {/* Unread messages */}
-        {!search ? (
-          <>
-            <SectionHeader
-              title={t("home.unreadMessages")}
-              action={{ label: t("home.allMessages"), onPress: () => router.push("/(app)/(tabs)/network?segment=messages") }}
-              colors={colors}
-              typography={typography}
-              spacing={spacing}
-            />
-            {isLoading ? (
-              <LoadingView />
-            ) : loadErrors.chats && unreadChats.length === 0 ? (
-              <ErrorView message={loadErrors.chats} onRetry={retryLoad} />
-            ) : unreadChats.length === 0 ? (
-              <View style={[styles.emptyMessages, { padding: spacing.lg, borderRadius: radius.lg, backgroundColor: colors.surface }]}>
-                <Ionicons name="checkmark-done-outline" size={22} color={colors.success} />
-                <Text style={[typography.body, { color: colors.textSecondary, marginLeft: spacing.sm }]}>{t("home.noUnread")}</Text>
-              </View>
-            ) : (
-              <View style={{ backgroundColor: colors.surface, borderRadius: radius.lg, paddingHorizontal: spacing.md }}>
-                {unreadChats.map((chat, i) => (
-                  <Pressable
-                    key={chat.id}
-                    onPress={() => router.push(`/(app)/messages/${chat.id}`)}
-                    style={({ pressed }) => [
-                      styles.messageRow,
-                      {
-                        paddingVertical: spacing.md,
-                        borderTopWidth: i === 0 ? 0 : StyleSheet.hairlineWidth * 2,
-                        borderTopColor: colors.border,
-                        opacity: pressed ? 0.7 : 1,
-                      },
-                    ]}
-                  >
-                    <View>
-                      {chat.otherParty.profile_photo_url ? (
-                        <RemoteImage
-                          uri={chat.otherParty.profile_photo_url}
-                          style={[styles.avatar, { backgroundColor: colors.surfaceAlt }]}
-                          fallback={
-                            <Text style={[typography.bodyStrong, { color: colors.brand }]}>
-                              {chat.otherParty.full_name.charAt(0).toUpperCase()}
-                            </Text>
-                          }
-                        />
-                      ) : (
-                        <View style={[styles.avatar, { backgroundColor: colors.surfaceAlt }]}>
-                          <Text style={[typography.bodyStrong, { color: colors.brand }]}>
-                            {chat.otherParty.full_name.charAt(0).toUpperCase()}
-                          </Text>
-                        </View>
-                      )}
-                      <OnlineDot userId={chat.otherParty.id} avatarSize={44} />
-                    </View>
-                    <View style={{ flex: 1, marginLeft: spacing.md }}>
-                      <View style={styles.messageTop}>
-                        <Text style={[typography.bodyStrong, { color: colors.textPrimary, flexShrink: 1 }]} numberOfLines={1}>
-                          {chat.otherParty.full_name}
-                        </Text>
-                        <Text style={[typography.caption, { color: colors.textSecondary, marginLeft: spacing.sm }]}>
-                          {formatMessageTime(chat.last_message_at)}
-                        </Text>
-                      </View>
-                      <View style={[styles.messageTop, { marginTop: 2 }]}>
-                        <Text style={[typography.body, { color: colors.textPrimary, flex: 1 }]} numberOfLines={1}>
-                          {chat.lastMessage?.is_deleted ? t("common.messageDeleted") : (chat.lastMessage?.content ?? "")}
-                        </Text>
-                        <View style={[styles.unreadPill, { backgroundColor: colors.brandFill, marginLeft: spacing.sm }]}>
-                          <Text style={styles.badgeText}>{chat.unreadCount > 99 ? "99+" : chat.unreadCount}</Text>
-                        </View>
-                      </View>
-                    </View>
-                  </Pressable>
-                ))}
-              </View>
-            )}
+            {calendarOpen ? <HomeMonthCalendar /> : null}
           </>
         ) : null}
       </ScrollView>
@@ -528,7 +432,7 @@ type Theme = ReturnType<typeof useTheme>;
 
 /** The month calendar (same as the Calendar page) in a card, with the
  * picked day's hearings, meetings and tasks listed right below it. */
-function HomeMonthCalendar({ calendarOpen }: { calendarOpen: boolean }) {
+function HomeMonthCalendar() {
   const { colors, spacing, radius } = useTheme();
   const [visibleMonth, setVisibleMonth] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [selectedDate, setSelectedDate] = useState(() => startOfDay(new Date()));
@@ -568,21 +472,18 @@ function HomeMonthCalendar({ calendarOpen }: { calendarOpen: boolean }) {
 
   return (
     <View style={[styles.calendarCard, { backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.md }]}>
-      {calendarOpen ? (
-        <MonthCalendar
-          visibleMonth={visibleMonth}
-          selectedDate={selectedDate}
-          items={items}
-          onSelectDate={setSelectedDate}
-          onChangeMonth={changeMonth}
-          onToday={() => {
-            setSelectedDate(startOfDay(today));
-            setVisibleMonth(new Date(today.getFullYear(), today.getMonth(), 1));
-          }}
-        />
-      ) : null}
+      <MonthCalendar
+        visibleMonth={visibleMonth}
+        selectedDate={selectedDate}
+        items={items}
+        onSelectDate={setSelectedDate}
+        onChangeMonth={changeMonth}
+        onToday={() => {
+          setSelectedDate(startOfDay(today));
+          setVisibleMonth(new Date(today.getFullYear(), today.getMonth(), 1));
+        }}
+      />
       <DayAgenda
-        flush={!calendarOpen}
         selectedDate={selectedDate}
         items={items}
         isLoading={isLoading}
@@ -849,7 +750,6 @@ function CaseCard({
 }
 
 const styles = StyleSheet.create({
-  badgeText: { color: "#FFFFFF", fontSize: 10, fontWeight: "700" },
   search: { flexDirection: "row", alignItems: "center" },
   titleRow: { flexDirection: "row", alignItems: "center" },
   bell: { padding: 6, marginLeft: 8 },
@@ -880,9 +780,4 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   detailRow: { flexDirection: "row", alignItems: "center", gap: 6 },
-  emptyMessages: { flexDirection: "row", alignItems: "center" },
-  messageRow: { flexDirection: "row", alignItems: "center" },
-  messageTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  avatar: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-  unreadPill: { minWidth: 20, height: 20, borderRadius: 10, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 },
 });

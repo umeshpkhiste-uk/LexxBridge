@@ -38,8 +38,9 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Home: the Unread Messages section is removed; new messages show in the Notifications bell and the Messages tab.
 - Log in: with fingerprint/face login or an MPIN set, the login screen shows only that option. "Use password" or "Forgot PIN" still leads to the email login.
-- Home: the Calendar heading has an arrow, like Today's Schedule, to hide or show the month calendar. It starts expanded. With the calendar hidden, Today's Schedule sits neatly at the top of its card.
+- Home: the Calendar heading has an arrow, like Today's Schedule, to hide or show the month calendar. It starts expanded. Today's Schedule hides and shows with it.
 - New meeting: the meeting type is now a dropdown that opens under the field, instead of a row of options scrolling sideways.
 - Clients: saving a new client now shows a "Client added" confirmation and opens Cases → Clients, instead of jumping to a new case.
 - Notifications: tapping a notification opens it and clears it from the Notifications list.

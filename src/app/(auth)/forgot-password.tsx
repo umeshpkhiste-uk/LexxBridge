@@ -5,17 +5,22 @@ import { Controller, useForm } from "react-hook-form";
 import { Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { requestPasswordReset } from "@/features/auth/api";
+import { confirmAlert } from "@/shared/lib/alert";
 import { ForgotPasswordValues, forgotPasswordSchema } from "@/features/auth/schemas";
 import { Button } from "@/shared/ui/Button";
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { TextField } from "@/shared/ui/TextField";
 import { useTheme } from "@/shared/ui/theme";
 
+function backToSignIn() {
+  if (router.canGoBack()) router.back();
+  else router.replace("/(auth)");
+}
+
 export default function ForgotPasswordScreen() {
   const { colors, spacing, typography } = useTheme();
   const { t } = useTranslation();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [sent, setSent] = useState(false);
 
   const {
     control,
@@ -37,7 +42,8 @@ export default function ForgotPasswordScreen() {
     setIsSubmitting(true);
     await requestPasswordReset(values.email);
     setIsSubmitting(false);
-    setSent(true);
+    // Popup, then close this screen: the next step happens in the email, then back on sign-in.
+    confirmAlert(t("forgot.sentTitle"), t("forgot.sent"), [{ text: t("common.ok"), onPress: backToSignIn }]);
   };
 
   return (
@@ -65,15 +71,9 @@ export default function ForgotPasswordScreen() {
         )}
       />
 
-      {sent ? (
-        <Text style={[typography.caption, { color: colors.success, marginBottom: spacing.md }]}>
-          {t("forgot.sent")}
-        </Text>
-      ) : null}
-
       <Button label={t("forgot.send")} onPress={handleSubmit(onSubmit)} loading={isSubmitting} />
 
-      <Button label={t("forgot.back")} variant="ghost" onPress={() => router.back()} />
+      <Button label={t("forgot.back")} variant="ghost" onPress={backToSignIn} />
     </ScreenContainer>
   );
 }

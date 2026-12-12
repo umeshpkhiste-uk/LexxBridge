@@ -74,8 +74,14 @@ biometric re-login later (see below).
 
 ```ts
 if (Platform.OS === "web" && typeof window !== "undefined") return `${window.location.origin}/${path}`;
-return `lexxbridge://${path}`;
+return `https://lexxbridge.app/${path}`;
 ```
+
+Both email links land on the website, which works on any device (a `lexxbridge://` link opened
+on a computer did nothing). The site never stays signed in from them: `/verify-email` confirms
+the email without signing the browser in (`consumeAuthDeepLink`), and `/reset-password` signs
+out after saving. Both then say "close this browser and sign in on the app", with an Open
+LexxBridge app button on phone browsers.
 
 `src/shared/lib/authDeepLink.ts`'s `consumeAuthDeepLink()` is what actually turns the incoming
 `lexxbridge://<path>?code=...` URL into a session, via

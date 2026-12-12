@@ -1,5 +1,5 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
-import { Link, router, useLocalSearchParams } from "expo-router";
+import { Link, router } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, NativeScrollEvent, NativeSyntheticEvent, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";
@@ -33,7 +33,6 @@ const SOCIAL: { provider: SocialProvider; icon: keyof typeof Ionicons.glyphMap; 
 export default function WelcomeScreen() {
   const { colors, spacing, radius, typography } = useTheme();
   const { t } = useTranslation();
-  const { justSignedUp } = useLocalSearchParams<{ justSignedUp?: string }>();
   const { deepLinkError, clearDeepLinkError } = useAuth();
   // Phone width, or the app's centred column on the web.
   const width = useAppWidth();
@@ -178,23 +177,6 @@ export default function WelcomeScreen() {
                 <Text style={[typography.caption, { color: colors.accent, fontWeight: "600" }]}>{t("welcome.requestNewLink")}</Text>
               </Link>
             </View>
-          </View>
-        ) : null}
-        {justSignedUp ? (
-          <View
-            style={{
-              flexDirection: "row",
-              alignItems: "flex-start",
-              gap: spacing.sm,
-              backgroundColor: colors.surfaceAlt,
-              borderRadius: radius.lg,
-              padding: spacing.md,
-            }}
-          >
-            <Ionicons name="mail-outline" size={20} color={colors.brand} />
-            <Text style={[typography.caption, { color: colors.textPrimary, flex: 1 }]}>
-              {t("welcome.accountCreated")}
-            </Text>
           </View>
         ) : null}
         <SignInForm />

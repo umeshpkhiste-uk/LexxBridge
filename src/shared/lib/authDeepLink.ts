@@ -1,4 +1,5 @@
 import * as Linking from "expo-linking";
+import { Platform } from "react-native";
 import { authErrorMessage, NETWORK_ERROR_MESSAGE } from "./errors";
 import { supabase } from "./supabase";
 
@@ -29,7 +30,11 @@ const linkFailure = (error: Parameters<typeof authErrorMessage>[0]) =>
 export async function consumeAuthDeepLink(url: string | null): Promise<string | null> {
   if (!url) return null;
 
-  const { queryParams } = Linking.parse(url);
+  const { path, queryParams } = Linking.parse(url);
+  // A sign-up confirmation link opened in a browser: confirm the email, but
+  // never sign the browser in — the account is used in the app, and the
+  // verify-email screen says so.
+  const browserConfirm = Platform.OS === "web" && path === "verify-email";
 
   // Supabase redirects here with ?error_code=otp_expired (etc.) when the
   // token was already used or expired — say so instead of showing nothing.
@@ -51,8 +56,14 @@ export async function consumeAuthDeepLink(url: string | null): Promise<string | 
       console.warn("Failed to verify auth deep link token:", error.message);
       return linkFailure(error);
     }
+    if (browserConfirm) await supabase.auth.signOut({ scope: "local" });
     return null;
   }
+
+  // The server already confirmed the email before redirecting here with a
+  // code; exchanging it would only sign the browser in (and fails anyway
+  // when the sign-up started on another device).
+  if (browserConfirm) return null;
 
   const code = queryParams?.code;
   if (typeof code !== "string") return null;

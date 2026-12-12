@@ -6,6 +6,7 @@ import { Controller, useForm } from "react-hook-form";
 import { Text, View } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";
 import { useTranslation } from "react-i18next";
+import { confirmAlert } from "@/shared/lib/alert";
 import { localizeMessage } from "@/shared/lib/errors";
 import { signUpWithEmail } from "@/features/auth/api";
 import { SignUpValues, signUpSchema } from "@/features/auth/schemas";
@@ -45,12 +46,10 @@ export default function SignUpScreen() {
     }
 
     // Email confirmation is required before sign-in works (see
-    // docs/AUTH.md) — the confirmation link itself still opens
-    // (auth)/verify-email, which exchanges it for a session automatically.
-    // This screen is only the very next step right after submitting the
-    // form, so it lands back on the welcome screen with a reminder, rather
-    // than a separate "check your email" screen.
-    router.replace({ pathname: "/(auth)", params: { justSignedUp: "1" } });
+    // docs/AUTH.md). Say so in a popup, then go to sign-in.
+    confirmAlert(t("signUp.checkEmailTitle"), t("signUp.checkEmailBody"), [
+      { text: t("common.ok"), onPress: () => router.replace("/(auth)") },
+    ]);
   };
 
   return (

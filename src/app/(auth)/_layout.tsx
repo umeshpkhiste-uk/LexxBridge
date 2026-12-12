@@ -1,4 +1,5 @@
 import { Stack } from "expo-router";
+import { Platform } from "react-native";
 import { HeaderBackButton } from "@/shared/ui/HeaderBackButton";
 import { useTheme } from "@/shared/ui/theme";
 
@@ -21,7 +22,8 @@ export default function AuthLayout() {
       <Stack.Screen name="sign-up" options={withBack} />
       <Stack.Screen name="phone-login" options={withBack} />
       <Stack.Screen name="forgot-password" options={withBack} />
-      <Stack.Screen name="verify-email" options={withBack} />
+      {/* In a browser it is a dead end on purpose: the user goes back to the app. */}
+      <Stack.Screen name="verify-email" options={Platform.OS === "web" ? { headerShown: false } : withBack} />
     </Stack>
   );
 }

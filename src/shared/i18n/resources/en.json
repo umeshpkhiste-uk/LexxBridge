@@ -84,7 +84,6 @@
     "lockHintPin": "Your PIN is set on this phone. Log in once with your password and LexxBridge will ask for your PIN from then on.",
     "lockHintPattern": "Your pattern is set on this phone. Log in once with your password and LexxBridge will ask for your pattern from then on.",
     "requestNewLink": "Request a new link",
-    "accountCreated": "Account created. We sent a confirmation link to your email — verify it, then sign in below.",
     "orSignInWith": "Or sign in with",
     "continueWith": "Continue with {{provider}}",
     "smsCode": "Sign in with a code sent by SMS",
@@ -623,11 +622,14 @@
     "agree": "I am 18 or older and agree to the",
     "terms": "Terms & Conditions",
     "and": "and",
-    "haveAccount": "Already have an account?"
+    "haveAccount": "Already have an account?",
+    "checkEmailTitle": "Verify your email",
+    "checkEmailBody": "We've sent a verification link to your registered email address. Open it to verify your email, then sign in to keep using LexxBridge."
   },
   "forgot": {
     "title": "Reset your password",
-    "sent": "If that email has an account, a reset link is on its way.",
+    "sentTitle": "Email sent",
+    "sent": "We've sent a password reset link to your registered email address. Open the email to set a new password.",
     "send": "Send reset link",
     "back": "Back to sign in"
   },
@@ -641,9 +643,8 @@
     "update": "Update password",
     "doneTitle": "Password updated",
     "doneBodyMobile": "Your new password is saved. Close this browser and sign in on the LexxBridge app with your new password.",
-    "doneBodyDesktop": "Your new password is saved. Sign in with your new password.",
-    "openApp": "Open LexxBridge app",
-    "signIn": "Sign in"
+    "doneBodyDesktop": "Your new password is saved. Close this browser and sign in on the LexxBridge app on your phone.",
+    "openApp": "Open LexxBridge app"
   },
   "changePw": {
     "updatedTitle": "Password updated",
@@ -1465,7 +1466,9 @@
   },
   "verifyEmail": {
     "body": "We sent a confirmation link to your email address. Verify it, then sign in to continue.",
-    "button": "Go to sign in"
+    "button": "Go to sign in",
+    "doneTitle": "Email verified",
+    "doneBody": "Your email address is verified. Close this browser and sign in on the LexxBridge app."
   },
   "hearingStatus": {
     "scheduled": "Scheduled",

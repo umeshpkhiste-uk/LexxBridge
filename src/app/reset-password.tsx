@@ -11,6 +11,7 @@ import { Button } from "@/shared/ui/Button";
 import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { TextField } from "@/shared/ui/TextField";
 import { useTheme } from "@/shared/ui/theme";
+import { confirmAlert } from "@/shared/lib/alert";
 import { supabase } from "@/shared/lib/supabase";
 import { isMobileWeb, openApp } from "@/shared/lib/openApp";
 
@@ -63,13 +64,13 @@ export default function ResetPasswordScreen() {
     // sign out and send the advocate back through a normal sign-in with
     // their new password rather than silently keeping them logged in.
     await supabase.auth.signOut();
-    // Web: stay on a "done" screen (still in recovery, so the route stays open) — the account is used in the app, not the browser.
-    if (isWeb) {
-      setDone(true);
-      return;
-    }
-    clearPasswordRecovery();
-    router.replace("/(auth)");
+    const toSignIn = () => {
+      clearPasswordRecovery();
+      router.replace("/(auth)");
+    };
+    // Web: then stay on a "done" screen (still in recovery, so the route stays open) — the account is used in the app, not the browser.
+    confirmAlert(t("reset.doneTitle"), t("reset.updatedPopup"), [{ text: t("common.ok"), onPress: isWeb ? undefined : toSignIn }]);
+    if (isWeb) setDone(true);
   };
 
   if (done) {

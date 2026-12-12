@@ -644,7 +644,8 @@
     "doneTitle": "Password updated",
     "doneBodyMobile": "Your new password is saved. Close this browser and sign in on the LexxBridge app with your new password.",
     "doneBodyDesktop": "Your new password is saved. Close this browser and sign in on the LexxBridge app on your phone.",
-    "openApp": "Open LexxBridge app"
+    "openApp": "Open LexxBridge app",
+    "updatedPopup": "Your password has been updated. Log in to the LexxBridge app with your new password."
   },
   "changePw": {
     "updatedTitle": "Password updated",

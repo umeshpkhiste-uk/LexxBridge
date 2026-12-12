@@ -38,9 +38,11 @@ export function WebAlertHost() {
       <Pressable style={styles.backdrop} onPress={dismiss}>
         <Pressable style={[styles.card, { backgroundColor: colors.surface, borderRadius: radius.lg }]}>
           <View style={{ padding: spacing.lg, paddingBottom: spacing.md }}>
-            <Text style={[typography.bodyStrong, { color: colors.textPrimary, fontSize: 17, textAlign: "center" }]}>{pending.title}</Text>
+            {pending.title ? (
+              <Text style={[typography.bodyStrong, { color: colors.textPrimary, fontSize: 17, textAlign: "center" }]}>{pending.title}</Text>
+            ) : null}
             {pending.message ? (
-              <Text style={[typography.body, { color: colors.textSecondary, marginTop: spacing.xs, textAlign: "center" }]}>
+              <Text style={[typography.body, { color: colors.textSecondary, marginTop: pending.title ? spacing.xs : 0, textAlign: "center" }]}>
                 {pending.message}
               </Text>
             ) : null}

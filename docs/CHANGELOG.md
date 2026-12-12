@@ -38,6 +38,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Popup wording: no popup repeats its title in the message. Password updated, client added and case deleted now show a single sentence ("Your password has been updated…"); reset-link, sign-up, delete-case, payment-reminder and "not available yet" messages are reworded.
 - Reset password: after saving the new password, a popup says it's updated and to log in to the LexxBridge app with it.
 - Phone browsers can no longer sign in, sign up or stay signed in on the website: they see "Use the LexxBridge app" with an Open app button. Email links and the legal pages still open; computers are unchanged.
 - Forgot password and sign-up now confirm in a popup ("Email sent" / "Verify your email") and go back to sign-in. Email links (verify email, reset password) open a web page that confirms it and sends you back to the LexxBridge app; the browser is never signed in.

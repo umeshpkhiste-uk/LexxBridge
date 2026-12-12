@@ -69,7 +69,7 @@ export default function ResetPasswordScreen() {
       router.replace("/(auth)");
     };
     // Web: then stay on a "done" screen (still in recovery, so the route stays open) — the account is used in the app, not the browser.
-    confirmAlert(t("reset.doneTitle"), t("reset.updatedPopup"), [{ text: t("common.ok"), onPress: isWeb ? undefined : toSignIn }]);
+    confirmAlert("", t("reset.updatedPopup"), [{ text: t("common.ok"), onPress: isWeb ? undefined : toSignIn }]);
     if (isWeb) setDone(true);
   };
 

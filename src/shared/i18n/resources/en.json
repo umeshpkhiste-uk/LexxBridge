@@ -80,7 +80,7 @@
     "slideOf": "Slide {{page}} of {{total}}",
     "swipe": "Swipe to learn more",
     "mobileUnavailableTitle": "Mobile sign-in unavailable",
-    "mobileUnavailable": "Mobile sign-in isn't available yet. Please continue with your email for now.",
+    "mobileUnavailable": "This option isn't available yet. Please continue with your email for now.",
     "lockHintPin": "Your PIN is set on this phone. Log in once with your password and LexxBridge will ask for your PIN from then on.",
     "lockHintPattern": "Your pattern is set on this phone. Log in once with your password and LexxBridge will ask for your pattern from then on.",
     "requestNewLink": "Request a new link",
@@ -105,7 +105,6 @@
     "viewAll": "View all",
     "cancel": "Cancel",
     "delete": "Delete",
-    "deleted": "Deleted",
     "couldntDelete": "Couldn't delete",
     "messageDeleted": "Message deleted",
     "hearing": "Hearing",
@@ -190,7 +189,7 @@
     "statementFailed": "Couldn't download statement",
     "summaryFailed": "Couldn't download case summary",
     "deleteTitle": "Delete this case permanently?",
-    "deleteBody": "This will permanently delete \"{{title}}\" and everything in it — hearings, documents, and all related transactions. This can't be undone.",
+    "deleteBody": "\"{{title}}\" and everything in it — hearings, documents and all related transactions — will be removed. This can't be undone.",
     "deletedBody": "\"{{title}}\" has been deleted."
   },
   "quick": {
@@ -234,7 +233,6 @@
     "nextHearingChange": "Next hearing {{date}}, change"
   },
   "clientForm": {
-    "added": "Client added",
     "addedBody": "{{name}} has been added to your clients.",
     "nameRequired": "Client name is required",
     "mobileInvalid": "Enter a valid mobile number, or leave it blank",
@@ -305,7 +303,8 @@
     "hearingInHour": "Hearing in 1 hour",
     "meetingSoon": "Meeting in 30 minutes",
     "taskDue": "Task due today",
-    "atTime": "{{title}} at {{time}}"
+    "atTime": "{{title}} at {{time}}",
+    "pending": "{{client}} has {{amount}} pending for {{case}}."
   },
   "priority": {
     "low": "Low",
@@ -624,12 +623,12 @@
     "and": "and",
     "haveAccount": "Already have an account?",
     "checkEmailTitle": "Verify your email",
-    "checkEmailBody": "We've sent a verification link to your registered email address. Open it to verify your email, then sign in to keep using LexxBridge."
+    "checkEmailBody": "We've sent a verification link to your registered email address. Open the link, then sign in to keep using LexxBridge."
   },
   "forgot": {
     "title": "Reset your password",
     "sentTitle": "Email sent",
-    "sent": "We've sent a password reset link to your registered email address. Open the email to set a new password.",
+    "sent": "A password reset link is on its way to your registered email address. Open it to set a new password.",
     "send": "Send reset link",
     "back": "Back to sign in"
   },
@@ -1413,7 +1412,7 @@
     "loginFailed": "Couldn't log in",
     "pleaseLogIn": "Please log in",
     "socialUnavailable": "{{provider}} sign-in unavailable",
-    "socialUnavailableBody": "{{provider}} sign-in isn't available yet. Please continue with your email for now.",
+    "socialUnavailableBody": "This option isn't available yet. Please continue with your email for now.",
     "socialFailed": "Couldn't sign in with {{provider}}",
     "deleteTitle": "Delete your account?",
     "deleteBody": "This permanently deletes your profile, clients, cases, hearings, documents, payments, posts, chats and connections, plus every file you've uploaded. Any monthly subscription is cancelled too, with no refund for the rest of the month. It cannot be undone.",

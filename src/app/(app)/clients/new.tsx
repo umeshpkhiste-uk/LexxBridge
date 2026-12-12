@@ -126,7 +126,7 @@ export default function NewClientScreen() {
         );
       }
       router.dismissTo({ pathname: "/(app)/(tabs)/cases", params: { segment: "clients" } });
-      alertMessage(t("clientForm.added"), t("clientForm.addedBody", { name: fullName.trim() }));
+      alertMessage("", t("clientForm.addedBody", { name: fullName.trim() }));
     } catch (err) {
       if (isClientLimitError(err)) showClientLimitPopup();
       else setError(friendlyErrorMessage(err));

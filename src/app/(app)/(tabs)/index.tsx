@@ -199,7 +199,7 @@ export default function HomeScreen() {
             try {
               await deleteCase(c.id);
               setCases((prev) => prev.filter((x) => x.id !== c.id));
-              alertMessage(t("common.deleted"), t("caseMenu.deletedBody", { title: c.title }));
+              alertMessage("", t("caseMenu.deletedBody", { title: c.title }));
             } catch (err) {
               alertMessage(t("common.couldntDelete"), friendlyErrorMessage(err));
             }

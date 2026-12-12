@@ -91,7 +91,7 @@ export async function offerPaymentReminder(params: { caseId: string; hearingAt?:
 
     confirmAlert(
       t("reminder.sendTitle"),
-      t("reminder.body", { client: client.full_name, amount: formatINR(feePending + expensePending), case: caseDetail.title }),
+      t("reminder.pending", { client: client.full_name, amount: formatINR(feePending + expensePending), case: caseDetail.title }),
       [
         { text: t("reminder.notNow"), style: "cancel" },
         { text: t("reminder.send"), onPress: () => shareViaWhatsApp(message, client.phone) },

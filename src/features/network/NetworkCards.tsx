@@ -895,7 +895,8 @@ export function AdvocateIdentity({ profile, large = false }: { profile: PublicPr
       <Text
         style={[
           large ? typography.title : typography.subtitle,
-          { color: colors.textPrimary, marginTop: spacing.md, textAlign: "center" },
+          // Full width: some Android phones draw the bold serif wider than measured, wrapping the name out of sight.
+          { color: colors.textPrimary, marginTop: spacing.md, textAlign: "center", alignSelf: "stretch" },
         ]}
         numberOfLines={large ? 2 : 1}
       >

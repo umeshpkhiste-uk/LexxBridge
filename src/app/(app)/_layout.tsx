@@ -4,6 +4,9 @@ import { useEffect } from "react";
 import { Platform } from "react-native";
 import { getAppLockMethod } from "@/features/applock/appLock";
 import { useAuth } from "@/features/auth/AuthProvider";
+import { UseTheAppScreen } from "@/features/auth/UseTheAppScreen";
+import { isMobileWeb } from "@/shared/lib/openApp";
+import { supabase } from "@/shared/lib/supabase";
 import { isBiometricEnabledFor } from "@/features/biometric/biometric";
 import { confirmAlert } from "@/shared/lib/alert";
 import { NotificationsProvider } from "@/features/notifications/NotificationsProvider";
@@ -21,6 +24,11 @@ export default function AppLayout() {
   // setup yet, so send them to the Basic information docket once. Saving or
   // skipping there stamps onboarding_completed_at, so this never repeats.
   useEffect(() => {
+    // A phone browser still signed in from before the block: sign it out.
+    if (isMobileWeb) {
+      supabase.auth.signOut({ scope: "local" }).catch(() => {});
+      return;
+    }
     getMyProfile()
       .then(async (profile) => {
         if (!profile.onboarding_completed_at) return router.replace("/(app)/basic-info?onboarding=1");
@@ -40,6 +48,8 @@ export default function AppLayout() {
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps -- run once per user, not per language change
   }, [userId]);
+
+  if (isMobileWeb) return <UseTheAppScreen />;
 
   return (
     <NotificationsProvider>

@@ -1498,5 +1498,9 @@
     "notFoundTitle": "पेज सापडले नाही",
     "notFoundBody": "हे पेज अस्तित्वात नाही, किंवा लिंक तुटलेली आहे.",
     "chooseCase": "{{name}} · केस निवडा"
+  },
+  "mobileWeb": {
+    "title": "LexxBridge ॲप वापरा",
+    "body": "फोनवर LexxBridge फक्त ॲपमध्ये चालते. साइन इन करण्यासाठी LexxBridge ॲप उघडा."
   }
 }

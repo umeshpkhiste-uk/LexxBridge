@@ -56,5 +56,9 @@
   },
   "reset": {
     "doneBodyDesktop": "તમારો નવો પાસવર્ડ સેવ થઈ ગયો છે. આ બ્રાઉઝર બંધ કરો અને તમારા ફોન પર LexxBridge એપમાં સાઇન ઇન કરો."
+  },
+  "mobileWeb": {
+    "title": "LexxBridge એપનો ઉપયોગ કરો",
+    "body": "ફોન પર LexxBridge ફક્ત એપમાં ચાલે છે. સાઇન ઇન કરવા LexxBridge એપ ખોલો."
   }
 }

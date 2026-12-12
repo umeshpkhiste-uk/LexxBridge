@@ -83,6 +83,12 @@ the email without signing the browser in (`consumeAuthDeepLink`), and `/reset-pa
 out after saving. Both then say "close this browser and sign in on the app", with an Open
 LexxBridge app button on phone browsers.
 
+**Phone browsers can't sign in at all.** `(auth)/_layout.tsx` shows `UseTheAppScreen` instead of
+sign-in, sign-up and forgot-password (only `/verify-email` stays open), and `(app)/_layout.tsx`
+signs out any session already there. Detection is the user agent (`isMobileWeb` in
+`src/shared/lib/openApp.ts`), so it's a UX block, not a security boundary: "Desktop site" mode
+gets past it. Computers are unaffected.
+
 `src/shared/lib/authDeepLink.ts`'s `consumeAuthDeepLink()` is what actually turns the incoming
 `lexxbridge://<path>?code=...` URL into a session, via
 `supabase.auth.exchangeCodeForSession(code)`. `AuthProvider` calls it on both cold start

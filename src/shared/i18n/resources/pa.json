@@ -56,5 +56,9 @@
   },
   "reset": {
     "doneBodyDesktop": "ਤੁਹਾਡਾ ਨਵਾਂ ਪਾਸਵਰਡ ਸੇਵ ਹੋ ਗਿਆ ਹੈ। ਇਹ ਬ੍ਰਾਊਜ਼ਰ ਬੰਦ ਕਰੋ ਅਤੇ ਆਪਣੇ ਫ਼ੋਨ 'ਤੇ LexxBridge ਐਪ ਵਿੱਚ ਸਾਈਨ ਇਨ ਕਰੋ।"
+  },
+  "mobileWeb": {
+    "title": "LexxBridge ਐਪ ਵਰਤੋ",
+    "body": "ਫ਼ੋਨ 'ਤੇ LexxBridge ਸਿਰਫ਼ ਐਪ ਵਿੱਚ ਚੱਲਦਾ ਹੈ। ਸਾਈਨ ਇਨ ਕਰਨ ਲਈ LexxBridge ਐਪ ਖੋਲ੍ਹੋ।"
   }
 }

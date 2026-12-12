@@ -1498,5 +1498,9 @@
     "notFoundTitle": "Page not found",
     "notFoundBody": "This page doesn't exist, or the link is broken.",
     "chooseCase": "{{name}} · choose a case"
+  },
+  "mobileWeb": {
+    "title": "Use the LexxBridge app",
+    "body": "On a phone, LexxBridge works in the app only. Open the LexxBridge app to sign in."
   }
 }

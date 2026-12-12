@@ -1,10 +1,17 @@
-import { Stack } from "expo-router";
+import { Stack, useSegments } from "expo-router";
 import { Platform } from "react-native";
+import { UseTheAppScreen } from "@/features/auth/UseTheAppScreen";
+import { isMobileWeb } from "@/shared/lib/openApp";
 import { HeaderBackButton } from "@/shared/ui/HeaderBackButton";
 import { useTheme } from "@/shared/ui/theme";
 
 export default function AuthLayout() {
   const { colors } = useTheme();
+  const segments = useSegments();
+
+  // Phone browsers can't sign in, sign up or reset a password here — only
+  // the email-confirmation landing page stays open (it sends them to the app).
+  if (isMobileWeb && !segments.includes("verify-email" as never)) return <UseTheAppScreen />;
 
   // Every screen past the landing page gets a back arrow to return to the
   // previous step (or the landing page when opened directly).

@@ -3,6 +3,7 @@ import { requestPhotoAccess, showPermissionDenied } from "@/shared/lib/photoAcce
 import { dialable } from "@/shared/lib/validation";
 import * as ImagePicker from "expo-image-picker";
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
+import { useReloadOnChange } from "@/shared/hooks/useReloadOnChange";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, GestureResponderEvent, Linking, SectionList, Text, View } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";
@@ -102,6 +103,7 @@ export default function CasesScreen() {
       load();
     }, [load]),
   );
+  useReloadOnChange(load);
 
   // A client opens straight onto their case; with several open cases, pick one.
   const openClient = (client: ClientListItem, event: GestureResponderEvent) => {

@@ -1,6 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { dialable } from "@/shared/lib/validation";
 import { router, useFocusEffect, useLocalSearchParams, useNavigation } from "expo-router";
+import { useReloadOnChange } from "@/shared/hooks/useReloadOnChange";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AppState, Linking, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { Pressable, PressableText } from "@/shared/ui/Pressable";
@@ -126,6 +127,7 @@ export default function NetworkScreen() {
       load().finally(() => setIsLoading(false));
     }, [load])
   );
+  useReloadOnChange(load);
 
   // Keep chat previews, ticks and unread badges live while this screen is open.
   useFocusEffect(

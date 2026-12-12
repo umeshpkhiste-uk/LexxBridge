@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useReloadOnChange } from "@/shared/hooks/useReloadOnChange";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { dateLocale } from "@/shared/i18n/instance";
@@ -73,6 +74,7 @@ export default function TodoDayScreen() {
       load();
     }, [load])
   );
+  useReloadOnChange(load);
 
   const markedDates = useMemo(() => pendingTasks.filter((t) => t.due_at).map((t) => new Date(t.due_at!)), [pendingTasks]);
 

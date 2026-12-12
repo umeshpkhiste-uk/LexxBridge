@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect } from "expo-router";
+import { useReloadOnChange } from "@/shared/hooks/useReloadOnChange";
 import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -87,6 +88,7 @@ export default function ProfileScreen() {
       // eslint-disable-next-line react-hooks/exhaustive-deps -- attempt re-runs the load on "Try again"
     }, [attempt]),
   );
+  useReloadOnChange(() => setAttempt((n) => n + 1));
 
   const handleNotificationsToggle = async (enabled: boolean) => {
     setNotificationsOn(enabled);

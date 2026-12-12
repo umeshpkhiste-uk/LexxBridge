@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useReloadOnChange } from "@/shared/hooks/useReloadOnChange";
 import { useCallback, useRef, useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";
@@ -61,6 +62,7 @@ export default function CalendarScreen() {
       load();
     }, [load])
   );
+  useReloadOnChange(load);
 
   const changeMonth = (delta: number) => {
     const next = new Date(visibleMonth.getFullYear(), visibleMonth.getMonth() + delta, 1);

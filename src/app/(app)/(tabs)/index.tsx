@@ -28,6 +28,7 @@ import { dateLocale } from "@/shared/i18n/instance";
 import { dataLabel } from "@/shared/i18n/dataLabels";
 import { useTheme } from "@/shared/ui/theme";
 import { holdLabel } from "@/shared/ui/HoldLabel";
+import { useReloadOnChange } from "@/shared/hooks/useReloadOnChange";
 
 const UPCOMING_DAYS_AHEAD = 60;
 const UPCOMING_DAY_LIMIT = 7;
@@ -138,6 +139,7 @@ export default function HomeScreen() {
       load().finally(() => setIsLoading(false));
     }, [load])
   );
+  useReloadOnChange(load);
 
   const retryLoad = () => {
     setIsLoading(true);
@@ -460,6 +462,8 @@ function HomeMonthCalendar() {
       // eslint-disable-next-line react-hooks/exhaustive-deps -- attempt re-runs the load on "Try again"
     }, [visibleMonth, attempt]),
   );
+  // A hearing, meeting or case changed from Home's menus shows on the calendar at once.
+  useReloadOnChange(() => setAttempt((n) => n + 1));
 
   const today = new Date();
   const changeMonth = (delta: number) => {

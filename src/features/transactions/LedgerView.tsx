@@ -1,6 +1,7 @@
 import * as Crypto from "expo-crypto";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect } from "expo-router";
+import { useReloadOnChange } from "@/shared/hooks/useReloadOnChange";
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { KeyboardAvoidingView, Linking, ScrollView, StyleSheet, Text, TextInput, View, type ViewInstance } from "react-native";
 import { Pressable, PressableText } from "@/shared/ui/Pressable";
@@ -125,6 +126,7 @@ export function LedgerView({ clientId, caseId, variant = "screen" }: Props) {
       // eslint-disable-next-line react-hooks/exhaustive-deps -- attempt re-runs the load on "Try again"
     }, [clientId, caseId, attempt]),
   );
+  useReloadOnChange(() => setAttempt((n) => n + 1));
 
   const retryLoad = () => {
     setIsLoading(true);

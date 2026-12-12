@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useReloadOnChange } from "@/shared/hooks/useReloadOnChange";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Platform, Text, useWindowDimensions, View } from "react-native";
 import { Pressable } from "@/shared/ui/Pressable";
@@ -54,6 +55,7 @@ export default function CaseDetailScreen() {
       load();
     }, [load])
   );
+  useReloadOnChange(load);
 
   // Only before the first load: a failed refresh on returning (e.g. offline)
   // replaced the case on screen with an error page.

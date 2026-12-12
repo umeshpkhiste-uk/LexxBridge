@@ -38,6 +38,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Screens refresh on their own after any save: a change made from a menu, sheet or list (e.g. deleting a case from Home) now shows at once everywhere on that screen, including Home's calendar, Upcoming Hearings and Today's Schedule.
 - Password reset on a phone browser: after saving, it now shows "Password updated" with an Open LexxBridge app button, instead of signing in on the website.
 - Advocate profile: the name no longer shows as just "Adv." on some Android phones.
 - Home: the Unread Messages section is removed; new messages show in the Notifications bell and the Messages tab.

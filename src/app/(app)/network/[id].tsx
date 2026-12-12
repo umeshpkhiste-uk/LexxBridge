@@ -1,5 +1,6 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useReloadOnChange } from "@/shared/hooks/useReloadOnChange";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Linking, StyleSheet, Text, View } from "react-native";
 import { Pressable, PressableText } from "@/shared/ui/Pressable";
@@ -91,6 +92,7 @@ export default function PublicProfileScreen() {
       load();
     }, [load])
   );
+  useReloadOnChange(load);
 
   const handleToggleFollow = async () => {
     if (isActingRef.current) return;

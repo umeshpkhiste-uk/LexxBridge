@@ -4,6 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { AppState, Platform } from "react-native";
 import { LargeSecureStore } from "./largeSecureStore";
 import { createCircuitBreaker } from "./circuitBreaker";
+import { isDataWrite, notifyDataChanged } from "./dataChanged";
 
 // expo-secure-store has no server-side/web implementation, so the encrypted
 // keychain-backed adapter is native-only. Phase 1 targets Android/iOS
@@ -80,6 +81,8 @@ async function fetchWithJwtSkewRetry(input: RequestInfo | URL, init?: RequestIni
 
   for (let attempt = 0; ; attempt++) {
     const response = await guardedFetch(input, init, timeoutMs);
+    // A save went through: let open screens reload (see dataChanged.ts).
+    if (response.ok && isDataWrite(url, init?.method)) notifyDataChanged();
     if (response.status !== 401 || attempt >= JWT_SKEW_RETRIES) return response;
 
     const body = await response.clone().text();

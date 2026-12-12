@@ -1,4 +1,5 @@
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { useReloadOnChange } from "@/shared/hooks/useReloadOnChange";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 import { Pressable, PressableText } from "@/shared/ui/Pressable";
@@ -48,6 +49,7 @@ export default function PostDetailScreen() {
       load();
     }, [load])
   );
+  useReloadOnChange(load);
 
   const handleToggleLike = async () => {
     if (!post) return;

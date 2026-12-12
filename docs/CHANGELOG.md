@@ -38,6 +38,7 @@ user-visible change; when a phone build ships, rename it to the version and date
 - The sign-in screen no longer shows the SMS-code option while SMS login is switched off.
 
 ### Fixed
+- Password reset on a phone browser: after saving, it now shows "Password updated" with an Open LexxBridge app button, instead of signing in on the website.
 - Advocate profile: the name no longer shows as just "Adv." on some Android phones.
 - Home: the Unread Messages section is removed; new messages show in the Notifications bell and the Messages tab.
 - Log in: with fingerprint/face login or an MPIN set, the login screen shows only that option. "Use password" or "Forgot PIN" still leads to the email login.

@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { Text } from "react-native";
+import { Platform, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import { updatePassword } from "@/features/auth/api";
@@ -12,6 +12,17 @@ import { ScreenContainer } from "@/shared/ui/ScreenContainer";
 import { TextField } from "@/shared/ui/TextField";
 import { useTheme } from "@/shared/ui/theme";
 import { supabase } from "@/shared/lib/supabase";
+
+// Phone browsers (opened from the reset email) should go back to the app, not carry on in the browser.
+const isWeb = Platform.OS === "web";
+const isMobileWeb = isWeb && typeof navigator !== "undefined" && /Android|iPhone|iPad/i.test(navigator.userAgent);
+
+function openApp() {
+  // Android: the intent link opens the installed app, or its Play Store page if it isn't installed.
+  window.location.href = /Android/i.test(navigator.userAgent)
+    ? "intent://#Intent;scheme=lexxbridge;package=com.lexxbridge.app;end"
+    : "lexxbridge://";
+}
 
 const schema = z
   .object({
@@ -34,6 +45,7 @@ export default function ResetPasswordScreen() {
   const { clearPasswordRecovery } = useAuth();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
 
   const {
     control,
@@ -59,9 +71,38 @@ export default function ResetPasswordScreen() {
     // sign out and send the advocate back through a normal sign-in with
     // their new password rather than silently keeping them logged in.
     await supabase.auth.signOut();
+    // Web: stay on a "done" screen (still in recovery, so the route stays open) instead of the sign-in page.
+    if (isWeb) {
+      setDone(true);
+      return;
+    }
     clearPasswordRecovery();
     router.replace("/(auth)");
   };
+
+  if (done) {
+    return (
+      <ScreenContainer scroll>
+        <Text style={[typography.title, { color: colors.textPrimary, marginBottom: spacing.xs }]}>
+          {t("reset.doneTitle")}
+        </Text>
+        <Text style={[typography.body, { color: colors.textSecondary, marginBottom: spacing.lg }]}>
+          {t(isMobileWeb ? "reset.doneBodyMobile" : "reset.doneBodyDesktop")}
+        </Text>
+        {isMobileWeb ? (
+          <Button label={t("reset.openApp")} onPress={openApp} />
+        ) : (
+          <Button
+            label={t("reset.signIn")}
+            onPress={() => {
+              clearPasswordRecovery();
+              router.replace("/(auth)");
+            }}
+          />
+        )}
+      </ScreenContainer>
+    );
+  }
 
   return (
     <ScreenContainer scroll>

@@ -638,7 +638,12 @@
     "rules": "At least 8 characters, 1 uppercase, 1 number",
     "confirm": "Confirm new password",
     "reenter": "Re-enter your new password",
-    "update": "Update password"
+    "update": "Update password",
+    "doneTitle": "Password updated",
+    "doneBodyMobile": "Your new password is saved. Close this browser and sign in on the LexxBridge app with your new password.",
+    "doneBodyDesktop": "Your new password is saved. Sign in with your new password.",
+    "openApp": "Open LexxBridge app",
+    "signIn": "Sign in"
   },
   "changePw": {
     "updatedTitle": "Password updated",
